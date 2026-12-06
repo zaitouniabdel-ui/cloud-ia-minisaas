@@ -1,0 +1,90 @@
+{
+  "uid": "clia-finops-s3",
+  "title": "CLIA 01 — FinOps Predictif & Tiering S3 Intelligent",
+  "tags": ["clia", "finops", "s3-tiering", "opencost"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "templating": {
+    "list": [
+      {
+        "name": "tenant",
+        "type": "custom",
+        "query": "finance,tech,audit",
+        "current": { "text": "All", "value": "$__all" },
+        "includeAll": true
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Cout Horaire Virtuel Compute (USD/h) par Locataire",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "clia:tenant_hourly_compute_cost_usd",
+          "legendFormat": "{{ namespace }}"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "currencyUSD" } }
+    },
+    {
+      "id": 2,
+      "type": "bargauge",
+      "title": "Gaspillage Compute Idle (vCPU demandes inutilises) — Candidat Right-Sizing",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "clia:tenant_idle_cpu_waste_cores",
+          "legendFormat": "{{ namespace }}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 0.2 },
+              { "color": "red", "value": 0.3 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "piechart",
+      "title": "Repartition Stockage MinIO S3 par Classe ILM (Hot / Warm / Cold)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "sum by (bucket) (minio_bucket_usage_total_bytes)",
+          "legendFormat": "{{ bucket }}"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "bytes" } }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Projection Budgetaire Mensuelle J+30 vs Plafond (OpenCost + ML)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "sum(clia:tenant_hourly_compute_cost_usd) * 720",
+          "legendFormat": "Run-rate Mensuel Estime"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "currencyUSD" } }
+    }
+  ]
+}

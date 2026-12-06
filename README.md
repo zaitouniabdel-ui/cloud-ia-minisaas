@@ -43,5 +43,8 @@ python services/finops-ml/generate_synthetic_data.py --output-dir data/generated
 | `contracts/` | Contrats JSON Schema CloudEvents v1.0 & taxonomie labels FinOps FOCUS | `CLIA-11` |
 | `services/api-gateway/` | Socle FastAPI avec validation JWT Keycloak & extraction sécurisée `tenant_id` | `CLIA-12` |
 | `observability/prometheus/` | Règles PromQL FinOps virtuel & détection throttling *Noisy Neighbor* | `CLIA-13` |
-| `services/finops-ml/` | Générateur déterministe 60 jours de métriques FinOps & logs S3 RFM | `CLIA-14` |
+| `observability/grafana/` | 3 dashboards JSON provisionnés (FinOps/S3, DL/DLP/RAG, SRE/Noisy Neighbor) | `CLIA-27` |
+| `observability/evidently/` | Détecteur Data Drift statistique (`KS` + `PSI`, rapport HTML Evidently-ready) | `CLIA-27` |
+| `services/dl-rag/` | Worker Multimodal/DLP PII (RGPD/09-08), benchmark ONNX INT8, HITL & RAG Hybride | `CLIA-19`, `CLIA-20`, `CLIA-21` |
+| `services/finops-ml/` | Générateur 60j, benchmark 3 modèles *Noisy Neighbor*, prévision J+30 & Tiering S3 ML | `CLIA-14`, `CLIA-22`, `CLIA-23`, `CLIA-24` |
 | `tests/` | Suite de tests automatisés validant tous les artefacts Sprint 1 | Sprint 1 DoD |

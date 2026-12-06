@@ -1,0 +1,89 @@
+{
+  "uid": "clia-dl-dlp-rag",
+  "title": "CLIA 02 — Deep Learning Multimodal, DLP PII (09-08), RAG & Agentic AI",
+  "tags": ["clia", "deep-learning", "dlp-pii", "rag", "agentic-ai"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Latence Inference DL P95 — ONNX INT8 vs FP32 (ms)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le, precision) (rate(clia_dl_inference_duration_seconds_bucket[5m]))) * 1000",
+          "legendFormat": "P95 {{ precision }}"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ms" } }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Documents Places en Quarantaine PII (RGPD / Loi 09-08)",
+      "gridPos": { "h": 8, "w": 6, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "sum(clia_dlp_quarantined_total)",
+          "legendFormat": "Quarantaine C3"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 1 },
+              { "color": "red", "value": 5 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Profondeur File Revue Humaine HITL (dl.hitl.review)",
+      "gridPos": { "h": 8, "w": 6, "x": 18, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "rabbitmq_queue_messages_ready{queue=\"dl.hitl.review\"}",
+          "legendFormat": "HITL en attente"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Requetes RAG Hybride Qdrant & Executions Agents LangGraph par Tenant",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "sum by (tenant, agent) (rate(clia_agent_executions_total[5m]))",
+          "legendFormat": "{{ tenant }} / {{ agent }}"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Tentatives Prompt Injection Bloquees (OWASP LLM01) & Fuites Cross-Tenant",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "sum(clia_security_prompt_injection_blocked_total)",
+          "legendFormat": "Prompt Injections Bloquees"
+        }
+      ]
+    }
+  ]
+}
