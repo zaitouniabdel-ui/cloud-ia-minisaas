@@ -187,7 +187,7 @@ class MultiTenantHybridRAGIndex:
         # 3. Fusion Reciprocal Rank Fusion (RRF)
         fused: list[tuple[float, int]] = []
         for idx in range(len(candidates)):
-            if dense_scores[idx] <= 0.0 and bm25_scores[idx] <= 0.0:
+            if dense_scores[idx] <= 0.05 and bm25_scores[idx] <= 0.0:
                 continue
             rrf = (1.0 / (self.rrf_k + dense_rank[idx])) + (1.0 / (self.rrf_k + sparse_rank[idx]))
             fused.append((rrf, idx))

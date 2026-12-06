@@ -100,6 +100,17 @@ jobs:
       - name: Build API Gateway image
         run: docker build -t clia/api-gateway:ci-test services/api-gateway
 
+      - name: Live container HTTP smoke test (/healthz, /, /openapi.json & 401 Zero-Trust)
+        run: |
+          docker run -d --name clia-gw-smoke -p 18000:8000 clia/api-gateway:ci-test
+          sleep 4
+          curl -fsS http://127.0.0.1:18000/healthz
+          curl -fsS http://127.0.0.1:18000/ | grep -q "CLIA"
+          curl -fsS http://127.0.0.1:18000/openapi.json | grep -q "/api/v1/documents/ingest"
+          curl -fsS http://127.0.0.1:18000/openapi.json | grep -q "/api/v1/finops/recommendations/approve"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18000/api/v1/whoami)" = "401"
+          docker rm -f clia-gw-smoke
+
       - name: Scan container image with Trivy
         uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
         with:

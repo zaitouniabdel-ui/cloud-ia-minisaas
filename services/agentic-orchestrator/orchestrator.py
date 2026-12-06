@@ -103,6 +103,7 @@ class GovernedAgenticOrchestrator:
         actor: VerifiedActor,
         user_prompt: str,
         tool_arguments: dict[str, Any] | None = None,
+        forced_route: tuple[str, str] | None = None,
     ) -> AgentExecutionRecord:
         t0 = time.perf_counter()
         execution_id = f"exec-{uuid.uuid4().hex[:12]}"
@@ -117,7 +118,7 @@ class GovernedAgenticOrchestrator:
         steps += 1
 
         # Etape 3 : SupervisorRouter
-        agent_name, tool_name = self.route_intent(user_prompt)
+        agent_name, tool_name = forced_route if forced_route is not None else self.route_intent(user_prompt)
         spec = self.registry.get_spec(tool_name)
         steps += 1
 
