@@ -43,6 +43,17 @@ spec:
               value: "false"
             - name: FB_AUTH_HEADER
               value: "X-Forwarded-User"
+            - name: FB_DATABASE
+              value: "/tmp/filebrowser.db"
+            - name: FB_ROOT
+              value: "/srv"
+            - name: FB_PORT
+              value: "8080"
+          volumeMounts:
+            - name: tmp-db
+              mountPath: /tmp
+            - name: tenant-srv
+              mountPath: /srv
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -68,6 +79,13 @@ spec:
               port: http
             initialDelaySeconds: 5
             periodSeconds: 10
+      volumes:
+        - name: tmp-db
+          emptyDir:
+            sizeLimit: 32Mi
+        - name: tenant-srv
+          emptyDir:
+            sizeLimit: 128Mi
 ---
 apiVersion: v1
 kind: Service
@@ -94,7 +112,7 @@ metadata:
     finops.cloud/tenant: finance
     finops.cloud/cost-center: cc-fin-01
   annotations:
-    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
 spec:
   ingressClassName: traefik
   rules:

@@ -2,7 +2,12 @@
 # Chart: oci://registry-1.docker.io/bitnamicharts/postgresql (epingle)
 # Budget RAM: 256Mi request / 512Mi limit
 
+global:
+  security:
+    allowInsecureImages: true
+
 image:
+  repository: bitnamilegacy/postgresql
   tag: "16.6.0-debian-12-r2"
 
 architecture: standalone

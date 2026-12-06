@@ -1,31 +1,41 @@
 # CLIA Mini-SaaS — MinIO S3 Securise (Hot/Warm/Cold/Quarantine + ILM + AMQP) [CLIA-9]
-# Chart: minio/minio (epingle)
+# Chart: oci://registry-1.docker.io/bitnamicharts/minio (epingle bitnamilegacy)
 # Budget RAM: 256Mi request / 512Mi limit
 
+global:
+  security:
+    allowInsecureImages: true
+
 image:
-  repository: quay.io/minio/minio
-  tag: "RELEASE.2025-02-07T23-21-09Z"
+  repository: bitnamilegacy/minio
+  tag: "2025.2.7-debian-12-r0"
 
 mode: standalone
-replicas: 1
 
-existingSecret: clia-minio-secret
+console:
+  enabled: false
 
-podLabels:
+commonLabels:
   finops.cloud/tenant: platform
   finops.cloud/cost-center: cc-platform-data
   finops.cloud/managed-by: helm
 
-securityContext:
+podLabels:
+  finops.cloud/tenant: platform
+  finops.cloud/cost-center: cc-platform-data
+
+auth:
+  existingSecret: clia-minio-secret
+  rootUserSecretKey: rootUser
+  rootPasswordSecretKey: rootPassword
+
+podSecurityContext:
   enabled: true
-  runAsUser: 1000
-  runAsGroup: 1000
-  fsGroup: 1000
-  runAsNonRoot: true
+  fsGroup: 1001
 
 containerSecurityContext:
   enabled: true
-  runAsUser: 1000
+  runAsUser: 1001
   runAsNonRoot: true
   allowPrivilegeEscalation: false
 
@@ -41,21 +51,26 @@ persistence:
   enabled: true
   size: 5Gi
 
-environment:
-  MINIO_PROMETHEUS_AUTH_TYPE: "public"
-  MINIO_NOTIFY_AMQP_ENABLE_CLIA: "on"
-  MINIO_NOTIFY_AMQP_URL_CLIA: "amqp://rabbitmq.platform-data.svc.cluster.local:5672"
-  MINIO_NOTIFY_AMQP_EXCHANGE_CLIA: "clia.events"
-  MINIO_NOTIFY_AMQP_EXCHANGE_TYPE_CLIA: "topic"
-  MINIO_NOTIFY_AMQP_ROUTING_KEY_CLIA: "doc.uploaded"
-  MINIO_NOTIFY_AMQP_DURABLE_CLIA: "on"
-  MINIO_NOTIFY_AMQP_DELIVERY_MODE_CLIA: "2"
+extraEnvVars:
+  - name: MINIO_NOTIFY_AMQP_ENABLE_CLIA
+    value: "on"
+  - name: MINIO_NOTIFY_AMQP_URL_CLIA
+    value: "amqp://rabbitmq.platform-data.svc.cluster.local:5672"
+  - name: MINIO_NOTIFY_AMQP_EXCHANGE_CLIA
+    value: "clia.events"
+  - name: MINIO_NOTIFY_AMQP_EXCHANGE_TYPE_CLIA
+    value: "topic"
+  - name: MINIO_NOTIFY_AMQP_ROUTING_KEY_CLIA
+    value: "doc.uploaded"
+  - name: MINIO_NOTIFY_AMQP_DURABLE_CLIA
+    value: "on"
+  - name: MINIO_NOTIFY_AMQP_DELIVERY_MODE_CLIA
+    value: "2"
 
-consoleIngress:
+ingress:
   enabled: true
   ingressClassName: traefik
-  hosts:
-    - minio.localtest.me
+  hostname: minio.localtest.me
 
 metrics:
   serviceMonitor:

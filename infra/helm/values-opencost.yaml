@@ -10,9 +10,9 @@ podLabels:
 opencost:
   exporter:
     image:
-      registry: quay.io
-      repository: kubecost1/kubecost-cost-model
-      tag: "prod-1.114.0"
+      registry: ghcr.io
+      repository: opencost/opencost
+      tag: "1.121.5@sha256:29e7becb7b04b935d85031c7fb43bb3731b53899b3f05353c83c5850619ade3e"
     defaultClusterId: clia-minisaas
     securityContext:
       runAsNonRoot: true

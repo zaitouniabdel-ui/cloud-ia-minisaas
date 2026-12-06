@@ -2,7 +2,12 @@
 # Chart: oci://registry-1.docker.io/bitnamicharts/rabbitmq (epingle)
 # Budget RAM: 256Mi request / 512Mi limit
 
+global:
+  security:
+    allowInsecureImages: true
+
 image:
+  repository: bitnamilegacy/rabbitmq
   tag: "4.0.5-debian-12-r1"
 
 replicaCount: 1
@@ -49,7 +54,7 @@ plugins: "rabbitmq_management rabbitmq_prometheus"
 extraConfiguration: |
   vm_memory_high_watermark.relative = 0.7
   disk_free_limit.absolute = 500MB
-  load_definitions = /app/definitions.json
+  load_definitions = /app/load_definition.json
 
 loadDefinition:
   enabled: true

@@ -8,6 +8,9 @@ image:
 
 replicas: 1
 
+cache:
+  stack: custom
+
 podLabels:
   finops.cloud/tenant: platform
   finops.cloud/cost-center: cc-platform-core
@@ -52,11 +55,9 @@ extraEnv: |
         name: clia-keycloak-secret
         key: admin-password
   - name: KC_HOSTNAME
-    value: https://auth.localtest.me
-  - name: KC_HEALTH_ENABLED
-    value: "true"
-  - name: KC_METRICS_ENABLED
-    value: "true"
+    value: http://auth.localtest.me
+  - name: KC_CACHE
+    value: "local"
 
 resources:
   requests:

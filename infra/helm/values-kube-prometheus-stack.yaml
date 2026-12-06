@@ -95,6 +95,7 @@ kube-state-metrics:
   securityContext:
     runAsNonRoot: true
     runAsUser: 65534
+  containerSecurityContext:
     allowPrivilegeEscalation: false
   resources:
     requests:
