@@ -1,0 +1,39 @@
+# CLIA Mini-SaaS — OpenCost Attribution FinOps FOCUS par Namespace/Label [CLIA-13]
+# Chart: opencost/opencost (epingle)
+# Budget RAM: 64Mi request / 128Mi limit
+
+podLabels:
+  finops.cloud/tenant: platform
+  finops.cloud/cost-center: cc-platform-obs
+  finops.cloud/managed-by: helm
+
+opencost:
+  exporter:
+    image:
+      registry: quay.io
+      repository: kubecost1/kubecost-cost-model
+      tag: "prod-1.114.0"
+    defaultClusterId: clia-minisaas
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 1001
+      allowPrivilegeEscalation: false
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 200m
+        memory: 128Mi
+  ui:
+    enabled: false
+  prometheus:
+    internal:
+      enabled: true
+      serviceName: kube-prometheus-stack-prometheus
+      namespaceName: monitoring
+      port: 9090
+  metrics:
+    serviceMonitor:
+      enabled: true
+      namespace: monitoring

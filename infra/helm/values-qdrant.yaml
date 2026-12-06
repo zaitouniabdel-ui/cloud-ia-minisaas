@@ -1,0 +1,46 @@
+# CLIA Mini-SaaS — Qdrant OSS Vector DB (Dense INT8 + BM25 + is_tenant) [CLIA-11]
+# Chart: qdrant/qdrant (epingle)
+# Budget RAM: 384Mi request / 1024Mi (1Gi) limit
+
+image:
+  repository: qdrant/qdrant
+  tag: "v1.13.2"
+
+replicaCount: 1
+
+podLabels:
+  finops.cloud/tenant: platform
+  finops.cloud/cost-center: cc-platform-ai
+  finops.cloud/managed-by: helm
+
+podSecurityContext:
+  runAsNonRoot: true
+  fsGroup: 1000
+
+containerSecurityContext:
+  runAsUser: 1000
+  runAsNonRoot: true
+  allowPrivilegeEscalation: false
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 384Mi
+  limits:
+    cpu: 1000m
+    memory: 1024Mi
+
+persistence:
+  size: 4Gi
+
+config:
+  storage:
+    optimizers:
+      memmap_threshold_kb: 10000
+  telemetry_disabled: true
+
+metrics:
+  serviceMonitor:
+    enabled: true
+    additionalLabels:
+      finops.cloud/tenant: platform

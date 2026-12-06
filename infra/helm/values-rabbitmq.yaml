@@ -1,0 +1,62 @@
+# CLIA Mini-SaaS — RabbitMQ Bus Evenementiel Asynchrone + DLQ [CLIA-9]
+# Chart: oci://registry-1.docker.io/bitnamicharts/rabbitmq (epingle)
+# Budget RAM: 256Mi request / 512Mi limit
+
+image:
+  tag: "4.0.5-debian-12-r1"
+
+replicaCount: 1
+
+commonLabels:
+  finops.cloud/tenant: platform
+  finops.cloud/cost-center: cc-platform-data
+  finops.cloud/managed-by: helm
+
+podLabels:
+  finops.cloud/tenant: platform
+  finops.cloud/cost-center: cc-platform-data
+
+auth:
+  username: clia
+  existingPasswordSecret: clia-rabbitmq-secret
+  existingErlangSecret: clia-rabbitmq-secret
+
+podSecurityContext:
+  enabled: true
+  runAsNonRoot: true
+  fsGroup: 1001
+
+containerSecurityContext:
+  enabled: true
+  runAsUser: 1001
+  runAsNonRoot: true
+  allowPrivilegeEscalation: false
+
+resources:
+  requests:
+    cpu: 150m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+persistence:
+  enabled: true
+  size: 2Gi
+
+plugins: "rabbitmq_management rabbitmq_prometheus"
+
+extraConfiguration: |
+  vm_memory_high_watermark.relative = 0.7
+  disk_free_limit.absolute = 500MB
+  load_definitions = /app/definitions.json
+
+loadDefinition:
+  enabled: true
+  existingSecret: clia-rabbitmq-definitions
+
+metrics:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    namespace: monitoring

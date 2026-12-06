@@ -79,6 +79,52 @@ class TestSprint1InfrastructureAndPolicies(unittest.TestCase):
         self.assertTrue(required_jobs.issubset(set(ci["jobs"].keys())))
         self.assertEqual(ci["permissions"]["contents"], "read")
 
+    def test_helm_values_zero_trust_finops_and_ram_budget(self) -> None:
+        helm_files = sorted((ROOT / "infra/helm").glob("values-*.yaml"))
+        self.assertEqual(len(helm_files), 7)
+
+        def parse_mib(value: str) -> int:
+            if value.endswith("Gi"):
+                return int(float(value[:-2]) * 1024)
+            if value.endswith("Mi"):
+                return int(value[:-2])
+            raise ValueError(f"Unsupported memory unit: {value}")
+
+        def collect_resources(obj: object, reqs: list[int], lims: list[int]) -> None:
+            if isinstance(obj, dict):
+                if "requests" in obj and "limits" in obj and isinstance(obj["requests"], dict) and isinstance(obj["limits"], dict):
+                    if "memory" in obj["requests"]:
+                        reqs.append(parse_mib(str(obj["requests"]["memory"])))
+                    if "memory" in obj["limits"]:
+                        lims.append(parse_mib(str(obj["limits"]["memory"])))
+                for v in obj.values():
+                    collect_resources(v, reqs, lims)
+            elif isinstance(obj, list):
+                for item in obj:
+                    collect_resources(item, reqs, lims)
+
+        total_req_mib = 0
+        total_lim_mib = 0
+        for hf in helm_files:
+            raw = hf.read_text(encoding="utf-8")
+            doc = yaml.safe_load(raw)
+            self.assertIsInstance(doc, dict)
+            self.assertNotIn(":latest", raw)
+            self.assertIn("finops.cloud/tenant", raw)
+            self.assertIn("finops.cloud/cost-center", raw)
+            self.assertIn("runAsNonRoot: true", raw)
+            reqs: list[int] = []
+            lims: list[int] = []
+            collect_resources(doc, reqs, lims)
+            self.assertGreater(len(reqs), 0, f"Missing memory requests in {hf.name}")
+            self.assertGreater(len(lims), 0, f"Missing memory limits in {hf.name}")
+            total_req_mib += sum(reqs)
+            total_lim_mib += sum(lims)
+
+        # La couche plateforme doit rester <= 2.5 GiB requests et <= 5.0 GiB limits pour tenir dans 12 GiB avec l'IA
+        self.assertLessEqual(total_req_mib, 2560)
+        self.assertLessEqual(total_lim_mib, 5120)
+
 
 class TestSprint1DataAndContracts(unittest.TestCase):
     def test_postgres_rls_enabled_and_forced_on_all_tenant_tables(self) -> None:

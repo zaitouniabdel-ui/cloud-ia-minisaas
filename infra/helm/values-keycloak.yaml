@@ -1,0 +1,76 @@
+# CLIA Mini-SaaS — Keycloak OIDC SSO Multi-Locataires [CLIA-10]
+# Chart: codecentric/keycloakx (epingle)
+# Budget RAM: 384Mi request / 640Mi limit (JVM bornee a -Xmx512m)
+
+image:
+  repository: quay.io/keycloak/keycloak
+  tag: "26.0.7"
+
+replicas: 1
+
+podLabels:
+  finops.cloud/tenant: platform
+  finops.cloud/cost-center: cc-platform-core
+  finops.cloud/managed-by: helm
+
+podSecurityContext:
+  runAsNonRoot: true
+  fsGroup: 1000
+
+securityContext:
+  runAsUser: 1000
+  runAsNonRoot: true
+  allowPrivilegeEscalation: false
+
+command:
+  - "/opt/keycloak/bin/kc.sh"
+  - "start"
+  - "--http-enabled=true"
+  - "--proxy-headers=xforwarded"
+
+extraEnv: |
+  - name: JAVA_OPTS_APPEND
+    value: "-Xms256m -Xmx512m -XX:+UseG1GC"
+  - name: KC_DB
+    value: postgres
+  - name: KC_DB_URL_HOST
+    value: postgresql.platform-core.svc.cluster.local
+  - name: KC_DB_URL_DATABASE
+    value: clia_saas
+  - name: KC_DB_USERNAME
+    value: clia_app
+  - name: KC_DB_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: clia-postgres-secret
+        key: app-password
+  - name: KC_BOOTSTRAP_ADMIN_USERNAME
+    value: admin
+  - name: KC_BOOTSTRAP_ADMIN_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: clia-keycloak-secret
+        key: admin-password
+  - name: KC_HOSTNAME
+    value: https://auth.localtest.me
+  - name: KC_HEALTH_ENABLED
+    value: "true"
+  - name: KC_METRICS_ENABLED
+    value: "true"
+
+resources:
+  requests:
+    cpu: 150m
+    memory: 384Mi
+  limits:
+    cpu: 500m
+    memory: 640Mi
+
+ingress:
+  enabled: true
+  ingressClassName: traefik
+  rules:
+    - host: auth.localtest.me
+      paths:
+        - path: /
+          pathType: Prefix
