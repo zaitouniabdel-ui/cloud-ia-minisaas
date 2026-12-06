@@ -6,7 +6,7 @@ COST_CENTER ?= cc-audit-01
 
 .DEFAULT_GOAL := help
 
-.PHONY: help up cluster-up infra-init infra-apply kyverno-apply helm-up data-init onboard-tenant test validate down
+.PHONY: help up cluster-up infra-init infra-apply kyverno-apply helm-up data-init ai-benchmarks onboard-tenant test validate down
 
 help: ## Affiche les cibles disponibles du monorepo
 	@awk 'BEGIN {FS = ":.*##"; printf "\nCommandes disponibles:\n"} /^[a-zA-Z0-9_-]+:.*##/ { printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -39,8 +39,16 @@ onboard-tenant: ## Provisionne un nouveau locataire en < 120s (ex: make onboard-
 	tofu -chdir=infra/opentofu apply -auto-approve \
 		-var='extra_tenants={"$(TENANT)":{"cost_center":"$(COST_CENTER)","cpu_request":"250m","cpu_limit":"500m","ram_request":"256Mi","ram_limit":"512Mi"}}'
 
-test: ## Execute la suite de validation automatisee Sprint 1 (schemas, IaC, Kyverno, RLS, FinOps)
+test: ## Execute la suite de validation automatisee (contrats, IaC, ML FinOps, DL/RAG, Drift)
 	python -m unittest discover -s tests -p "test_*.py" -v
+
+ai-benchmarks: ## Execute les benchmarks ML FinOps, ONNX INT8 et le rapport Data Drift Evidently AI
+	python services/finops-ml/generate_synthetic_data.py --output-dir data/generated
+	python services/finops-ml/noisy_neighbor_benchmark.py
+	python services/finops-ml/forecast_and_rightsizing.py
+	python services/finops-ml/s3_tiering_ml.py
+	python services/dl-rag/onnx_int8_hitl.py
+	python observability/evidently/drift_report.py
 
 validate: test ## Alias de validation statique et tests unitaires
 	@echo "Validation Sprint 1 terminee avec succes."
