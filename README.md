@@ -46,5 +46,6 @@ python services/finops-ml/generate_synthetic_data.py --output-dir data/generated
 | `observability/grafana/` | 3 dashboards JSON provisionnés (FinOps/S3, DL/DLP/RAG, SRE/Noisy Neighbor) | `CLIA-27` |
 | `observability/evidently/` | Détecteur Data Drift statistique (`KS` + `PSI`, rapport HTML Evidently-ready) | `CLIA-27` |
 | `services/dl-rag/` | Worker Multimodal/DLP PII (RGPD/09-08), benchmark ONNX INT8, HITL & RAG Hybride | `CLIA-19`, `CLIA-20`, `CLIA-21` |
+| `services/agentic-orchestrator/` | Orchestrateur multi-agents gouverné (`MCP`, porte HITL, OWASP LLM01/06, pont Jira Free) | `CLIA-25`, `CLIA-26` |
 | `services/finops-ml/` | Générateur 60j, benchmark 3 modèles *Noisy Neighbor*, prévision J+30 & Tiering S3 ML | `CLIA-14`, `CLIA-22`, `CLIA-23`, `CLIA-24` |
-| `tests/` | Suite de tests automatisés validant tous les artefacts Sprint 1 | Sprint 1 DoD |
+| `tests/` | Suite de tests unitaires/empiriques + 5 scénarios Chaos Engineering (`tests/chaos/`) | `CLIA-28`, `CLIA-29`, `CLIA-30` |

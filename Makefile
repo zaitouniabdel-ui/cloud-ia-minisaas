@@ -6,7 +6,7 @@ COST_CENTER ?= cc-audit-01
 
 .DEFAULT_GOAL := help
 
-.PHONY: help up cluster-up infra-init infra-apply kyverno-apply helm-up data-init ai-benchmarks onboard-tenant test validate down
+.PHONY: help up cluster-up infra-init infra-apply kyverno-apply helm-up data-init ai-benchmarks demo-chaos onboard-tenant test validate down
 
 help: ## Affiche les cibles disponibles du monorepo
 	@awk 'BEGIN {FS = ":.*##"; printf "\nCommandes disponibles:\n"} /^[a-zA-Z0-9_-]+:.*##/ { printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -49,6 +49,9 @@ ai-benchmarks: ## Execute les benchmarks ML FinOps, ONNX INT8 et le rapport Data
 	python services/finops-ml/s3_tiering_ml.py
 	python services/dl-rag/onnx_int8_hitl.py
 	python observability/evidently/drift_report.py
+
+demo-chaos: ## Execute et valide les 5 scenarios de Chaos Engineering & Audit IGOV [CLIA-28/29/30]
+	python tests/chaos/run_all_scenarios.py --output-json data/generated/chaos_audit_report.json
 
 validate: test ## Alias de validation statique et tests unitaires
 	@echo "Validation Sprint 1 terminee avec succes."
