@@ -1,0 +1,81 @@
+{
+  "realm": "clia-saas",
+  "enabled": true,
+  "displayName": "CLIA Multi-Tenant Mini-SaaS SSO",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "roles": {
+    "realm": [
+      { "name": "tenant_user", "description": "Utilisateur collaboratif standard scopé au locataire" },
+      { "name": "finops_admin", "description": "Administrateur FinOps autorise a valider la porte HITL" },
+      { "name": "compliance_officer", "description": "Officier RGPD/Loi 09-08 autorise sur file HITL et quarantaine" },
+      { "name": "platform_admin", "description": "Administrateur plateforme multi-locataires" }
+    ]
+  },
+  "groups": [
+    {
+      "name": "tenant-finance",
+      "attributes": {
+        "tenant_id": ["finance"],
+        "cost_center": ["cc-fin-01"]
+      },
+      "realmRoles": ["tenant_user"]
+    },
+    {
+      "name": "tenant-tech",
+      "attributes": {
+        "tenant_id": ["tech"],
+        "cost_center": ["cc-tech-01"]
+      },
+      "realmRoles": ["tenant_user"]
+    },
+    {
+      "name": "tenant-audit",
+      "attributes": {
+        "tenant_id": ["audit"],
+        "cost_center": ["cc-audit-01"]
+      },
+      "realmRoles": ["tenant_user", "compliance_officer"]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "clia-api",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": [
+        "https://*.localtest.me/*"
+      ],
+      "protocolMappers": [
+        {
+          "name": "tenant_id-claim",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "tenant_id",
+            "claim.name": "tenant_id",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "cost_center-claim",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "cost_center",
+            "claim.name": "cost_center",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ]
+}

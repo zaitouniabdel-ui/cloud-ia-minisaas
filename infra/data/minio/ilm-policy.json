@@ -1,0 +1,40 @@
+{
+  "Rules": [
+    {
+      "ID": "clia-ml-tiering-warm",
+      "Status": "Enabled",
+      "Filter": {
+        "Tag": {
+          "Key": "storage_tier",
+          "Value": "warm"
+        }
+      },
+      "Transition": {
+        "Days": 1,
+        "StorageClass": "WARM_TIER"
+      }
+    },
+    {
+      "ID": "clia-ml-tiering-cold",
+      "Status": "Enabled",
+      "Filter": {
+        "Tag": {
+          "Key": "storage_tier",
+          "Value": "cold"
+        }
+      },
+      "Transition": {
+        "Days": 1,
+        "StorageClass": "COLD_TIER"
+      }
+    },
+    {
+      "ID": "clia-noncurrent-version-cleanup",
+      "Status": "Enabled",
+      "Filter": {},
+      "NoncurrentVersionExpiration": {
+        "NoncurrentDays": 30
+      }
+    }
+  ]
+}

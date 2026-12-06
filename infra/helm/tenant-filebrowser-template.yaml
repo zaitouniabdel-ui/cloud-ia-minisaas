@@ -1,0 +1,110 @@
+# CLIA Mini-SaaS — Manifeste Collaboratif Leger FileBrowser par Locataire [CLIA-17]
+# Empreinte cible : ~64 MiB RAM/locataire, Zero-Trust (non-root, Kyverno Enforce, OIDC + MinIO S3)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: filebrowser-saas
+  namespace: tenant-finance
+  labels:
+    app: filebrowser-saas
+    finops.cloud/tenant: finance
+    finops.cloud/cost-center: cc-fin-01
+    finops.cloud/managed-by: helm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: filebrowser-saas
+  template:
+    metadata:
+      labels:
+        app: filebrowser-saas
+        finops.cloud/tenant: finance
+        finops.cloud/cost-center: cc-fin-01
+    spec:
+      serviceAccountName: sa-finance
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+      containers:
+        - name: filebrowser
+          image: filebrowser/filebrowser:v2.32.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          envFrom:
+            - configMapRef:
+                name: tenant-context
+          env:
+            - name: FB_NOAUTH
+              value: "false"
+            - name: FB_AUTH_HEADER
+              value: "X-Forwarded-User"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: filebrowser-saas
+  namespace: tenant-finance
+  labels:
+    finops.cloud/tenant: finance
+    finops.cloud/cost-center: cc-fin-01
+spec:
+  selector:
+    app: filebrowser-saas
+  ports:
+    - port: 80
+      targetPort: http
+      name: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: filebrowser-saas-ingress
+  namespace: tenant-finance
+  labels:
+    finops.cloud/tenant: finance
+    finops.cloud/cost-center: cc-fin-01
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: tenant-finance.localtest.me
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: filebrowser-saas
+                port:
+                  number: 80

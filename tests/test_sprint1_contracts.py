@@ -125,6 +125,35 @@ class TestSprint1InfrastructureAndPolicies(unittest.TestCase):
         self.assertLessEqual(total_req_mib, 2560)
         self.assertLessEqual(total_lim_mib, 5120)
 
+    def test_keycloak_realm_exports_tenant_and_cost_center_mappers(self) -> None:
+        realm = json.loads((ROOT / "infra/data/keycloak/realm-clia-saas.json").read_text(encoding="utf-8"))
+        self.assertEqual(realm["realm"], "clia-saas")
+        groups = {g["name"] for g in realm["groups"]}
+        self.assertTrue({"tenant-finance", "tenant-tech", "tenant-audit"}.issubset(groups))
+        mappers = {m["config"]["claim.name"] for m in realm["clients"][0]["protocolMappers"]}
+        self.assertEqual(mappers, {"tenant_id", "cost_center"})
+
+    def test_tenant_filebrowser_manifest_zero_trust_and_64mi(self) -> None:
+        docs = list(yaml.safe_load_all((ROOT / "infra/helm/tenant-filebrowser-template.yaml").read_text(encoding="utf-8")))
+        self.assertEqual(len(docs), 3)
+        dep = docs[0]
+        self.assertEqual(dep["kind"], "Deployment")
+        pod_spec = dep["spec"]["template"]["spec"]
+        self.assertFalse(pod_spec["automountServiceAccountToken"])
+        self.assertTrue(pod_spec["securityContext"]["runAsNonRoot"])
+        ctr = pod_spec["containers"][0]
+        self.assertNotIn(":latest", ctr["image"])
+        self.assertEqual(ctr["resources"]["requests"]["memory"], "64Mi")
+        self.assertTrue(ctr["securityContext"]["readOnlyRootFilesystem"])
+
+    def test_minio_ilm_policy_and_cloudflare_r2_script(self) -> None:
+        ilm = json.loads((ROOT / "infra/data/minio/ilm-policy.json").read_text(encoding="utf-8"))
+        rule_ids = {r["ID"] for r in ilm["Rules"]}
+        self.assertTrue({"clia-ml-tiering-warm", "clia-ml-tiering-cold"}.issubset(rule_ids))
+        r2_sh = (ROOT / "infra/data/minio/sync-cloudflare-r2.sh").read_text(encoding="utf-8")
+        self.assertIn("r2.cloudflarestorage.com", r2_sh)
+        self.assertIn("DRY_RUN", r2_sh)
+
 
 class TestSprint1DataAndContracts(unittest.TestCase):
     def test_postgres_rls_enabled_and_forced_on_all_tenant_tables(self) -> None:
