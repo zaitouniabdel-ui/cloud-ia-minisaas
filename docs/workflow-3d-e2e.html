@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLIA Mini-SaaS — Workflow End-to-End 3D Interactif</title>
+  <style>
+    :root {
+      --bg: #060b16;
+      --surface: rgba(13, 21, 38, 0.88);
+      --surface-solid: #0d1526;
+      --border: rgba(99, 179, 237, 0.22);
+      --text: #e6f1ff;
+      --muted: #8fa6c9;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --violet: #a78bfa;
+      --rose: #fb7185;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 20%, #0e1b36 0%, #060b16 70%);
+      color: var(--text);
+      font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    #app {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      width: 100vw;
+      height: 100vh;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #8b5cf6);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+    }
+    .brand h1 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .brand p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .kpi-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .kpi {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(15, 28, 52, 0.9);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    main {
+      position: relative;
+      display: grid;
+      grid-template-columns: 270px 1fr 270px;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      min-height: 0;
+    }
+    main.cinema {
+      grid-template-columns: 0px 1fr 0px;
+    }
+    main.cinema .panel {
+      display: none;
+    }
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+    canvas#scene3d {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    canvas#scene3d:active { cursor: grabbing; }
+
+    /* Docked side panels (never cover 3D canvas!) */
+    .panel {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      overflow-y: auto;
+      padding: 12px;
+      min-width: 0;
+      z-index: 15;
+    }
+    .right-panel {
+      border-right: none;
+      border-left: 1px solid var(--border);
+    }
+    .panel-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .scenario-btn {
+      width: 100%;
+      text-align: left;
+      padding: 9px 11px;
+      margin-bottom: 7px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(15, 23, 42, 0.65);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .scenario-btn:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+      transform: translateX(2px);
+    }
+    .scenario-btn.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(139, 92, 246, 0.18));
+      border-color: var(--cyan);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.22);
+    }
+    .scenario-btn .s-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 650;
+      margin-bottom: 3px;
+    }
+    .scenario-btn .s-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    /* Stepper inside left panel */
+    .step-list {
+      margin-top: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+    .step-item {
+      display: flex;
+      gap: 9px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      margin-bottom: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .step-item:hover { background: rgba(56, 189, 248, 0.08); }
+    .step-item.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--text);
+      font-weight: 600;
+      border-left: 3px solid var(--cyan);
+    }
+    .step-num {
+      min-width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.18);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .step-item.active .step-num {
+      background: var(--cyan);
+      color: #04101f;
+    }
+
+    /* Inspector right panel */
+    .inspector-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(9, 15, 29, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      margin-bottom: 10px;
+    }
+    .inspector-box h3 {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      overflow-wrap: anywhere;
+    }
+    .inspector-box .layer-pill {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .inspector-box p {
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+    .kv-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .kv {
+      background: rgba(30, 41, 59, 0.55);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+    .kv .k { font-size: 10.5px; color: var(--muted); display: block; }
+    .kv .v { font-size: 11.5px; font-weight: 700; font-family: ui-monospace, Consolas, monospace; color: var(--text); overflow-wrap: anywhere; }
+
+    .event-log {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      max-height: 175px;
+      overflow-y: auto;
+      background: rgba(3, 7, 18, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .log-line { margin-bottom: 4px; }
+    .log-ts { color: #64748b; }
+
+    /* Footer controls */
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 18px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      z-index: 20;
+      font-size: 12px;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+    button.ctrl {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(15, 28, 52, 0.9);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    button.ctrl:hover { border-color: var(--cyan); background: rgba(14, 165, 233, 0.18); }
+    button.ctrl.primary {
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      border-color: transparent;
+      color: #fff;
+    }
+    button.ctrl.active {
+      border-color: var(--emerald);
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.14);
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      color: var(--muted);
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .hint {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(6, 11, 22, 0.78);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      pointer-events: none;
+      z-index: 12;
+      white-space: nowrap;
+    }
+    @media (max-width: 1080px) {
+      main { grid-template-columns: 215px 1fr; }
+      .right-panel { display: none; }
+    }
+    @media (max-width: 700px) {
+      main { grid-template-columns: 1fr; }
+      .left-panel, .right-panel { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <div class="logo-badge">CLIA</div>
+      <div>
+        <h1>CLIA Mini-SaaS — Workflow End-to-End 3D Interactif</h1>
+        <p>Architecture Cloud-Native 7 Couches · Zero-Trust RGPD / Loi 09-08 · ML FinOps · DL/RAG · Agentic MCP/HITL</p>
+      </div>
+    </div>
+    <div class="kpi-strip">
+      <div class="kpi"><span class="dot" style="background:var(--emerald)"></span>k3d : <strong>23/23 Pods</strong></div>
+      <div class="kpi"><span class="dot" style="background:var(--cyan)"></span>RAM : <strong>4,10 / 12 Go</strong></div>
+      <div class="kpi"><span class="dot" style="background:var(--amber)"></span>FinOps : <strong>0 € / -32,6 % S3</strong></div>
+      <div class="kpi"><span class="dot" style="background:var(--violet)"></span>CI/Jira : <strong>32/32 OK</strong></div>
+    </div>
+  </header>
+
+  <main id="main-layout">
+    <!-- Left Panel: Scenarios + Live Stepper -->
+    <aside class="panel left-panel">
+      <div class="panel-title">
+        <span>Scénarios End-to-End</span>
+        <span id="scenario-badge" style="color:var(--cyan)">5 flux</span>
+      </div>
+      <div id="scenario-buttons"></div>
+      <div class="step-list">
+        <div class="panel-title" style="margin-bottom:6px">
+          <span>Étapes du Flux Actif</span>
+          <span id="step-progress" style="color:var(--emerald)">1 / 7</span>
+        </div>
+        <div id="step-items"></div>
+      </div>
+    </aside>
+
+    <!-- Unobstructed Center 3D Stage -->
+    <div class="canvas-stage">
+      <canvas id="scene3d"></canvas>
+      <div class="hint">Glissez pour pivoter en 3D · Molette pour zoomer · Cliquez un bloc</div>
+    </div>
+
+    <!-- Right Panel: Node / Flow Inspector & Live CloudEvents Telemetry -->
+    <aside class="panel right-panel">
+      <div class="panel-title">
+        <span>Inspecteur Temps Réel</span>
+        <span id="inspect-mode" style="color:var(--amber)">FLUX ACTIF</span>
+      </div>
+      <div id="inspector-content" class="inspector-box"></div>
+      <div class="panel-title" style="margin-top:8px;margin-bottom:6px">
+        <span>Journal CloudEvents / Traçage 3D</span>
+        <span style="color:var(--emerald)">LIVE</span>
+      </div>
+      <div id="event-log" class="event-log"></div>
+    </aside>
+  </main>
+
+  <footer>
+    <div class="btn-group">
+      <button id="btn-play" class="ctrl primary">⏸ Pause</button>
+      <button id="btn-next" class="ctrl">⏭ Étape suivante</button>
+      <button id="btn-speed" class="ctrl">⚡ Vitesse : 1.0×</button>
+      <button id="btn-orbit" class="ctrl active">🌐 Orbite 3D : ON</button>
+      <button id="btn-cinema" class="ctrl">🎬 Plein écran 3D</button>
+      <button id="btn-cam-iso" class="ctrl">Vue Iso 3D</button>
+      <button id="btn-cam-top" class="ctrl">Vue Plan</button>
+      <button id="btn-cam-ai" class="ctrl">Focus IA/FinOps</button>
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:#38bdf8"></i>Ingress / Auth / API</span>
+      <span><i class="dot" style="background:#34d399"></i>Data / RAG / RLS</span>
+      <span><i class="dot" style="background:#fbbf24"></i>ML FinOps / OpenCost</span>
+      <span><i class="dot" style="background:#a78bfa"></i>Agentic MCP / HITL</span>
+      <span><i class="dot" style="background:#fb7185"></i>Zero-Trust / Quarantaine</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('scene3d');
+  const ctx = canvas.getContext('2d');
+
+  // =========================================================================
+  // 1. REAL CLIA 7-LAYER ARCHITECTURE NODES IN 3D SPACE (x, y elevation, z)
+  // =========================================================================
+  const LAYERS = [
+    { id: 'edge', label: 'COUCHE 1-2 · LOCATAIRES, OIDC & EDGE ZERO-TRUST', y: 120, color: '#38bdf8', bounds: [-380, -240, 760, 175] },
+    { id: 'data', label: 'COUCHE 3-4 · STOCKAGE S3, BUS DLQ & DONNÉES ISOLÉES', y: 20, color: '#34d399', bounds: [-380, -45, 760, 185] },
+    { id: 'ai',   label: 'COUCHE 5-6 · DEEP LEARNING ONNX, ML FINOPS & AGENTS MCP', y: -85, color: '#a78bfa', bounds: [-380, 160, 760, 190] },
+    { id: 'gov',  label: 'COUCHE 7 · OBSERVABILITÉ, KYVERNO, OPENTOFU & JIRA', y: -185, color: '#fbbf24', bounds: [-380, -240, 760, 590] }
+  ];
+
+  const NODES = {
+    tenant: {
+      id: 'tenant', title: 'Tenant Finance', short: 'FileBrowser', layer: 'Locataire Isolé',
+      x: -290, y: 120, z: -155, w: 96, h: 40, d: 64, color: '#38bdf8',
+      ns: 'tenant-finance', ram: '3 MiB réel', url: 'tenant-finance.localtest.me',
+      desc: 'Espace collaboratif FileBrowser 2.32.0 isolé par Namespace, NetworkPolicy Default-Deny, readOnlyRootFilesystem et ServiceAccount dédié.'
+    },
+    keycloak: {
+      id: 'keycloak', title: 'Keycloak 26 SSO', short: 'OIDC JWT', layer: 'Identité Zero-Trust',
+      x: -105, y: 120, z: -155, w: 96, h: 42, d: 64, color: '#60a5fa',
+      ns: 'platform-core', ram: '384-640 MiB', url: 'auth.localtest.me/auth',
+      desc: 'Fournisseur OIDC émettant des jetons JWT RS256 enrichis par Protocol Mappers avec tenant_id et cost_center.'
+    },
+    traefik: {
+      id: 'traefik', title: 'Traefik + API Gateway', short: 'FastAPI 5.4', layer: 'Edge & API Section 5.4',
+      x: 95, y: 120, z: -155, w: 112, h: 44, d: 66, color: '#0ea5e9',
+      ns: 'ai-platform', ram: '38 MiB réel', url: 'api.localtest.me/docs',
+      desc: 'Reverse-proxy Traefik + API FastAPI Alpine non-root (0 CVE Trivy) exposant /documents/ingest, /rag/query, /finops/forecast, /propose et /approve.'
+    },
+    kyverno: {
+      id: 'kyverno', title: 'Kyverno Enforce', short: '3 Policies', layer: 'Gouvernance K8s',
+      x: 295, y: 120, z: -155, w: 96, h: 40, d: 64, color: '#fb7185',
+      ns: 'kyverno', ram: '144 MiB (4 pods)', url: 'Admission Webhook',
+      desc: '3 ClusterPolicies actives en mode Enforce bloquant en temps réel :latest, pods root/sans limites et pods sans labels finops.cloud/*.'
+    },
+    minio: {
+      id: 'minio', title: 'MinIO S3 + ILM/R2', short: 'Hot/Cold/Quar.', layer: 'Stockage Objet',
+      x: -285, y: 20, z: 45, w: 102, h: 44, d: 68, color: '#10b981',
+      ns: 'platform-data', ram: '256-512 MiB', url: 'minio.localtest.me',
+      desc: 'Buckets par locataire (Hot, Warm, Cold, Quarantine), règles ILM automatiques pilotées par ML (-32,63 %) et sync DR Cloudflare R2.'
+    },
+    rabbitmq: {
+      id: 'rabbitmq', title: 'RabbitMQ + DLQ', short: 'CloudEvents', layer: 'Bus Événementiel',
+      x: -95, y: 20, z: 45, w: 100, h: 42, d: 66, color: '#2dd4bf',
+      ns: 'platform-data', ram: '147 MiB réel', url: 'clia.events / clia.dlq',
+      desc: 'Broker RabbitMQ 4.0.5 avec 5 files pré-chargées (dl.ingest, dl.hitl.review, finops.anomalies, finops.actions, quorum clia.dlq).'
+    },
+    postgres: {
+      id: 'postgres', title: 'PostgreSQL 16 RLS', short: 'FORCE RLS', layer: 'Base Relationnelle',
+      x: 100, y: 20, z: 45, w: 102, h: 44, d: 68, color: '#34d399',
+      ns: 'platform-core', ram: '256-512 MiB', url: 'clia_saas (pgaudit)',
+      desc: 'Isolation stricte au niveau moteur SQL via FORCE ROW LEVEL SECURITY : finance=1 ligne visible, tech=0 ligne en accès croisé.'
+    },
+    qdrant: {
+      id: 'qdrant', title: 'Qdrant Vector DB', short: 'INT8 + RRF', layer: 'Moteur RAG Hybride',
+      x: 295, y: 20, z: 45, w: 98, h: 44, d: 66, color: '#06b6d4',
+      ns: 'ai-platform', ram: '13 MiB réel', url: 'm=0 / is_tenant=True',
+      desc: 'Index vectoriel partitionné par locataire (m=0, is_tenant=True), quantification INT8 et fusion hybride Dense + BM25 (RRF k=60).'
+    },
+    dl_onnx: {
+      id: 'dl_onnx', title: 'DL ONNX INT8 + DLP', short: 'RGPD / 09-08', layer: 'Pilier Deep Learning',
+      x: -285, y: -85, z: 255, w: 106, h: 44, d: 68, color: '#f43f5e',
+      ns: 'ai-platform', ram: '-74,7 % poids', url: 'CPU ×2.04 / 0.99988',
+      desc: 'Extraction multimodale, détection PII Maroc/UE (CIN, IBAN MA 28 car., Luhn), mise en quarantaine auto et routage HITL par entropie.'
+    },
+    ml_finops: {
+      id: 'ml_finops', title: 'ML FinOps Engine', short: 'AE + J+30 + S3', layer: 'Pilier Machine Learning',
+      x: -90, y: -85, z: 255, w: 108, h: 44, d: 68, color: '#fbbf24',
+      ns: 'finops-ml', ram: 'CPU léger', url: 'F1=0.923 · MAPE=3.72%',
+      desc: 'Benchmark 3 modèles anti-Noisy Neighbor (Autoencoder promu), prévision J+30 + Right-Sizing OpenTofu P95×1.20 et Tiering S3 ROC-AUC=0.905.'
+    },
+    agentic: {
+      id: 'agentic', title: 'Orchestrateur MCP', short: 'LangGraph ≤6', layer: 'Pilier IA Agentique',
+      x: 110, y: -85, z: 255, w: 108, h: 46, d: 68, color: '#a78bfa',
+      ns: 'ai-platform', ram: 'Alpine 0 CVE', url: 'OWASP LLM01 + LLM06',
+      desc: 'StateGraph borné (recursion_limit=6), PromptShield OWASP LLM01, outils MCP Zero-Trust vérifiant tenant_id côté serveur et quotas 20 req/h.'
+    },
+    hitl: {
+      id: 'hitl', title: 'Porte HITL Humaine', short: 'Approval Gate', layer: 'Validation Humaine',
+      x: 300, y: -85, z: 255, w: 100, h: 44, d: 66, color: '#c084fc',
+      ns: 'ai-platform', ram: 'CloudEvent', url: '/recommendations/approve',
+      desc: 'Garde-fou obligatoire avant toute mutation infra/stockage : aucune exécution OpenTofu ni bascule S3 sans approbation humaine tracée.'
+    },
+    obs: {
+      id: 'obs', title: 'Prometheus + Grafana', short: '3 Dashboards', layer: 'Observabilité & OpenCost',
+      x: -185, y: -185, z: 50, w: 118, h: 40, d: 68, color: '#f59e0b',
+      ns: 'monitoring', ram: '812 MiB cumulé', url: 'grafana.localtest.me',
+      desc: 'Prometheus + OpenCost FOCUS + 3 dashboards CLIA auto-provisionnés (courbes live tenant-finance) + détection de drift Evidently KS/PSI.'
+    },
+    iac_jira: {
+      id: 'iac_jira', title: 'OpenTofu + Jira CLIA', short: '32/32 Done', layer: 'IaC & Gouvernance Agile',
+      x: 185, y: -185, z: 50, w: 118, h: 40, d: 68, color: '#818cf8',
+      ns: 'GitHub + Jira', ram: '0 € Free Tier', url: 'CI #12 · 17 res. Tofu',
+      desc: 'Modules OpenTofu multi-tenant, CI GitHub Actions (5 jobs, Trivy 0 CVE, smoke test Docker live) et pont Jira Cloud REST v3 (cooldown 24h).'
+    }
+  };
+
+  // =========================================================================
+  // 2. END-TO-END WORKFLOW SCENARIOS (REAL CLIA FLOWS)
+  // =========================================================================
+  const SCENARIOS = [
+    {
+      id: 'doc-rag',
+      name: '1. Ingestion DL + RAG Hybride',
+      badge: 'E2E DOC',
+      color: '#34d399',
+      summary: 'Upload PDF finance → OIDC JWT → MinIO → RabbitMQ → ONNX INT8 → Qdrant + RLS → Réponse RAG sourcée.',
+      steps: [
+        { from: 'tenant', to: 'keycloak', color: '#38bdf8', label: 'Auth OIDC PKCE (JWT tenant_id=finance)', event: 'oidc.token.issued {tenant:"finance", cc:"cc-fin-01"}' },
+        { from: 'keycloak', to: 'traefik', color: '#38bdf8', label: 'Requête POST /api/v1/documents/ingest', event: 'http.request {route:"/api/v1/documents/ingest", jwt:"RS256 OK"}' },
+        { from: 'traefik', to: 'minio', color: '#10b981', label: 'Stockage objet chiffré bucket tenant-finance-hot', event: 's3.putObject {bucket:"tenant-finance-hot", key:"bilan_q4.pdf"}' },
+        { from: 'minio', to: 'rabbitmq', color: '#2dd4bf', label: 'Notification AMQP CloudEvent doc.uploaded', event: 'clia.doc.uploaded {exchange:"clia.events", queue:"dl.ingest"}' },
+        { from: 'rabbitmq', to: 'dl_onnx', color: '#a78bfa', label: 'Extraction + Classification ONNX INT8 (-74,7% RAM)', event: 'onnx.int8.classify {confidence:0.94, pii:false, speedup:"2.04x"}' },
+        { from: 'dl_onnx', to: 'postgres', color: '#34d399', label: 'Enregistrement métadonnées sous FORCE RLS', event: 'postgres.rls.insert {tenant:"finance", visible_tech:0}' },
+        { from: 'dl_onnx', to: 'qdrant', color: '#06b6d4', label: 'Indexation vectorielle Dense+BM25 (is_tenant=True)', event: 'qdrant.upsert {m:0, is_tenant:true, rrf_k:60}' },
+        { from: 'qdrant', to: 'agentic', color: '#a78bfa', label: 'Synthèse RAG sourcée via outil MCP Zero-Trust', event: 'mcp.rag_search {tenant:"finance", citations:2, leak:0}' }
+      ]
+    },
+    {
+      id: 'zero-trust',
+      name: '2. Zero-Trust, DLP 09-08 & Kyverno',
+      badge: 'SÉCURITÉ',
+      color: '#fb7185',
+      summary: 'Détection CIN/IBAN marocain → Quarantaine S3 + HITL ; blocage Kyverno Enforce & PromptShield OWASP.',
+      steps: [
+        { from: 'tenant', to: 'traefik', color: '#fb7185', label: 'Upload contrat contenant CIN + IBAN MA (28 car.)', event: 'http.ingest {file:"contrat_rh.pdf", size:"42KB"}' },
+        { from: 'traefik', to: 'dl_onnx', color: '#f43f5e', label: 'Scanner DLP détecte PII Sensible (Loi 09-08)', event: 'dlp.pii.detected {types:["CIN_MA","IBAN_MA"], level:"C3"}' },
+        { from: 'dl_onnx', to: 'minio', color: '#fb7185', label: 'Bascule immédiate en bucket Quarantine (exclu RAG)', event: 's3.quarantine {bucket:"tenant-finance-quarantine", rag:false}' },
+        { from: 'dl_onnx', to: 'rabbitmq', color: '#fb7185', label: 'Émission CloudEvent vers file dl.hitl.review', event: 'clia.dl.hitl.review {reason:"PII_C3_DETECTED"}' },
+        { from: 'rabbitmq', to: 'hitl', color: '#c084fc', label: 'Validation DPO avant dé-quarantaine ou anonymisation', event: 'hitl.dpo.pending {redacted:true}' },
+        { from: 'tenant', to: 'kyverno', color: '#f43f5e', label: 'Tentative pod :latest/root → BLOQUÉ par Kyverno', event: 'kyverno.enforce.DENY {policies:3, pod:"rogue-pod"}' },
+        { from: 'traefik', to: 'agentic', color: '#fb7185', label: 'Attaque Prompt Injection → HTTP 403 PromptShield', event: 'owasp.llm01.blocked {status:403, tenant:"tech"}' }
+      ]
+    },
+    {
+      id: 'finops-ml',
+      name: '3. ML FinOps, Noisy Neighbor & S3',
+      badge: 'FINOPS ML',
+      color: '#fbbf24',
+      summary: 'Collecte Prometheus/OpenCost → Autoencoder (F1=0.923) → Forecast J+30 → Tiering S3 (-32,63%) → Grafana.',
+      steps: [
+        { from: 'tenant', to: 'obs', color: '#fbbf24', label: 'Scraping métriques CPU/RAM/S3 via labels FinOps', event: 'prometheus.scrape {pods:23, ram_cluster:"4.10Gi"}' },
+        { from: 'obs', to: 'ml_finops', color: '#f59e0b', label: 'Détection Noisy Neighbor (Autoencoder ONNX)', event: 'ml.noisy_neighbor {model:"autoencoder", f1:0.9231, pr_auc:1.0}' },
+        { from: 'ml_finops', to: 'rabbitmq', color: '#fbbf24', label: 'Publication anomalie FinOps sur finops.anomalies', event: 'clia.finops.anomaly {tenant:"finance", z_score:4.1}' },
+        { from: 'ml_finops', to: 'minio', color: '#10b981', label: 'Classifieur RFM S3 : Hot → Warm/Cold (-32,63%)', event: 'ml.s3_tiering {roc_auc:0.905, savings_pct:-32.63}' },
+        { from: 'ml_finops', to: 'obs', color: '#fbbf24', label: 'Mise à jour Dashboards Grafana + Rapport Drift KS/PSI', event: 'evidently.drift {ks_drift:false, dashboards:3}' },
+        { from: 'ml_finops', to: 'iac_jira', color: '#818cf8', label: 'Calcul diff Right-Sizing OpenTofu (P95 × 1.20)', event: 'finops.forecast {horizon:"J+30", mape:"3.72%"}' }
+      ]
+    },
+    {
+      id: 'agentic-hitl',
+      name: '4. Agentic MCP + Porte HITL + Jira',
+      badge: 'AGENTIC',
+      color: '#a78bfa',
+      summary: 'Proposition FinOps → Orchestrateur LangGraph borné → Pause HITL → Approbation → OpenTofu + Ticket Jira.',
+      steps: [
+        { from: 'traefik', to: 'agentic', color: '#a78bfa', label: 'POST /api/v1/finops/recommendations/propose', event: 'agent.start {graph:"clia", recursion_limit:6}' },
+        { from: 'agentic', to: 'ml_finops', color: '#fbbf24', label: 'Appel outil MCP get_finops_forecast (tenant vérifié)', event: 'mcp.tool.call {tool:"get_finops_forecast", owasp_llm06:"OK"}' },
+        { from: 'agentic', to: 'hitl', color: '#c084fc', label: 'Suspension obligatoire à la Porte HITL (WAITING)', event: 'agent.hitl.pause {status:"WAITING_APPROVAL", mutation:false}' },
+        { from: 'traefik', to: 'hitl', color: '#34d399', label: 'POST /recommendations/approve (Décision Admin)', event: 'hitl.decision {decision:"APPROVED", actor:"admin"}' },
+        { from: 'hitl', to: 'rabbitmq', color: '#2dd4bf', label: 'Émission CloudEvent finops.action.approved', event: 'clia.finops.action {queue:"finops.actions", signed:true}' },
+        { from: 'hitl', to: 'iac_jira', color: '#818cf8', label: 'Création PR OpenTofu + Ticket Jira (cooldown 24h)', event: 'jira.bridge.sync {project:"CLIA", done:"32/32", quota:"OK"}' }
+      ]
+    },
+    {
+      id: 'panorama',
+      name: '5. Panorama 3D Complet (Tous Flux)',
+      badge: 'LIVE ALL',
+      color: '#38bdf8',
+      summary: 'Vue panoramique temps réel des 4 pipelines simultanés sur les 7 couches Kubernetes + 5 scénarios Chaos.',
+      steps: [
+        { from: 'tenant', to: 'keycloak', color: '#38bdf8', label: 'Identité OIDC multi-tenant & PKCE S256', event: 'layer.edge {oidc:"Keycloak 26", status:"200 OK"}' },
+        { from: 'traefik', to: 'minio', color: '#10b981', label: 'Flux objets S3 Hot/Warm/Cold/Quarantine', event: 'layer.data {minio:"1/1", r2_sync:"ready"}' },
+        { from: 'rabbitmq', to: 'dl_onnx', color: '#f43f5e', label: 'Pipeline DL ONNX INT8 + DLP RGPD/09-08', event: 'layer.dl {ram_saved:"-74.74%", pii_guard:"active"}' },
+        { from: 'dl_onnx', to: 'qdrant', color: '#06b6d4', label: 'Indexation RAG Hybride isolée par locataire', event: 'layer.rag {rrf_k:60, cross_tenant_leak:0}' },
+        { from: 'obs', to: 'ml_finops', color: '#fbbf24', label: 'Télémétrie Prometheus/OpenCost → ML FinOps', event: 'layer.finops {mape:"3.72%", s3_savings:"-32.63%"}' },
+        { from: 'agentic', to: 'hitl', color: '#a78bfa', label: 'Orchestration MCP Zero-Trust + Porte HITL', event: 'layer.agentic {owasp:"LLM01+LLM06", hitl:"enforced"}' },
+        { from: 'hitl', to: 'iac_jira', color: '#818cf8', label: 'Boucle fermée OpenTofu, CI #12 & Jira CLIA', event: 'layer.gov {chaos:"5/5 PASS", trivy:"0 CVE"}' }
+      ]
+    }
+  ];
+
+  // Static structural backbone links (subtle translucent 3D filaments)
+  const BACKBONE = [
+    ['tenant', 'keycloak'], ['keycloak', 'traefik'], ['traefik', 'kyverno'],
+    ['traefik', 'minio'], ['traefik', 'postgres'], ['traefik', 'qdrant'],
+    ['minio', 'rabbitmq'], ['rabbitmq', 'dl_onnx'], ['rabbitmq', 'ml_finops'],
+    ['dl_onnx', 'postgres'], ['dl_onnx', 'qdrant'], ['qdrant', 'agentic'],
+    ['ml_finops', 'agentic'], ['agentic', 'hitl'], ['hitl', 'iac_jira'],
+    ['obs', 'ml_finops'], ['obs', 'iac_jira'], ['minio', 'obs']
+  ];
+
+  // =========================================================================
+  // 3. INTERACTIVE 3D CAMERA & STATE
+  // =========================================================================
+  const cam = {
+    yaw: -0.58,
+    pitch: 0.44,
+    targetYaw: -0.58,
+    targetPitch: 0.44,
+    zoom: 1.0,
+    targetZoom: 1.0,
+    autoOrbit: true,
+    dragging: false,
+    lastX: 0,
+    lastY: 0
+  };
+
+  let state = {
+    scenarioIdx: 0,
+    stepIdx: 0,
+    stepT: 0,
+    playing: true,
+    speed: 1.0,
+    selectedNodeId: null,
+    hoveredNodeId: null,
+    time: 0,
+    lastLoggedKey: ''
+  };
+
+  let projectedHitboxes = [];
+
+  // 3D -> 2D perspective projection
+  function project(x, y, z, cx, cy, fov) {
+    const cyaw = Math.cos(cam.yaw), syaw = Math.sin(cam.yaw);
+    const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+
+    // Rotate around Y (yaw)
+    const x1 = x * cyaw - z * syaw;
+    const z1 = x * syaw + z * cyaw;
+    // Rotate around X (pitch)
+    const y2 = y * cp - z1 * sp;
+    const z2 = y * sp + z1 * cp;
+
+    const depth = z2 + 920;
+    const scale = (fov * cam.zoom) / Math.max(200, depth);
+    return {
+      x: cx + x1 * scale,
+      y: cy - y2 * scale,
+      scale,
+      depth
+    };
+  }
+
+  function hexToRgba(hex, alpha) {
+    const h = hex.replace('#', '');
+    const n = parseInt(h, 16);
+    const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    return `rgba(${r},${g},${b},${alpha})`;
+  }
+
+  function shadeHex(hex, factor) {
+    const h = hex.replace('#', '');
+    const n = parseInt(h, 16);
+    const r = Math.min(255, Math.max(0, Math.round(((n >> 16) & 255) * factor)));
+    const g = Math.min(255, Math.max(0, Math.round(((n >> 8) & 255) * factor)));
+    const b = Math.min(255, Math.max(0, Math.round((n & 255) * factor)));
+    return `rgb(${r},${g},${b})`;
+  }
+
+  // Draw 3D reference grid & glowing elevation planes
+  function drawGridAndPlanes(cx, cy, fov) {
+    // Bottom subtle perspective grid at y = -220
+    ctx.save();
+    ctx.lineWidth = 1;
+    for (let gx = -420; gx <= 420; gx += 60) {
+      const a = project(gx, -225, -300, cx, cy, fov);
+      const b = project(gx, -225, 360, cx, cy, fov);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.065)';
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+    for (let gz = -300; gz <= 360; gz += 60) {
+      const a = project(-420, -225, gz, cx, cy, fov);
+      const b = project(420, -225, gz, cx, cy, fov);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.065)';
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+
+    // Translucent 3D architectural layer platforms
+    const orderedPlanes = LAYERS.map(L => {
+      const [bx, bz, bw, bd] = L.bounds;
+      const center = project(bx + bw / 2, L.y - 24, bz + bd / 2, cx, cy, fov);
+      return { L, depth: center.depth };
+    }).sort((a, b) => b.depth - a.depth);
+
+    for (const { L } of orderedPlanes) {
+      const [bx, bz, bw, bd] = L.bounds;
+      const py = L.y - 22;
+      const p1 = project(bx, py, bz, cx, cy, fov);
+      const p2 = project(bx + bw, py, bz, cx, cy, fov);
+      const p3 = project(bx + bw, py, bz + bd, cx, cy, fov);
+      const p4 = project(bx, py, bz + bd, cx, cy, fov);
+
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.lineTo(p3.x, p3.y);
+      ctx.lineTo(p4.x, p4.y);
+      ctx.closePath();
+      ctx.fillStyle = hexToRgba(L.color, 0.045);
+      ctx.fill();
+      ctx.strokeStyle = hexToRgba(L.color, 0.22);
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Layer label at front-left edge
+      const lbl = project(bx + 14, py + 4, bz + bd - 10, cx, cy, fov);
+      ctx.fillStyle = hexToRgba(L.color, 0.68);
+      ctx.font = `700 ${Math.max(9.5, 11 * lbl.scale)}px Inter, system-ui, sans-serif`;
+      ctx.fillText(L.label, lbl.x, lbl.y);
+    }
+    ctx.restore();
+  }
+
+  // Quadratic 3D arc point between two nodes
+  function arcPoint3D(nA, nB, t, lift = 58) {
+    const mx = (nA.x + nB.x) / 2;
+    const my = (nA.y + nB.y) / 2 + lift;
+    const mz = (nA.z + nB.z) / 2;
+    const u = 1 - t;
+    return {
+      x: u * u * nA.x + 2 * u * t * mx + t * t * nB.x,
+      y: u * u * nA.y + 2 * u * t * my + t * t * nB.y,
+      z: u * u * nA.z + 2 * u * t * mz + t * t * nB.z
+    };
+  }
+
+  function draw3DLink(fromId, toId, color, active, pulseT, cx, cy, fov) {
+    const nA = NODES[fromId], nB = NODES[toId];
+    if (!nA || !nB) return;
+    const segments = 24;
+    const lift = Math.abs(nA.y - nB.y) > 40 ? 36 : 64;
+
+    ctx.save();
+    ctx.beginPath();
+    for (let i = 0; i <= segments; i++) {
+      const p3 = arcPoint3D(nA, nB, i / segments, lift);
+      const p2 = project(p3.x, p3.y, p3.z, cx, cy, fov);
+      if (i === 0) ctx.moveTo(p2.x, p2.y);
+      else ctx.lineTo(p2.x, p2.y);
+    }
+
+    if (active) {
+      ctx.strokeStyle = hexToRgba(color, 0.92);
+      ctx.lineWidth = 3.0;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 14;
+      ctx.stroke();
+
+      // Comet trail + bright 3D orb packet
+      for (let k = 8; k >= 0; k--) {
+        const tt = Math.max(0, pulseT - k * 0.028);
+        const pt3 = arcPoint3D(nA, nB, tt, lift);
+        const pt2 = project(pt3.x, pt3.y, pt3.z, cx, cy, fov);
+        const r = Math.max(2, (k === 0 ? 7.5 : 5.5 - k * 0.45) * pt2.scale);
+        ctx.beginPath();
+        ctx.arc(pt2.x, pt2.y, r, 0, Math.PI * 2);
+        ctx.fillStyle = k === 0 ? '#ffffff' : hexToRgba(color, 0.85 - k * 0.09);
+        ctx.shadowColor = color;
+        ctx.shadowBlur = k === 0 ? 22 : 10;
+        ctx.fill();
+      }
+    } else {
+      ctx.strokeStyle = hexToRgba(color, 0.16);
+      ctx.lineWidth = 1.25;
+      ctx.setLineDash([4, 5]);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Draw a true 3D shaded extruded prism node
+  function draw3DPrismNode(node, isActive, isSelected, isHovered, cx, cy, fov) {
+    const hw = node.w / 2, hh = node.h / 2, hd = node.d / 2;
+    const hoverLift = (isActive ? 6 + Math.sin(state.time * 4.2) * 3 : 0) + (isHovered ? 4 : 0);
+    const cy3 = node.y + hoverLift;
+
+    const verts3 = [
+      { x: node.x - hw, y: cy3 - hh, z: node.z - hd }, // 0 back-bottom-left
+      { x: node.x + hw, y: cy3 - hh, z: node.z - hd }, // 1 back-bottom-right
+      { x: node.x + hw, y: cy3 + hh, z: node.z - hd }, // 2 back-top-right
+      { x: node.x - hw, y: cy3 + hh, z: node.z - hd }, // 3 back-top-left
+      { x: node.x - hw, y: cy3 - hh, z: node.z + hd }, // 4 front-bottom-left
+      { x: node.x + hw, y: cy3 - hh, z: node.z + hd }, // 5 front-bottom-right
+      { x: node.x + hw, y: cy3 + hh, z: node.z + hd }, // 6 front-top-right
+      { x: node.x - hw, y: cy3 + hh, z: node.z + hd }  // 7 front-top-left
+    ];
+    const p = verts3.map(v => project(v.x, v.y, v.z, cx, cy, fov));
+
+    // Ground shadow directly beneath node
+    const shCenter = project(node.x, node.y - hh - 4, node.z, cx, cy, fov);
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(shCenter.x, shCenter.y, Math.max(12, hw * 0.95 * shCenter.scale), Math.max(6, hd * 0.42 * shCenter.scale), 0, 0, Math.PI * 2);
+    ctx.fillStyle = isActive ? hexToRgba(node.color, 0.28) : 'rgba(0, 0, 0, 0.38)';
+    ctx.fill();
+    ctx.restore();
+
+    // 6 faces with backface culling via 2D signed area + depth sort
+    const faces = [
+      { idx: [3, 2, 6, 7], shade: 1.05, isTop: true },   // top
+      { idx: [4, 5, 6, 7], shade: 0.62, isTop: false },  // front
+      { idx: [1, 0, 3, 2], shade: 0.50, isTop: false },  // back
+      { idx: [5, 1, 2, 6], shade: 0.78, isTop: false },  // right
+      { idx: [0, 4, 7, 3], shade: 0.44, isTop: false },  // left
+      { idx: [0, 1, 5, 4], shade: 0.30, isTop: false }   // bottom
+    ];
+
+    const visibleFaces = faces.map(f => {
+      const pts = f.idx.map(i => p[i]);
+      const avgDepth = pts.reduce((s, q) => s + q.depth, 0) / 4;
+      return { ...f, pts, avgDepth };
+    }).sort((a, b) => b.avgDepth - a.avgDepth);
+
+    ctx.save();
+    if (isActive || isSelected || isHovered) {
+      ctx.shadowColor = node.color;
+      ctx.shadowBlur = isActive ? 22 : 14;
+    }
+
+    for (const f of visibleFaces) {
+      ctx.beginPath();
+      ctx.moveTo(f.pts[0].x, f.pts[0].y);
+      ctx.lineTo(f.pts[1].x, f.pts[1].y);
+      ctx.lineTo(f.pts[2].x, f.pts[2].y);
+      ctx.lineTo(f.pts[3].x, f.pts[3].y);
+      ctx.closePath();
+
+      if (f.isTop) {
+        ctx.fillStyle = isActive ? hexToRgba(node.color, 0.88) : hexToRgba(shadeHex(node.color, 0.75), 0.78);
+      } else {
+        ctx.fillStyle = hexToRgba(shadeHex(node.color, isActive ? f.shade * 0.95 : f.shade * 0.68), 0.86);
+      }
+      ctx.fill();
+      ctx.strokeStyle = (isSelected || isActive) ? '#ffffff' : hexToRgba(node.color, 0.75);
+      ctx.lineWidth = (isSelected || isActive) ? 1.6 : 1.0;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Floating crisp 3D label above top face
+    const topCenter = project(node.x, cy3 + hh + 12, node.z, cx, cy, fov);
+    const labelFont = Math.max(10.5, Math.min(13.5, 12.2 * topCenter.scale));
+    const subFont = Math.max(9.5, Math.min(11.5, 10.2 * topCenter.scale));
+
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.font = `700 ${labelFont}px Inter, system-ui, sans-serif`;
+    const tw = ctx.measureText(node.title).width + 14;
+    const pillH = labelFont + subFont + 10;
+    const px = topCenter.x - tw / 2;
+    const py = topCenter.y - pillH;
+
+    ctx.fillStyle = isActive ? 'rgba(6, 15, 32, 0.94)' : 'rgba(6, 11, 22, 0.82)';
+    ctx.strokeStyle = isActive || isSelected ? node.color : hexToRgba(node.color, 0.45);
+    ctx.lineWidth = isActive || isSelected ? 1.5 : 1;
+    ctx.beginPath();
+    ctx.roundRect(px, py, tw, pillH, 7);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillText(node.title, topCenter.x, py + labelFont + 2);
+    ctx.font = `600 ${subFont}px ui-monospace, Consolas, monospace`;
+    ctx.fillStyle = node.color;
+    ctx.fillText(node.short, topCenter.x, py + labelFont + subFont + 5);
+    ctx.restore();
+
+    // Register hitbox for mouse hover/click
+    const center2d = project(node.x, cy3, node.z, cx, cy, fov);
+    projectedHitboxes.push({
+      id: node.id,
+      x: center2d.x,
+      y: center2d.y,
+      r: Math.max(26, 46 * center2d.scale),
+      depth: center2d.depth
+    });
+  }
+
+  // =========================================================================
+  // 4. UI SYNC & TELEMETRY LOGGING
+  // =========================================================================
+  const scenarioButtonsEl = document.getElementById('scenario-buttons');
+  const stepItemsEl = document.getElementById('step-items');
+  const stepProgressEl = document.getElementById('step-progress');
+  const inspectorEl = document.getElementById('inspector-content');
+  const inspectModeEl = document.getElementById('inspect-mode');
+  const eventLogEl = document.getElementById('event-log');
+
+  function appendLog(color, msg) {
+    const now = new Date();
+    const ts = now.toTimeString().slice(0, 8);
+    const div = document.createElement('div');
+    div.className = 'log-line';
+    div.innerHTML = `<span class="log-ts">[${ts}]</span> <span style="color:${color}">${msg}</span>`;
+    eventLogEl.prepend(div);
+    while (eventLogEl.children.length > 28) eventLogEl.removeChild(eventLogEl.lastChild);
+  }
+
+  function renderScenarioButtons() {
+    scenarioButtonsEl.innerHTML = '';
+    SCENARIOS.forEach((sc, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'scenario-btn' + (idx === state.scenarioIdx ? ' active' : '');
+      btn.innerHTML = `
+        <div class="s-head">
+          <span>${sc.name}</span>
+          <span class="tag" style="background:${hexToRgba(sc.color, 0.2)};color:${sc.color}">${sc.badge}</span>
+        </div>
+        <div class="s-sub">${sc.summary}</div>
+      `;
+      btn.onclick = () => selectScenario(idx);
+      scenarioButtonsEl.appendChild(btn);
+    });
+  }
+
+  function renderSteps() {
+    const sc = SCENARIOS[state.scenarioIdx];
+    stepProgressEl.textContent = `${state.stepIdx + 1} / ${sc.steps.length}`;
+    stepItemsEl.innerHTML = '';
+    sc.steps.forEach((st, idx) => {
+      const el = document.createElement('div');
+      el.className = 'step-item' + (idx === state.stepIdx ? ' active' : '');
+      el.innerHTML = `<span class="step-num">${idx + 1}</span><span>${st.label}</span>`;
+      el.onclick = () => {
+        state.stepIdx = idx;
+        state.stepT = 0;
+        state.selectedNodeId = null;
+        renderSteps();
+        renderInspector();
+        appendLog(st.color, st.event);
+      };
+      stepItemsEl.appendChild(el);
+    });
+  }
+
+  function renderInspector() {
+    if (state.selectedNodeId && NODES[state.selectedNodeId]) {
+      const n = NODES[state.selectedNodeId];
+      inspectModeEl.textContent = 'BLOC 3D';
+      inspectModeEl.style.color = n.color;
+      inspectorEl.innerHTML = `
+        <h3>${n.title}</h3>
+        <span class="layer-pill" style="background:${hexToRgba(n.color, 0.18)};color:${n.color}">${n.layer}</span>
+        <p>${n.desc}</p>
+        <div class="kv-grid">
+          <div class="kv"><span class="k">Namespace</span><span class="v">${n.ns}</span></div>
+          <div class="kv"><span class="k">Empreinte</span><span class="v">${n.ram}</span></div>
+          <div class="kv" style="grid-column:span 2"><span class="k">Point d'accès / Métrique</span><span class="v">${n.url}</span></div>
+        </div>
+      `;
+    } else {
+      const sc = SCENARIOS[state.scenarioIdx];
+      const st = sc.steps[state.stepIdx];
+      const src = NODES[st.from], dst = NODES[st.to];
+      inspectModeEl.textContent = `ÉTAPE ${state.stepIdx + 1}/${sc.steps.length}`;
+      inspectModeEl.style.color = st.color;
+      inspectorEl.innerHTML = `
+        <h3>${st.label}</h3>
+        <span class="layer-pill" style="background:${hexToRgba(st.color, 0.2)};color:${st.color}">${src.title} → ${dst.title}</span>
+        <p>${dst.desc}</p>
+        <div class="kv-grid">
+          <div class="kv"><span class="k">Source</span><span class="v">${src.short}</span></div>
+          <div class="kv"><span class="k">Cible</span><span class="v">${dst.short}</span></div>
+          <div class="kv" style="grid-column:span 2"><span class="k">CloudEvent / Payload</span><span class="v">${st.event}</span></div>
+        </div>
+      `;
+    }
+  }
+
+  function selectScenario(idx) {
+    state.scenarioIdx = idx;
+    state.stepIdx = 0;
+    state.stepT = 0;
+    state.selectedNodeId = null;
+    renderScenarioButtons();
+    renderSteps();
+    renderInspector();
+    const sc = SCENARIOS[idx];
+    appendLog(sc.color, `>>> Scénario activé : ${sc.name}`);
+    appendLog(sc.steps[0].color, sc.steps[0].event);
+  }
+
+  // =========================================================================
+  // 5. MAIN 60 FPS RENDER LOOP
+  // =========================================================================
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = Math.floor(rect.width * dpr);
+    canvas.height = Math.floor(rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let lastTs = performance.now();
+  function frame(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    state.time += dt;
+
+    // Camera smooth motion
+    if (cam.autoOrbit && !cam.dragging) {
+      cam.targetYaw += dt * 0.14;
+    }
+    cam.yaw += (cam.targetYaw - cam.yaw) * 0.12;
+    cam.pitch += (cam.targetPitch - cam.pitch) * 0.12;
+    cam.zoom += (cam.targetZoom - cam.zoom) * 0.12;
+
+    // Advance animated workflow packet
+    const sc = SCENARIOS[state.scenarioIdx];
+    if (state.playing) {
+      state.stepT += dt * 0.42 * state.speed;
+      if (state.stepT >= 1.0) {
+        state.stepT = 0;
+        state.stepIdx = (state.stepIdx + 1) % sc.steps.length;
+        renderSteps();
+        if (!state.selectedNodeId) renderInspector();
+        const nextSt = sc.steps[state.stepIdx];
+        appendLog(nextSt.color, nextSt.event);
+      }
+    }
+
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const W = rect.width, H = rect.height;
+    const cx = W / 2, cy = H / 2 + 10;
+    const fov = Math.min(W * 0.92, H * 1.15);
+
+    ctx.clearRect(0, 0, W, H);
+    drawGridAndPlanes(cx, cy, fov);
+
+    // 1) Draw subtle structural backbone
+    for (const [a, b] of BACKBONE) {
+      draw3DLink(a, b, '#64748b', false, 0, cx, cy, fov);
+    }
+
+    // 2) Draw active scenario completed + active animated links
+    const activeNodes = new Set();
+    const curStep = sc.steps[state.stepIdx];
+    activeNodes.add(curStep.from);
+    activeNodes.add(curStep.to);
+
+    if (sc.id === 'panorama') {
+      // Animate ALL scenario links simultaneously in Panorama mode!
+      sc.steps.forEach((st, i) => {
+        const phase = (state.time * 0.38 * state.speed + i * 0.17) % 1;
+        draw3DLink(st.from, st.to, st.color, true, phase, cx, cy, fov);
+        activeNodes.add(st.from);
+        activeNodes.add(st.to);
+      });
+    } else {
+      sc.steps.forEach((st, i) => {
+        if (i < state.stepIdx) {
+          draw3DLink(st.from, st.to, st.color, true, 1.0, cx, cy, fov);
+        } else if (i === state.stepIdx) {
+          draw3DLink(st.from, st.to, st.color, true, state.stepT, cx, cy, fov);
+        } else {
+          draw3DLink(st.from, st.to, st.color, false, 0, cx, cy, fov);
+        }
+      });
+    }
+
+    // 3) Depth-sort all 3D nodes (Painter's algorithm)
+    projectedHitboxes = [];
+    const sortedNodes = Object.values(NODES).map(n => ({
+      n,
+      depth: project(n.x, n.y, n.z, cx, cy, fov).depth
+    })).sort((a, b) => b.depth - a.depth);
+
+    for (const { n } of sortedNodes) {
+      draw3DPrismNode(
+        n,
+        activeNodes.has(n.id),
+        state.selectedNodeId === n.id,
+        state.hoveredNodeId === n.id,
+        cx, cy, fov
+      );
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  // =========================================================================
+  // 6. POINTER ORBIT, ZOOM, HIT-TEST & FOOTER CONTROLS
+  // =========================================================================
+  let pointerMoved = false;
+  canvas.addEventListener('pointerdown', (e) => {
+    cam.dragging = true;
+    pointerMoved = false;
+    cam.lastX = e.clientX;
+    cam.lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+
+    if (cam.dragging) {
+      const dx = e.clientX - cam.lastX;
+      const dy = e.clientY - cam.lastY;
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) pointerMoved = true;
+      cam.targetYaw += dx * 0.0075;
+      cam.targetPitch = Math.max(-0.25, Math.min(1.25, cam.targetPitch + dy * 0.0065));
+      cam.lastX = e.clientX;
+      cam.lastY = e.clientY;
+    } else {
+      // Hover detection (front-most node)
+      let hit = null;
+      let bestDepth = Infinity;
+      for (const hb of projectedHitboxes) {
+        const dist = Math.hypot(mx - hb.x, my - hb.y);
+        if (dist <= hb.r && hb.depth < bestDepth) {
+          bestDepth = hb.depth;
+          hit = hb.id;
+        }
+      }
+      state.hoveredNodeId = hit;
+      canvas.style.cursor = hit ? 'pointer' : 'grab';
+    }
+  });
+
+  canvas.addEventListener('pointerup', (e) => {
+    cam.dragging = false;
+    if (!pointerMoved) {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      let hit = null;
+      let bestDepth = Infinity;
+      for (const hb of projectedHitboxes) {
+        const dist = Math.hypot(mx - hb.x, my - hb.y);
+        if (dist <= hb.r && hb.depth < bestDepth) {
+          bestDepth = hb.depth;
+          hit = hb.id;
+        }
+      }
+      state.selectedNodeId = hit;
+      renderInspector();
+      if (hit) appendLog(NODES[hit].color, `Inspecteur 3D -> ${NODES[hit].title} (${NODES[hit].ns})`);
+    }
+  });
+
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    cam.targetZoom = Math.max(0.62, Math.min(1.65, cam.targetZoom - e.deltaY * 0.0008));
+  }, { passive: false });
+
+  // Footer controls
+  const btnPlay = document.getElementById('btn-play');
+  btnPlay.onclick = () => {
+    state.playing = !state.playing;
+    btnPlay.textContent = state.playing ? '⏸ Pause' : '▶ Lecture';
+  };
+
+  document.getElementById('btn-next').onclick = () => {
+    const sc = SCENARIOS[state.scenarioIdx];
+    state.stepIdx = (state.stepIdx + 1) % sc.steps.length;
+    state.stepT = 0;
+    state.selectedNodeId = null;
+    renderSteps();
+    renderInspector();
+    appendLog(sc.steps[state.stepIdx].color, sc.steps[state.stepIdx].event);
+  };
+
+  const speeds = [0.5, 1.0, 1.5, 2.5];
+  let speedIdx = 1;
+  const btnSpeed = document.getElementById('btn-speed');
+  btnSpeed.onclick = () => {
+    speedIdx = (speedIdx + 1) % speeds.length;
+    state.speed = speeds[speedIdx];
+    btnSpeed.textContent = `⚡ Vitesse : ${state.speed.toFixed(1)}×`;
+  };
+
+  const btnOrbit = document.getElementById('btn-orbit');
+  btnOrbit.onclick = () => {
+    cam.autoOrbit = !cam.autoOrbit;
+    btnOrbit.textContent = `🌐 Orbite 3D : ${cam.autoOrbit ? 'ON' : 'OFF'}`;
+    btnOrbit.classList.toggle('active', cam.autoOrbit);
+  };
+
+  const btnCinema = document.getElementById('btn-cinema');
+  const mainLayout = document.getElementById('main-layout');
+  btnCinema.onclick = () => {
+    const on = mainLayout.classList.toggle('cinema');
+    btnCinema.classList.toggle('active', on);
+    btnCinema.textContent = on ? '🧩 Afficher panneaux' : '🎬 Plein écran 3D';
+    setTimeout(resize, 30);
+  };
+
+  document.getElementById('btn-cam-iso').onclick = () => {
+    cam.targetYaw = -0.58; cam.targetPitch = 0.44; cam.targetZoom = 1.0;
+  };
+  document.getElementById('btn-cam-top').onclick = () => {
+    cam.autoOrbit = false; btnOrbit.textContent = '🌐 Orbite 3D : OFF'; btnOrbit.classList.remove('active');
+    cam.targetYaw = 0; cam.targetPitch = 1.22; cam.targetZoom = 0.96;
+  };
+  document.getElementById('btn-cam-ai').onclick = () => {
+    cam.autoOrbit = false; btnOrbit.textContent = '🌐 Orbite 3D : OFF'; btnOrbit.classList.remove('active');
+    cam.targetYaw = 0.35; cam.targetPitch = 0.32; cam.targetZoom = 1.22;
+  };
+
+  // Boot
+  selectScenario(0);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
