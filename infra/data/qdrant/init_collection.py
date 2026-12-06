@@ -12,7 +12,6 @@ from __future__ import annotations
 import os
 from typing import Any
 
-
 COLLECTION_NAME = os.getenv("QDRANT_COLLECTION", "saas_documents")
 QDRANT_URL = os.getenv("QDRANT_URL", "http://qdrant.ai-platform.svc.cluster.local:6333")
 DENSE_VECTOR_SIZE = int(os.getenv("DENSE_VECTOR_SIZE", "384"))

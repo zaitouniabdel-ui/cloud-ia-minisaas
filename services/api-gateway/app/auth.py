@@ -6,7 +6,6 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
-
 TENANT_SLUG_RE = re.compile(r"^[a-z0-9-]+$")
 
 

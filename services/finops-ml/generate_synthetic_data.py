@@ -14,7 +14,6 @@ import random
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-
 UNIT_CPU = 0.0316
 UNIT_RAM = 0.0042
 UNIT_S3_HOT = 0.0230 / 720.0
