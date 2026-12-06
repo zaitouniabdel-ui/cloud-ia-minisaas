@@ -1,0 +1,105 @@
+# CLIA Mini-SaaS — Stack Observabilite Prometheus + Grafana + kube-state-metrics [CLIA-13]
+# Chart: prometheus-community/kube-prometheus-stack (profil allegé PC 16 Go RAM)
+# Budget RAM cumule: 640Mi requests / 1280Mi limits (Prometheus + Grafana + KSM)
+
+commonLabels:
+  finops.cloud/tenant: platform
+  finops.cloud/cost-center: cc-platform-obs
+  finops.cloud/managed-by: helm
+
+alertmanager:
+  enabled: false
+
+nodeExporter:
+  enabled: false
+
+kubeEtcd:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+prometheus:
+  prometheusSpec:
+    retention: 7d
+    scrapeInterval: 30s
+    evaluationInterval: 30s
+    serviceMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    podMetadata:
+      labels:
+        finops.cloud/tenant: platform
+        finops.cloud/cost-center: cc-platform-obs
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 1000
+      fsGroup: 2000
+    resources:
+      requests:
+        cpu: 200m
+        memory: 384Mi
+      limits:
+        cpu: 700m
+        memory: 768Mi
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 4Gi
+
+grafana:
+  enabled: true
+  admin:
+    existingSecret: clia-grafana-secret
+    userKey: admin-user
+    passwordKey: admin-password
+  podLabels:
+    finops.cloud/tenant: platform
+    finops.cloud/cost-center: cc-platform-obs
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 472
+    fsGroup: 472
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+  resources:
+    requests:
+      cpu: 100m
+      memory: 192Mi
+    limits:
+      cpu: 300m
+      memory: 384Mi
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    hosts:
+      - grafana.localtest.me
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
+
+kube-state-metrics:
+  metricLabelsAllowlist:
+    - pods=[finops.cloud/tenant,finops.cloud/cost-center]
+    - namespaces=[finops.cloud/tenant,finops.cloud/cost-center]
+  podLabels:
+    finops.cloud/tenant: platform
+    finops.cloud/cost-center: cc-platform-obs
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65534
+    allowPrivilegeEscalation: false
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi

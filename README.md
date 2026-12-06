@@ -38,6 +38,7 @@ python services/finops-ml/generate_synthetic_data.py --output-dir data/generated
 | `infra/k3d/` | Configuration cluster Kubernetes local multi-nœuds + Traefik | `CLIA-7` |
 | `infra/opentofu/` | Module déclaratif multi-tenant (`Namespace`, `ResourceQuota`, `LimitRange`, `NetworkPolicy`) | `CLIA-8` |
 | `infra/kyverno/` | `ClusterPolicy` Zero-Trust (`non-root`, `limits`, tags FinOps obligatoires) | `CLIA-15` |
+| `infra/helm/` | Valeurs Helm allégées (`<= 4,5 Go` limites RAM) + script `install-platform.sh` | `CLIA-9`, `CLIA-10`, `CLIA-11`, `CLIA-13` |
 | `infra/data/` | Schéma PostgreSQL 16 RLS, topologie RabbitMQ DLQ, init MinIO S3 & Qdrant `is_tenant` | `CLIA-9`, `CLIA-10`, `CLIA-11` |
 | `contracts/` | Contrats JSON Schema CloudEvents v1.0 & taxonomie labels FinOps FOCUS | `CLIA-11` |
 | `services/api-gateway/` | Socle FastAPI avec validation JWT Keycloak & extraction sécurisée `tenant_id` | `CLIA-12` |

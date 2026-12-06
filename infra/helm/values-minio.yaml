@@ -1,0 +1,63 @@
+# CLIA Mini-SaaS — MinIO S3 Securise (Hot/Warm/Cold/Quarantine + ILM + AMQP) [CLIA-9]
+# Chart: minio/minio (epingle)
+# Budget RAM: 256Mi request / 512Mi limit
+
+image:
+  repository: quay.io/minio/minio
+  tag: "RELEASE.2025-02-07T23-21-09Z"
+
+mode: standalone
+replicas: 1
+
+existingSecret: clia-minio-secret
+
+podLabels:
+  finops.cloud/tenant: platform
+  finops.cloud/cost-center: cc-platform-data
+  finops.cloud/managed-by: helm
+
+securityContext:
+  enabled: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  runAsNonRoot: true
+
+containerSecurityContext:
+  enabled: true
+  runAsUser: 1000
+  runAsNonRoot: true
+  allowPrivilegeEscalation: false
+
+resources:
+  requests:
+    cpu: 150m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+persistence:
+  enabled: true
+  size: 5Gi
+
+environment:
+  MINIO_PROMETHEUS_AUTH_TYPE: "public"
+  MINIO_NOTIFY_AMQP_ENABLE_CLIA: "on"
+  MINIO_NOTIFY_AMQP_URL_CLIA: "amqp://rabbitmq.platform-data.svc.cluster.local:5672"
+  MINIO_NOTIFY_AMQP_EXCHANGE_CLIA: "clia.events"
+  MINIO_NOTIFY_AMQP_EXCHANGE_TYPE_CLIA: "topic"
+  MINIO_NOTIFY_AMQP_ROUTING_KEY_CLIA: "doc.uploaded"
+  MINIO_NOTIFY_AMQP_DURABLE_CLIA: "on"
+  MINIO_NOTIFY_AMQP_DELIVERY_MODE_CLIA: "2"
+
+consoleIngress:
+  enabled: true
+  ingressClassName: traefik
+  hosts:
+    - minio.localtest.me
+
+metrics:
+  serviceMonitor:
+    enabled: true
+    namespace: monitoring

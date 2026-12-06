@@ -1,0 +1,55 @@
+# CLIA Mini-SaaS — PostgreSQL 16 (Row-Level Security Multi-Tenant) [CLIA-10]
+# Chart: oci://registry-1.docker.io/bitnamicharts/postgresql (epingle)
+# Budget RAM: 256Mi request / 512Mi limit
+
+image:
+  tag: "16.6.0-debian-12-r2"
+
+architecture: standalone
+
+commonLabels:
+  finops.cloud/tenant: platform
+  finops.cloud/cost-center: cc-platform-core
+  finops.cloud/managed-by: helm
+
+auth:
+  enablePostgresUser: true
+  database: clia_saas
+  username: clia_app
+  existingSecret: clia-postgres-secret
+  secretKeys:
+    adminPasswordKey: postgres-password
+    userPasswordKey: app-password
+
+primary:
+  podLabels:
+    finops.cloud/tenant: platform
+    finops.cloud/cost-center: cc-platform-core
+  podSecurityContext:
+    enabled: true
+    runAsNonRoot: true
+    fsGroup: 1001
+  containerSecurityContext:
+    enabled: true
+    runAsUser: 1001
+    runAsNonRoot: true
+    allowPrivilegeEscalation: false
+  resources:
+    requests:
+      cpu: 150m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  persistence:
+    enabled: true
+    size: 2Gi
+  initdb:
+    scriptsConfigMap: clia-postgres-rls-init
+  extendedConfiguration: |
+    shared_buffers = 128MB
+    work_mem = 4MB
+    max_connections = 60
+
+metrics:
+  enabled: false

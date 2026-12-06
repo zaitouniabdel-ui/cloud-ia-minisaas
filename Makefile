@@ -6,7 +6,7 @@ COST_CENTER ?= cc-audit-01
 
 .DEFAULT_GOAL := help
 
-.PHONY: help up cluster-up infra-init infra-apply kyverno-apply data-init onboard-tenant test validate down
+.PHONY: help up cluster-up infra-init infra-apply kyverno-apply helm-up data-init onboard-tenant test validate down
 
 help: ## Affiche les cibles disponibles du monorepo
 	@awk 'BEGIN {FS = ":.*##"; printf "\nCommandes disponibles:\n"} /^[a-zA-Z0-9_-]+:.*##/ { printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -24,12 +24,15 @@ infra-apply: infra-init ## Deploie les namespaces plateforme et les 2 tenants in
 kyverno-apply: ## Applique les politiques Zero-Trust et labels FinOps Kyverno [CLIA-15]
 	kubectl apply -f infra/kyverno/
 
+helm-up: ## Deploie PostgreSQL 16, Keycloak, MinIO, RabbitMQ, Qdrant, Prometheus/Grafana et OpenCost [CLIA-9/10/11/13]
+	bash infra/helm/install-platform.sh
+
 data-init: ## Applique le schema PostgreSQL 16 RLS, initialise Qdrant et buckets MinIO [CLIA-9/10/11]
 	@echo "Appliquer infra/data/postgres/01_schema_rls.sql sur PostgreSQL 16"
 	@echo "Importer infra/data/rabbitmq/definitions.json sur RabbitMQ"
 	@echo "Executer infra/data/minio/init-buckets.sh et python infra/data/qdrant/init_collection.py"
 
-up: cluster-up infra-apply kyverno-apply ## Demarre le socle Sprint 1 complet en une commande
+up: cluster-up infra-apply kyverno-apply helm-up ## Demarre le socle Sprint 1 complet en une commande
 	kubectl get namespaces -l finops.cloud/managed-by=opentofu
 
 onboard-tenant: ## Provisionne un nouveau locataire en < 120s (ex: make onboard-tenant TENANT=audit COST_CENTER=cc-audit-01)
