@@ -97,7 +97,7 @@ def run_noisy_neighbor_benchmark(csv_path: Path, seed: int = 42) -> dict[str, An
     ae = MLPRegressor(
         hidden_layer_sizes=(4, 2, 4),
         activation="relu",
-        max_iter=250,
+        max_iter=500,
         random_state=seed,
     )
     ae.fit(x_train_normal, x_train_normal)

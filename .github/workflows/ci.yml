@@ -41,7 +41,7 @@ jobs:
       - name: Run automated unit & contract tests
         run: python -m unittest discover -s tests -p "test_*.py" -v
 
-      - name: Smoke-test synthetic FinOps, ML & Drift pipelines
+      - name: Smoke-test synthetic FinOps, ML, Drift & 5 Chaos Scenarios
         run: |
           python services/finops-ml/generate_synthetic_data.py --output-dir /tmp/clia-data --days 30 --objects 200
           python services/finops-ml/noisy_neighbor_benchmark.py --input-csv /tmp/clia-data/finops_metrics_60d.csv --output-json /tmp/clia-data/nn.json
@@ -49,6 +49,7 @@ jobs:
           python services/finops-ml/s3_tiering_ml.py --input-csv /tmp/clia-data/s3_objects_rfm.csv --output-json /tmp/clia-data/s3.json
           python services/dl-rag/onnx_int8_hitl.py --output-json /tmp/clia-data/onnx.json
           python observability/evidently/drift_report.py --input-csv /tmp/clia-data/finops_metrics_60d.csv --output-json /tmp/clia-data/drift.json --output-html /tmp/clia-data/drift.html
+          python tests/chaos/run_all_scenarios.py --output-json /tmp/clia-data/chaos.json
 
   opentofu-validate:
     name: OpenTofu Format & Validate
