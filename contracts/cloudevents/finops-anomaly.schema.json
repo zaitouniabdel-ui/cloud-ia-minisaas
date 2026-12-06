@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clia.localtest.me/schemas/finops-anomaly.v1.json",
+  "title": "CLIA CloudEvent - FinOps / Noisy Neighbor Anomaly Detected",
+  "type": "object",
+  "required": ["specversion", "id", "source", "type", "time", "datacontenttype", "data"],
+  "properties": {
+    "specversion": { "const": "1.0" },
+    "id": { "type": "string", "minLength": 8 },
+    "source": { "const": "clia://finops-ml" },
+    "type": { "const": "clia.finops.anomaly.v1" },
+    "time": { "type": "string", "format": "date-time" },
+    "datacontenttype": { "const": "application/json" },
+    "data": {
+      "type": "object",
+      "required": ["tenant_id", "cost_center", "anomaly_type", "model_name", "anomaly_score", "severity", "metrics_snapshot"],
+      "properties": {
+        "tenant_id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "cost_center": { "type": "string", "minLength": 3 },
+        "anomaly_type": { "enum": ["NOISY_NEIGHBOR_CPU", "NOISY_NEIGHBOR_S3", "BUDGET_BURN_RATE", "RAM_LEAK"] },
+        "model_name": { "enum": ["isolation_forest", "lof", "autoencoder_onnx"] },
+        "anomaly_score": { "type": "number" },
+        "severity": { "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+        "metrics_snapshot": {
+          "type": "object",
+          "required": ["cpu_throttling_ratio", "hourly_cost_usd"],
+          "properties": {
+            "cpu_throttling_ratio": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+            "ram_working_set_pct": { "type": "number", "minimum": 0.0, "maximum": 100.0 },
+            "s3_put_ops_per_min": { "type": "number", "minimum": 0.0 },
+            "hourly_cost_usd": { "type": "number", "minimum": 0.0 }
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

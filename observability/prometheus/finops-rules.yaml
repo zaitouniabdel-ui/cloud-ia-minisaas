@@ -1,0 +1,68 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: clia-finops-and-noisy-neighbor
+  namespace: monitoring
+  labels:
+    finops.cloud/tenant: platform
+    finops.cloud/cost-center: cc-platform-obs
+spec:
+  groups:
+    - name: clia.finops.recording
+      interval: 60s
+      rules:
+        - record: clia:tenant_hourly_compute_cost_usd
+          expr: >-
+            sum by (namespace) (
+              max by (pod, namespace) (
+                rate(container_cpu_usage_seconds_total{namespace=~"tenant-.*"}[5m])
+              ) * 0.0316
+              +
+              max by (pod, namespace) (
+                container_memory_working_set_bytes{namespace=~"tenant-.*"} / 1073741824
+              ) * 0.0042
+            )
+        - record: clia:tenant_cpu_throttling_ratio
+          expr: >-
+            sum by (namespace) (
+              rate(container_cpu_cfs_throttled_periods_total{namespace=~"tenant-.*"}[5m])
+            )
+            /
+            clamp_min(
+              sum by (namespace) (
+                rate(container_cpu_cfs_periods_total{namespace=~"tenant-.*"}[5m])
+              ),
+              1
+            )
+        - record: clia:tenant_idle_cpu_waste_cores
+          expr: >-
+            clamp_min(
+              sum by (namespace) (
+                kube_pod_container_resource_requests{namespace=~"tenant-.*", resource="cpu"}
+              )
+              -
+              sum by (namespace) (
+                rate(container_cpu_usage_seconds_total{namespace=~"tenant-.*"}[15m])
+              ),
+              0
+            )
+    - name: clia.finops.alerts
+      rules:
+        - alert: NoisyNeighborCpuThrottling
+          expr: clia:tenant_cpu_throttling_ratio > 0.25
+          for: 3m
+          labels:
+            severity: critical
+            domain: finops-sre
+          annotations:
+            summary: "Effet Noisy Neighbor detecte sur {{ $labels.namespace }}"
+            description: "Le ratio de throttling CPU depasse 25% depuis 3 minutes."
+        - alert: TenantIdleResourceWasteHigh
+          expr: clia:tenant_idle_cpu_waste_cores > 0.30
+          for: 15m
+          labels:
+            severity: warning
+            domain: finops
+          annotations:
+            summary: "Sur-allocation compute detectee sur {{ $labels.namespace }}"
+            description: "Plus de 300m CPU demandes restent inutilises; candidat au Right-Sizing."

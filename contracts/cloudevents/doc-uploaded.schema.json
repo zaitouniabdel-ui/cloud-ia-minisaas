@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clia.localtest.me/schemas/doc-uploaded.v1.json",
+  "title": "CLIA CloudEvent - Document Uploaded",
+  "type": "object",
+  "required": ["specversion", "id", "source", "type", "time", "datacontenttype", "data"],
+  "properties": {
+    "specversion": { "const": "1.0" },
+    "id": { "type": "string", "minLength": 8 },
+    "source": { "type": "string", "pattern": "^minio://tenant-[a-z0-9-]+-hot$" },
+    "type": { "const": "clia.doc.uploaded.v1" },
+    "time": { "type": "string", "format": "date-time" },
+    "datacontenttype": { "const": "application/json" },
+    "data": {
+      "type": "object",
+      "required": ["tenant_id", "cost_center", "bucket", "object_key", "etag", "size_bytes", "mime_type", "uploader_sub"],
+      "properties": {
+        "tenant_id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "cost_center": { "type": "string", "minLength": 3 },
+        "bucket": { "type": "string", "pattern": "^tenant-[a-z0-9-]+-hot$" },
+        "object_key": { "type": "string", "minLength": 1 },
+        "etag": { "type": "string", "minLength": 8 },
+        "size_bytes": { "type": "integer", "minimum": 0 },
+        "mime_type": { "type": "string", "minLength": 3 },
+        "uploader_sub": { "type": "string", "minLength": 3 }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,191 @@
+"""Suite de tests automatises Sprint 1 — Validation IaC, Kyverno, RLS, CloudEvents, JWT & FinOps."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import unittest
+from pathlib import Path
+
+import jsonschema
+import yaml
+
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def load_module(rel_path: str, module_name: str):
+    spec = importlib.util.spec_from_file_location(module_name, ROOT / rel_path)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class TestSprint1InfrastructureAndPolicies(unittest.TestCase):
+    def test_k3d_cluster_config_valid(self) -> None:
+        cfg = yaml.safe_load((ROOT / "infra/k3d/cluster-config.yaml").read_text(encoding="utf-8"))
+        self.assertEqual(cfg["kind"], "Simple")
+        self.assertEqual(cfg["metadata"]["name"], "clia-minisaas")
+        self.assertEqual(cfg["servers"], 1)
+        self.assertGreaterEqual(cfg["agents"], 2)
+
+    def test_opentofu_tenant_module_contains_isolation_primitives(self) -> None:
+        tf_text = (ROOT / "infra/opentofu/modules/tenant/main.tf").read_text(encoding="utf-8")
+        for resource in (
+            'resource "kubernetes_namespace"',
+            'resource "kubernetes_resource_quota"',
+            'resource "kubernetes_limit_range"',
+            'resource "kubernetes_network_policy"',
+            '"finops.cloud/tenant"',
+            '"finops.cloud/cost-center"',
+            "automount_service_account_token = false",
+        ):
+            self.assertIn(resource, tf_text)
+
+    def test_kyverno_policies_are_valid_and_enforced(self) -> None:
+        policy_files = sorted((ROOT / "infra/kyverno").glob("*.yaml"))
+        self.assertEqual(len(policy_files), 3)
+        for pf in policy_files:
+            doc = yaml.safe_load(pf.read_text(encoding="utf-8"))
+            self.assertEqual(doc["kind"], "ClusterPolicy")
+            self.assertEqual(doc["spec"]["validationFailureAction"], "Enforce")
+            self.assertTrue(doc["spec"]["rules"])
+
+    def test_prometheus_finops_rules_valid(self) -> None:
+        doc = yaml.safe_load((ROOT / "observability/prometheus/finops-rules.yaml").read_text(encoding="utf-8"))
+        self.assertEqual(doc["kind"], "PrometheusRule")
+        group_names = {g["name"] for g in doc["spec"]["groups"]}
+        self.assertIn("clia.finops.recording", group_names)
+        self.assertIn("clia.finops.alerts", group_names)
+
+    def test_api_gateway_dockerfile_nonroot_and_pinned(self) -> None:
+        df = (ROOT / "services/api-gateway/Dockerfile").read_text(encoding="utf-8")
+        self.assertNotIn(":latest", df)
+        self.assertIn("USER 10001:10001", df)
+        self.assertIn("HEALTHCHECK", df)
+
+    def test_github_actions_ci_workflow_valid(self) -> None:
+        ci = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8"))
+        self.assertIn("jobs", ci)
+        required_jobs = {
+            "lint-and-contracts",
+            "opentofu-validate",
+            "trivy-iac-security",
+            "docker-build-and-scan",
+            "jira-smart-commit-check",
+        }
+        self.assertTrue(required_jobs.issubset(set(ci["jobs"].keys())))
+        self.assertEqual(ci["permissions"]["contents"], "read")
+
+
+class TestSprint1DataAndContracts(unittest.TestCase):
+    def test_postgres_rls_enabled_and_forced_on_all_tenant_tables(self) -> None:
+        sql = (ROOT / "infra/data/postgres/01_schema_rls.sql").read_text(encoding="utf-8")
+        for table in ("documents", "hitl_reviews", "s3_access_events", "finops_forecasts", "agent_executions"):
+            self.assertRegex(sql, rf"ALTER TABLE {table}\s+ENABLE ROW LEVEL SECURITY;")
+            self.assertRegex(sql, rf"ALTER TABLE {table}\s+FORCE\s+ROW LEVEL SECURITY;")
+        self.assertIn("current_setting('app.current_tenant', true)", sql)
+
+    def test_rabbitmq_definitions_have_dlx_and_dlq(self) -> None:
+        defs = json.loads((ROOT / "infra/data/rabbitmq/definitions.json").read_text(encoding="utf-8"))
+        exchanges = {e["name"] for e in defs["exchanges"]}
+        queues = {q["name"]: q for q in defs["queues"]}
+        self.assertIn("clia.events", exchanges)
+        self.assertIn("clia.dlx", exchanges)
+        self.assertIn("clia.dlq", queues)
+        for qname in ("dl.ingest", "dl.hitl.review", "finops.anomalies", "finops.actions"):
+            self.assertEqual(queues[qname]["arguments"]["x-dead-letter-exchange"], "clia.dlx")
+
+    def test_qdrant_collection_spec_enforces_tenant_partitioning(self) -> None:
+        qmod = load_module("infra/data/qdrant/init_collection.py", "qdrant_init")
+        spec = qmod.build_collection_spec()
+        self.assertEqual(spec["hnsw_config"]["m"], 0)
+        tenant_idx = [i for i in spec["payload_indexes"] if i["field_name"] == "tenant_id"][0]
+        self.assertTrue(tenant_idx["is_tenant"])
+
+    def test_cloudevents_schemas_accept_valid_and_reject_invalid_payloads(self) -> None:
+        doc_schema = json.loads((ROOT / "contracts/cloudevents/doc-uploaded.schema.json").read_text(encoding="utf-8"))
+        valid_doc = {
+            "specversion": "1.0",
+            "id": "evt-12345678",
+            "source": "minio://tenant-finance-hot",
+            "type": "clia.doc.uploaded.v1",
+            "time": "2026-12-05T14:22:10Z",
+            "datacontenttype": "application/json",
+            "data": {
+                "tenant_id": "finance",
+                "cost_center": "cc-fin-01",
+                "bucket": "tenant-finance-hot",
+                "object_key": "reports/q4.pdf",
+                "etag": "abcdef0123456789",
+                "size_bytes": 102400,
+                "mime_type": "application/pdf",
+                "uploader_sub": "oidc|fin-01",
+            },
+        }
+        jsonschema.validate(instance=valid_doc, schema=doc_schema)
+
+        invalid_doc = dict(valid_doc, data={**valid_doc["data"], "tenant_id": "INVALID TENANT!"})
+        with self.assertRaises(jsonschema.ValidationError):
+            jsonschema.validate(instance=invalid_doc, schema=doc_schema)
+
+        action_schema = json.loads((ROOT / "contracts/cloudevents/finops-action.schema.json").read_text(encoding="utf-8"))
+        valid_action = {
+            "specversion": "1.0",
+            "id": "evt-87654321",
+            "source": "clia://finops-agent",
+            "type": "clia.finops.action.v1",
+            "time": "2026-12-05T15:00:00Z",
+            "datacontenttype": "application/json",
+            "data": {
+                "execution_id": "exec-00000001",
+                "tenant_id": "finance",
+                "action_type": "OPENTOFU_RIGHTSIZING",
+                "requires_human_approval": True,
+                "estimated_monthly_saving_usd": 18.9,
+                "jira_issue_key": "CLIA-26",
+                "proposed_diff": "- cpu_request = 500m\n+ cpu_request = 350m",
+            },
+        }
+        jsonschema.validate(instance=valid_action, schema=action_schema)
+
+        unsafe_action = dict(valid_action, data={**valid_action["data"], "requires_human_approval": False})
+        with self.assertRaises(jsonschema.ValidationError):
+            jsonschema.validate(instance=unsafe_action, schema=action_schema)
+
+
+class TestSprint1AuthAndFinOpsGenerator(unittest.TestCase):
+    def test_jwt_tenant_extraction_and_cross_tenant_block(self) -> None:
+        auth = load_module("services/api-gateway/app/auth.py", "clia_auth")
+        ctx = auth.extract_tenant_context(
+            {
+                "sub": "user-fin-01",
+                "tenant_id": "finance",
+                "cost_center": "cc-fin-01",
+                "realm_access": {"roles": ["tenant_user"]},
+            }
+        )
+        self.assertEqual(ctx.tenant_id, "finance")
+        auth.assert_tenant_match(ctx, "finance")
+        with self.assertRaises(auth.TenantAuthError):
+            auth.assert_tenant_match(ctx, "tech")
+
+        with self.assertRaises(auth.TenantAuthError):
+            auth.extract_tenant_context({"sub": "u1", "tenant_id": "BAD SLUG", "cost_center": "cc-1"})
+
+    def test_synthetic_finops_and_s3_rfm_generator(self) -> None:
+        gen = load_module("services/finops-ml/generate_synthetic_data.py", "finops_gen")
+        ts = gen.generate_finops_timeseries(days=60, seed=42)
+        self.assertEqual(len(ts), 60 * 24 * 2)
+        anomalies = [r for r in ts if r["is_anomaly"] == 1]
+        self.assertGreater(len(anomalies), 30)
+
+        rfm = gen.generate_s3_rfm_objects(n_objects=300, seed=42)
+        self.assertEqual(len(rfm), 300)
+        tiers = {r["recommended_tier"] for r in rfm}
+        self.assertEqual(tiers, {"hot", "warm", "cold"})
+
+
+if __name__ == "__main__":
+    unittest.main()

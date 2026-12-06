@@ -1,0 +1,40 @@
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+metadata:
+  name: clia-minisaas
+servers: 1
+agents: 2
+image: rancher/k3s:v1.31.4-k3s1
+ports:
+  - port: 80:80
+    nodeFilters:
+      - loadbalancer
+  - port: 443:443
+    nodeFilters:
+      - loadbalancer
+  - port: 9001:30901
+    nodeFilters:
+      - loadbalancer
+  - port: 15672:30672
+    nodeFilters:
+      - loadbalancer
+  - port: 3000:30300
+    nodeFilters:
+      - loadbalancer
+options:
+  k3d:
+    wait: true
+    timeout: "120s"
+    disableLoadbalancer: false
+  k3s:
+    extraArgs:
+      - arg: "--kubelet-arg=eviction-hard=memory.available<500Mi,nodefs.available<10%"
+        nodeFilters:
+          - server:*
+          - agent:*
+      - arg: "--node-label=finops.cloud/tier=compute"
+        nodeFilters:
+          - agent:*
+  kubeconfig:
+    updateDefaultKubeconfig: true
+    switchCurrentContext: true

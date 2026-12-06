@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# OpenTofu / Terraform
+**/.terraform/
+**/*.tfstate
+**/*.tfstate.*
+.terraform.lock.hcl
+*.tfvars
+!example.tfvars
+
+# Secrets & local env
+.env
+.env.local
+*.pem
+*.key
+kubeconfig*.yaml
+
+# Data / MLflow / Synthetic artifacts
+mlruns/
+data/generated/
+*.parquet
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

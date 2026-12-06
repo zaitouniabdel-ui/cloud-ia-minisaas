@@ -1,0 +1,122 @@
+{
+  "rabbit_version": "3.13.0",
+  "vhosts": [
+    {
+      "name": "/"
+    }
+  ],
+  "exchanges": [
+    {
+      "name": "clia.events",
+      "vhost": "/",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    },
+    {
+      "name": "clia.dlx",
+      "vhost": "/",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    }
+  ],
+  "queues": [
+    {
+      "name": "clia.dlq",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum"
+      }
+    },
+    {
+      "name": "dl.ingest",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "clia.dlx",
+        "x-dead-letter-routing-key": "dead.dl.ingest",
+        "x-message-ttl": 86400000
+      }
+    },
+    {
+      "name": "dl.hitl.review",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "clia.dlx",
+        "x-dead-letter-routing-key": "dead.dl.hitl"
+      }
+    },
+    {
+      "name": "finops.anomalies",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "clia.dlx",
+        "x-dead-letter-routing-key": "dead.finops.anomalies"
+      }
+    },
+    {
+      "name": "finops.actions",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "clia.dlx",
+        "x-dead-letter-routing-key": "dead.finops.actions"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "source": "clia.events",
+      "vhost": "/",
+      "destination": "dl.ingest",
+      "destination_type": "queue",
+      "routing_key": "doc.uploaded",
+      "arguments": {}
+    },
+    {
+      "source": "clia.events",
+      "vhost": "/",
+      "destination": "dl.hitl.review",
+      "destination_type": "queue",
+      "routing_key": "dl.hitl.review",
+      "arguments": {}
+    },
+    {
+      "source": "clia.events",
+      "vhost": "/",
+      "destination": "finops.anomalies",
+      "destination_type": "queue",
+      "routing_key": "finops.anomaly.detected",
+      "arguments": {}
+    },
+    {
+      "source": "clia.events",
+      "vhost": "/",
+      "destination": "finops.actions",
+      "destination_type": "queue",
+      "routing_key": "finops.action.proposed",
+      "arguments": {}
+    },
+    {
+      "source": "clia.dlx",
+      "vhost": "/",
+      "destination": "clia.dlq",
+      "destination_type": "queue",
+      "routing_key": "dead.#",
+      "arguments": {}
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clia.localtest.me/schemas/finops-action.v1.json",
+  "title": "CLIA CloudEvent - Agentic FinOps Action Proposed (HITL Gate)",
+  "type": "object",
+  "required": ["specversion", "id", "source", "type", "time", "datacontenttype", "data"],
+  "properties": {
+    "specversion": { "const": "1.0" },
+    "id": { "type": "string", "minLength": 8 },
+    "source": { "const": "clia://finops-agent" },
+    "type": { "const": "clia.finops.action.v1" },
+    "time": { "type": "string", "format": "date-time" },
+    "datacontenttype": { "const": "application/json" },
+    "data": {
+      "type": "object",
+      "required": ["execution_id", "tenant_id", "action_type", "requires_human_approval", "estimated_monthly_saving_usd", "proposed_diff"],
+      "properties": {
+        "execution_id": { "type": "string", "minLength": 8 },
+        "tenant_id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "action_type": { "enum": ["OPENTOFU_RIGHTSIZING", "MINIO_ILM_TIERING", "QUARANTINE_RELEASE"] },
+        "requires_human_approval": { "const": true },
+        "estimated_monthly_saving_usd": { "type": "number", "minimum": 0.0 },
+        "jira_issue_key": { "type": "string", "pattern": "^CLIA-[0-9]+$" },
+        "proposed_diff": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

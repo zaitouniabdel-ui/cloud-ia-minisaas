@@ -1,0 +1,25 @@
+# Taxonomie FinOps FOCUS & Bareme Virtuel Unifie (CLIA-11 / CLIA-13)
+version: "1.0"
+standard: "FinOps FOCUS 1.0"
+
+required_kubernetes_labels:
+  - key: "finops.cloud/tenant"
+    description: "Slug unique du locataire (ex: finance, tech, audit, platform)"
+  - key: "finops.cloud/cost-center"
+    description: "Centre de cout comptable (ex: cc-fin-01, cc-tech-01)"
+  - key: "finops.cloud/managed-by"
+    description: "Outil IaC proprietaire (opentofu, helm)"
+
+virtual_unit_pricing_usd:
+  vcpu_hour: 0.0316
+  gib_ram_hour: 0.0042
+  s3_hot_gb_month: 0.0230
+  s3_warm_gb_month: 0.0125
+  s3_cold_gb_month: 0.0040
+  ai_inference_unit: 0.0005
+
+tiering_thresholds:
+  hot_min_access_prob_30d: 0.40
+  warm_min_access_prob_30d: 0.10
+  cold_min_object_bytes: 131072
+  hot_min_age_days: 7

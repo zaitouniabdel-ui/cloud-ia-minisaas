@@ -1,0 +1,46 @@
+# Cloud-IA Multi-Tenant Mini-SaaS (`CLIA`)
+
+Plateforme collaborative multi-locataires Cloud-Native augmentée par l'IA (**Deep Learning**, **IA Agentique** et **Machine Learning FinOps**), construite sur une pile **100 % gratuite et reproductible localement** (`k3d`, `OpenTofu`, `Kyverno`, `Keycloak`, `MinIO S3`, `RabbitMQ`, `PostgreSQL 16 RLS`, `Qdrant`, `Prometheus`, `Grafana`).
+
+## Documentation & Gouvernance
+
+| Document | Rôle |
+|---|---|
+| [CAHIER_DES_CHARGES_CLOUD_IA.md](./CAHIER_DES_CHARGES_CLOUD_IA.md) | Spécification exhaustive (architecture, IA tri-modale, FinOps, sécurité, Chaos, Scrum) |
+| [jira_backlog_3semaines.csv](./jira_backlog_3semaines.csv) | Backlog Jira Cloud Free (6 Epics, 26 tickets Fibonacci, 3 Sprints, 106 SP) |
+
+## Prérequis Locaux
+
+- Docker Engine / Docker Desktop `>= 24.0` (10 à 12 Go RAM alloués)
+- `k3d >= 5.6`, `kubectl`, `helm >= 3.14`, `opentofu >= 1.7`
+- Python `>= 3.11`
+
+## Démarrage Rapide (Sprint 1)
+
+```bash
+# 1. Valider les contrats, schémas JSON, policies Kyverno et le générateur FinOps (hors-ligne)
+make test
+
+# 2. Démarrer le cluster local k3d, le socle OpenTofu multi-tenant et Kyverno
+make up
+
+# 3. Provisionner un nouveau locataire à la volée (< 120 s)
+make onboard-tenant TENANT=audit COST_CENTER=cc-audit-01
+
+# 4. Générer le jeu de données synthétique FinOps (60 jours) & logs S3 RFM
+python services/finops-ml/generate_synthetic_data.py --output-dir data/generated
+```
+
+## Structure du Monorepo (Incrément Sprint 1)
+
+| Répertoire | Contenu | Tickets Jira |
+|---|---|---|
+| `infra/k3d/` | Configuration cluster Kubernetes local multi-nœuds + Traefik | `CLIA-7` |
+| `infra/opentofu/` | Module déclaratif multi-tenant (`Namespace`, `ResourceQuota`, `LimitRange`, `NetworkPolicy`) | `CLIA-8` |
+| `infra/kyverno/` | `ClusterPolicy` Zero-Trust (`non-root`, `limits`, tags FinOps obligatoires) | `CLIA-15` |
+| `infra/data/` | Schéma PostgreSQL 16 RLS, topologie RabbitMQ DLQ, init MinIO S3 & Qdrant `is_tenant` | `CLIA-9`, `CLIA-10`, `CLIA-11` |
+| `contracts/` | Contrats JSON Schema CloudEvents v1.0 & taxonomie labels FinOps FOCUS | `CLIA-11` |
+| `services/api-gateway/` | Socle FastAPI avec validation JWT Keycloak & extraction sécurisée `tenant_id` | `CLIA-12` |
+| `observability/prometheus/` | Règles PromQL FinOps virtuel & détection throttling *Noisy Neighbor* | `CLIA-13` |
+| `services/finops-ml/` | Générateur déterministe 60 jours de métriques FinOps & logs S3 RFM | `CLIA-14` |
+| `tests/` | Suite de tests automatisés validant tous les artefacts Sprint 1 | Sprint 1 DoD |

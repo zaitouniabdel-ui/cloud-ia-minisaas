@@ -1,0 +1,57 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: clia-require-nonroot-and-limits
+  annotations:
+    policies.kyverno.io/title: Enforce Non-Root and Resource Limits
+    policies.kyverno.io/category: Zero-Trust Security
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Impose l'execution non-root, la desactivation de l'escalade de privileges
+      et la declaration explicite des requests/limits CPU et memoire contre
+      l'effet Noisy Neighbor.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: enforce-non-root
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - "tenant-*"
+                - "ai-platform"
+                - "finops-ml"
+      validate:
+        message: "Execution non-root obligatoire (securityContext.runAsNonRoot: true) et privilege escalation interdite."
+        pattern:
+          spec:
+            securityContext:
+              runAsNonRoot: true
+            containers:
+              - securityContext:
+                  allowPrivilegeEscalation: false
+    - name: enforce-cpu-ram-limits
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - "tenant-*"
+                - "ai-platform"
+                - "finops-ml"
+      validate:
+        message: "Tous les conteneurs doivent declarer requests et limits (cpu et memory)."
+        pattern:
+          spec:
+            containers:
+              - resources:
+                  requests:
+                    cpu: "?*"
+                    memory: "?*"
+                  limits:
+                    cpu: "?*"
+                    memory: "?*"

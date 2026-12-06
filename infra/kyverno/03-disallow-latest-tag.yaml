@@ -1,0 +1,31 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: clia-disallow-latest-tag
+  annotations:
+    policies.kyverno.io/title: Disallow Mutable Latest Image Tag
+    policies.kyverno.io/category: Supply Chain Security
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/description: >-
+      Interdit le tag mutable :latest sur les conteneurs locataires et IA afin
+      de garantir la reproductibilite et la tracabilite des scans Trivy.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: require-pinned-image-tag
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - "tenant-*"
+                - "ai-platform"
+                - "finops-ml"
+      validate:
+        message: "L'utilisation du tag ':latest' est interdite. Epinglez une version immutable."
+        pattern:
+          spec:
+            containers:
+              - image: "!*:latest"

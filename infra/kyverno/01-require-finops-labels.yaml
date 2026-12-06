@@ -1,0 +1,33 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: clia-require-finops-labels
+  annotations:
+    policies.kyverno.io/title: Require FinOps FOCUS Labels
+    policies.kyverno.io/category: FinOps Governance
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Bloque tout Pod dans les namespaces locataires ou IA/FinOps depourvu des
+      labels finops.cloud/tenant et finops.cloud/cost-center indispensables a
+      l'attribution des couts Prometheus/OpenCost.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: check-finops-labels
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - "tenant-*"
+                - "ai-platform"
+                - "finops-ml"
+      validate:
+        message: "Labels obligatoires manquants : finops.cloud/tenant et finops.cloud/cost-center."
+        pattern:
+          metadata:
+            labels:
+              finops.cloud/tenant: "?*"
+              finops.cloud/cost-center: "?*"
