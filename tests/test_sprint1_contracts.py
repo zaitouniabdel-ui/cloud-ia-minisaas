@@ -154,6 +154,18 @@ class TestSprint1InfrastructureAndPolicies(unittest.TestCase):
         self.assertIn("r2.cloudflarestorage.com", r2_sh)
         self.assertIn("DRY_RUN", r2_sh)
 
+    def test_devcontainer_codespaces_config_valid(self) -> None:
+        dev = json.loads((ROOT / ".devcontainer/devcontainer.json").read_text(encoding="utf-8"))
+        self.assertIn("python:3.11", dev["image"])
+        self.assertIn("ghcr.io/devcontainers/features/docker-in-docker:2", dev["features"])
+        self.assertEqual(dev["forwardPorts"], [8000, 8787])
+        self.assertIn("post-create.sh", dev["postCreateCommand"])
+        script = (ROOT / ".devcontainer/post-create.sh").read_text(encoding="utf-8")
+        for tool in ("scikit-learn", "kubectl", "k3d", "helm", "tofu"):
+            self.assertIn(tool, script)
+        self.assertTrue((ROOT / ".devcontainer/start-demo.sh").exists())
+        self.assertTrue((ROOT / "docs/index.html").exists())
+
 
 class TestSprint1DataAndContracts(unittest.TestCase):
     def test_postgres_rls_enabled_and_forced_on_all_tenant_tables(self) -> None:

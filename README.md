@@ -10,6 +10,29 @@ Plateforme collaborative multi-locataires Cloud-Native augmentée par l'IA (**De
 | [jira_backlog_3semaines.csv](./jira_backlog_3semaines.csv) | Backlog Jira Cloud Free (6 Epics, 26 tickets Fibonacci, 3 Sprints, 106 SP) |
 | [docs/RAPPORT_AUDIT_IGOV.md](./docs/RAPPORT_AUDIT_IGOV.md) | Rapport d'Audit IGOV (`CLIA-32`) : Zero-Trust, RGPD/09-08, benchmarks empiriques & Chaos |
 | [docs/TRAME_SOUTENANCE_LIVE.md](./docs/TRAME_SOUTENANCE_LIVE.md) | Conducteur soutenance live 20 min (M1–M4), script démo 6 min & 10 questions jury (`CLIA-31`) |
+| [docs/workflow-3d-e2e.html](./docs/workflow-3d-e2e.html) | Studio interactif **Workflow End-to-End 3D** (5 scénarios animés sur les 7 couches Kubernetes) |
+
+## Tester en Ligne en 1 Clic (GitHub Codespaces — 0 €)
+
+Grâce à [`.devcontainer/devcontainer.json`](./.devcontainer/devcontainer.json), chaque membre de l'équipe (`M1`–`M4`) peut tester tout le projet dans son navigateur sans rien installer :
+
+1. Ouvrez le dépôt GitHub → **`<> Code`** → onglet **`Codespaces`** → **`Create codespace on main`**.
+2. Attendez la fin automatique de [`.devcontainer/post-create.sh`](./.devcontainer/post-create.sh) (installe Python `3.11`, toutes les bibliothèques IA/ML/DL/FinOps, `kubectl v1.31.4`, `k3d v5.8.3`, `Helm v3.17.3` et `OpenTofu v1.8.8`).
+3. Lancez l'une des commandes suivantes dans le terminal intégré :
+
+```bash
+# 1. Démarrer l'API Gateway Section 5.4 (:8000) + le Workflow 3D (:8787)
+bash .devcontainer/start-demo.sh
+
+# 2. Exécuter l'ensemble des tests automatisés et les 5 scénarios Chaos
+python -m unittest discover -s tests -p "test_*.py" -v
+python tests/chaos/run_all_scenarios.py
+
+# 3. Déployer le cluster Kubernetes k3d + OpenTofu + Helm complet dans Codespaces
+k3d cluster create --config infra/k3d/cluster-config.yaml
+cd infra/opentofu && tofu init && tofu apply -auto-approve && cd ../..
+bash infra/helm/install-platform.sh
+```
 
 ## Prérequis Locaux
 
