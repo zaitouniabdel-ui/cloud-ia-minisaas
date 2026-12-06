@@ -6,11 +6,16 @@
 # =============================================================================
 set -euo pipefail
 
-echo "[CLIA] Demarrage du Studio Workflow 3D sur le port 8787..."
-python -m http.server 8787 --bind 0.0.0.0 --directory docs &
-PID_3D=$!
+PID_3D=""
+if ! ss -ltn 2>/dev/null | grep -q ':8787 '; then
+  echo "[CLIA] Demarrage du Studio Workflow 3D sur le port 8787..."
+  python -m http.server 8787 --bind 0.0.0.0 --directory docs &
+  PID_3D=$!
+else
+  echo "[CLIA] Studio Workflow 3D deja actif sur le port 8787."
+fi
 
-trap 'kill "$PID_3D" 2>/dev/null || true' EXIT
+trap '[ -n "$PID_3D" ] && kill "$PID_3D" 2>/dev/null || true' EXIT
 
 echo "[CLIA] Demarrage de l'API Gateway Section 5.4 sur le port 8000..."
 echo "  -> Ouvrez l'onglet PORTS dans Codespaces :"

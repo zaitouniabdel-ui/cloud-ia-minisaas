@@ -1,0 +1,37 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "CLIA: 1. Demarrer Demo Live (API :8000 + Workflow 3D :8787)",
+      "type": "shell",
+      "command": "bash .devcontainer/start-demo.sh",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "CLIA: 2. Executer tous les tests (33 tests)",
+      "type": "shell",
+      "command": "python -m unittest discover -s tests -p 'test_*.py' -v",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "CLIA: 3. Executer les 5 scenarios Chaos Engineering",
+      "type": "shell",
+      "command": "python tests/chaos/run_all_scenarios.py",
+      "problemMatcher": []
+    },
+    {
+      "label": "CLIA: 4. Deployer k3d + OpenTofu + Helm complet",
+      "type": "shell",
+      "command": "k3d cluster create --config infra/k3d/cluster-config.yaml && (cd infra/opentofu && tofu init && tofu apply -auto-approve) && bash infra/helm/install-platform.sh",
+      "problemMatcher": []
+    }
+  ]
+}

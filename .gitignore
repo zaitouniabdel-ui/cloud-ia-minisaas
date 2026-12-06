@@ -30,5 +30,6 @@ data/generated/
 # OS & Editors
 .DS_Store
 Thumbs.db
-.vscode/
+.vscode/*
+!.vscode/tasks.json
 .idea/
