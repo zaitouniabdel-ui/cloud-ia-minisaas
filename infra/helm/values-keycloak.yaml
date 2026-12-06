@@ -55,7 +55,7 @@ extraEnv: |
         name: clia-keycloak-secret
         key: admin-password
   - name: KC_HOSTNAME
-    value: http://auth.localtest.me
+    value: http://auth.localtest.me/auth
   - name: KC_CACHE
     value: "local"
 
