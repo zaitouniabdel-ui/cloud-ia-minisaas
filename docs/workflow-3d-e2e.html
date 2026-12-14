@@ -698,7 +698,7 @@
             idx, i,
             `S${i + 1} PASS`,
             SCENARIOS[idx].steps[i].color,
-            `${item.scenario || item.id || ('S' + (i + 1))} : ${item.status || 'PASS'} (${item.duration_ms ?? rCh.ms} ms)`,
+            `${item.scenario || item.id || ('S' + (i + 1))} : ${item.status || 'PASS'}`,
             item,
             item.duration_ms ?? rCh.ms
           );

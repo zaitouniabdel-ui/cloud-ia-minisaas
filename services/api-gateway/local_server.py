@@ -127,7 +127,7 @@ def create_server(host: str = "127.0.0.1", port: int = 8000) -> ThreadingHTTPSer
                         "finance_admin": issue_dev_jwt(
                             "finance", "cc-fin-01", "admin@finance.clia", ["finops_admin", "compliance_officer"]
                         ),
-                        "tech_viewer": issue_dev_jwt("tech", "cc-tech-01", "dev@tech.clia", ["viewer"]),
+                        "tech_viewer": issue_dev_jwt("tech", "cc-tech-01", "dev@tech.clia", ["tenant_user"]),
                     },
                 )
                 return
