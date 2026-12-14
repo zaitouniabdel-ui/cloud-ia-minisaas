@@ -100,13 +100,36 @@ def create_server(host: str = "127.0.0.1", port: int = 8000) -> ThreadingHTTPSer
                 self._send_html(
                     200,
                     "<!doctype html><html lang='fr'><head><meta charset='utf-8'>"
-                    "<title>CLIA Mini-SaaS Live Gateway</title></head><body>"
+                    "<title>CLIA Mini-SaaS Live Gateway</title></head>"
+                    "<body style='font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto'>"
                     "<h1>CLIA Mini-SaaS — API Gateway Multi-Tenant (ML, DL & Agentic AI)</h1>"
-                    "<p>Statut : <strong>ONLINE</strong> | Endpoints Section 5.4 actifs.</p></body></html>",
+                    "<p>Statut : <strong>ONLINE</strong> | Endpoints Section 5.4 actifs.</p>"
+                    "<p><a href='/3d' style='display:inline-block;padding:10px 16px;background:#0284c7;"
+                    "color:#fff;border-radius:8px;text-decoration:none;font-weight:600'>"
+                    "Lancer la Démonstration 3D End-to-End avec Tests Live</a></p></body></html>",
                 )
+                return
+            if path in ("/3d", "/workflow-3d-e2e.html"):
+                html_path = ROOT / "docs/workflow-3d-e2e.html"
+                if html_path.exists():
+                    self._send_html(200, html_path.read_text(encoding="utf-8"))
+                else:
+                    self._send_json(404, {"detail": "Studio 3D introuvable."})
                 return
             if path == "/healthz":
                 self._send_json(200, {"status": "ok", "service": "clia-api-gateway", "mode": "live-e2e"})
+                return
+            if path == "/api/v1/demo/tokens":
+                self._send_json(
+                    200,
+                    {
+                        "mode": "local-dev-jwt",
+                        "finance_admin": issue_dev_jwt(
+                            "finance", "cc-fin-01", "admin@finance.clia", ["finops_admin", "compliance_officer"]
+                        ),
+                        "tech_viewer": issue_dev_jwt("tech", "cc-tech-01", "dev@tech.clia", ["viewer"]),
+                    },
+                )
                 return
             if path == "/api/v1/chaos/audit":
                 self._send_json(200, service.run_chaos_audit())

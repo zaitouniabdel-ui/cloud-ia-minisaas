@@ -75,6 +75,15 @@ class TestLiveHTTPGatewaySection54(unittest.TestCase):
         code, _ = self._req("GET", "/api/v1/whoami")
         self.assertEqual(code, 401)
 
+        code, studio = self._req("GET", "/3d")
+        self.assertEqual(code, 200)
+        self.assertIn("Lancer TOUS les Tests Live", str(studio))
+
+        code, toks = self._req("GET", "/api/v1/demo/tokens")
+        self.assertEqual(code, 200)
+        self.assertIn("finance_admin", toks)
+        self.assertIn("tech_viewer", toks)
+
     def test_live_ingest_rag_isolation_and_prompt_injection_403(self) -> None:
         # 1. Ingestion PII critique -> quarantaine S3
         code, q_res = self._req(
