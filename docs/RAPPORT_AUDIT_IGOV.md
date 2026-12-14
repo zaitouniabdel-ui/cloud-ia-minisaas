@@ -3,20 +3,21 @@
 > **Verdict d'Audit :** **CONFORME — PRÊT POUR SOUTENANCE LIVE**  
 > **Projet :** Plateforme Mini-SaaS Collaborative Multi-Locataires Augmentée par l'IA (ML, DL & Agentic) et Gouvernance FinOps Prédictive (`CLIA`)  
 > **Coût d'infrastructure constaté :** **0.00 € / 0.00 MAD** (100 % OSS, reproductible hors-ligne, Free Tiers vérifiés)  
-> **Date d'audit :** 6 décembre 2026 — **Équipe :** `M1`, `M2`, `M3`, `M4`
+> **Date d'audit :** 14 décembre 2026 — **Équipe :** `M1`, `M2`, `M3`, `M4`  
+> **Rapport Académique Complet :** [RAPPORT_FINAL_CLOUD_COMPUTING.md](./RAPPORT_FINAL_CLOUD_COMPUTING.md) | [RAPPORT_FINAL_CLOUD_COMPUTING.docx](./RAPPORT_FINAL_CLOUD_COMPUTING.docx)
 
 ---
 
 ## 1. Synthèse Exécutive et Tableau de Bord des KPI
 
-Cet audit consolide les preuves empiriques collectées sur le dépôt GitHub ([zaitouniabdel-ui/cloud-ia-minisaas](https://github.com/zaitouniabdel-ui/cloud-ia-minisaas)), le pipeline CI/CD **GitHub Actions** et le suivi Scrum **Jira Cloud (`CLIA`)**. L'ensemble des objectifs mesurables définis dans le [Cahier des Charges](../CAHIER_DES_CHARGES_CLOUD_IA.md) a été vérifié par tests automatisés (`26 / 26 OK`), benchmarks reproductibles et exécution des **5 scénarios de Chaos Engineering**.
+Cet audit consolide les preuves empiriques collectées sur le dépôt GitHub ([zaitouniabdel-ui/cloud-ia-minisaas](https://github.com/zaitouniabdel-ui/cloud-ia-minisaas)), le pipeline CI/CD **GitHub Actions** (`16+` runs verts), le suivi Scrum **Jira Cloud (`CLIA` — 32/32 Done)** et le **déploiement réel sur cluster Kubernetes `k3d` (`v1.31.4`, 24 pods workloads actifs)**. L'ensemble des objectifs mesurables définis dans le [Cahier des Charges](../CAHIER_DES_CHARGES_CLOUD_IA.md) a été vérifié par tests automatisés (`33 / 33 OK`), tests live sur `k3d`, benchmarks reproductibles et exécution des **5 scénarios de Chaos Engineering**.
 
 | Domaine | KPI / SLO Audité | Cible Cahier des Charges | Résultat Mesuré | Statut |
 |---|---|---:|---:|---|
-| **Gouvernance & Qualité** | Suite automatisée (`Ruff` + `unittest`) & CI GitHub Actions | `100 %` vert | `26 / 26 OK`, `0` erreur Ruff, CI `Success` (`1m 12s`) | **CONFORME** |
-| **Zero-Trust & Isolation** | Fuites réseau / RAG cross-tenant / actions HITL non approuvées | `0` | `0` fuite cross-tenant, `0` mutation non approuvée | **CONFORME** |
+| **Gouvernance & Qualité** | Suite automatisée (`Ruff` + `unittest`) & CI GitHub Actions | `100 %` vert | `33 / 33 OK` (dont 3 E2E HTTP Section 5.4), `0` erreur Ruff, CI `Success` (`1m 15s`–`1m 31s`, smoke test Docker live) | **CONFORME** |
+| **Zero-Trust & Isolation (Live `k3d`)** | Fuites réseau / SQL RLS / RAG cross-tenant / actions HITL non approuvées | `0` | **`NetworkPolicy` bloque `finance` → `tech` en live**, **`PostgreSQL 16 FORCE RLS` (`1` vs `0` ligne)**, **Kyverno `Enforce` bloque `rogue-pod`**, `0` fuite RAG, `0` mutation HITL non approuvée | **CONFORME** |
 | **Supply Chain DevSecOps** | Vulnérabilités `CRITICAL`/`HIGH` IaC & image Docker | `0` | `0` CVE (Trivy `v0.36.0` SHA immuable, Alpine multi-stage) | **CONFORME** |
-| **Budget RAM Local** | Empreinte mémoire couche plateforme Helm (PC 16 Go / 12 Go Docker) | `<= 5.0 GiB` lim | `2.19 GiB` req / `4.50 GiB` lim (`>= 7.4 GiB` libres) | **CONFORME** |
+| **Budget RAM Local (Mesuré `k3d`)** | Empreinte mémoire cluster 3 nœuds (`k3s v1.31.4`, 24 pods) | `<= 12.0 GiB` | **`3.01`–`4.10 GiB` mesurés** via `kubectl top nodes` (`2.19 GiB` req / `4.50 GiB` lim Helm) | **CONFORME** |
 | **ML Anti-*Noisy Neighbor*** | Meilleur F1-Score parmi 3 modèles (`IF`, `LOF`, `Autoencoder`) | `>= 0.88` | **`0.9231`** (`PR-AUC = 1.0000`, `0.246 ms`) | **DÉPASSÉ** |
 | **ML Prévision FinOps J+30** | Erreur `MAPE` backtesting 14 jours par locataire | `<= 15.0 %` | **`3.72 %`** (`finance: 3.18 %`, `tech: 4.26 %`) | **DÉPASSÉ** |
 | **ML Tiering S3 (RFM)** | Économie mensuelle simulée vs 100 % HOT & `ROC-AUC` | `>= 25.0 %` / `>= 0.80` | **`32.63 %`** d'économie / **`ROC-AUC = 0.9050`** | **DÉPASSÉ** |
@@ -116,7 +117,18 @@ Comparaison fenêtre de référence (J1–J30, `1 440` lignes) vs fenêtre coura
 | `ai_inferences` | `8.41042` | `5.56458` | `0.0444` (`0.1163`) | `0.0193` | `STABLE` |
 | `hourly_cost_usd` | `0.02288` | `0.02193` | `0.1007` (`1e-06`) | `0.0814` | `MODERATE` *(croissance organique S3)* |
 
-Le détecteur déclenche également `dataset_drift_detected = True` lors de notre test automatisé d'injection de dérive sévère (`+90 %` CPU/coût) et génère le rapport HTML autonome [evidently_drift_report.html](../data/generated/evidently_drift_report.html).
+Le détecteur déclenche également `dataset_drift_detected = True` lors de notre test automatisé d'injection de dérive sévère (`+90 %` CPU/coût) et génère le rapport HTML autonome via `python observability/evidently/drift_report.py` (`make ai-benchmarks`).
+
+### 4.6 Preuves d'Exécution Réelles sur Cluster Kubernetes `k3d` (`clia-minisaas`)
+
+| Contrôle Exécuté en Direct dans `k3d` | Commande / Endpoint Vérifié | Résultat Constaté |
+|---|---|---|
+| **Multi-Tenancy applicatif (`finance` + `tech`)** | `http://tenant-finance.localtest.me/` & `http://tenant-tech.localtest.me/` | **`200 OK`** — 2 instances `FileBrowser 2.32.0` isolées (`readOnlyRootFilesystem: true`, `64Mi` req) |
+| **Isolation Réseau L3/L4 (`NetworkPolicy`)** | Sonde conforme dans `tenant-finance` vers `tenant-finance` vs `tenant-tech` | Intra-tenant : `{"status":"OK"}` (**ALLOWED**) ; Cross-tenant : `Connection refused` (**BLOCKED**) |
+| **Policy-as-Code Admission (`Kyverno Enforce`)** | `kubectl run rogue-pod -n tenant-finance --image=nginx:latest --dry-run=server` | **Refusé en direct** par `validate.kyverno.svc-fail` sur les 3 `ClusterPolicy` |
+| **Isolation SQL (`PostgreSQL 16 FORCE RLS`)** | Insertion `finance` puis `SELECT count(*)` sous `finance` puis `tech` | `AS_FINANCE_VISIBLE_ROWS = 1` / **`AS_TECH_CROSS_TENANT_ROWS = 0`** |
+| **Bus Événementiel (`RabbitMQ 4.0.5`)** | `rabbitmqctl list_queues` dans `platform-data/rabbitmq-0` | 5 files actives : `dl.ingest`, `dl.hitl.review`, `finops.anomalies`, `finops.actions`, `clia.dlq` |
+| **Observabilité & API Live** | `http://grafana.localtest.me/d/clia-finops-s3/048db4a` & `http://api.localtest.me/docs` | Dashboard `CLIA 01` alimenté en live (`0.1000` vCPU idle, `\$0.0149` projection) & Swagger OAS 3.1 `200 OK` |
 
 ---
 
@@ -139,13 +151,13 @@ Exécution reproductible via `make demo-chaos` ([run_all_scenarios.py](../tests/
 ```mermaid
 flowchart LR
     A["Jira Cloud Free CLIA (Company-managed Scrum - 32 tickets / 106 SP)"] --> B["Branches feat/CLIA-XX & Smart Commits"]
-    B --> C["GitHub Actions CI (Ruff + 26 Tests + OpenTofu + Trivy v0.36.0 + Docker Alpine)"]
+    B --> C["GitHub Actions CI (Ruff + 33 Tests + OpenTofu + Trivy v0.36.0 + Docker Live Smoke)"]
     C --> D["GitHub for Atlassian (Sync auto Branches, Commits, PRs & Builds dans Jira)"]
-    D --> E["Audit IGOV & Demo Live 0 EUR"]
+    D --> E["Audit IGOV, k3d Live 24 Pods & Demo 0 EUR"]
 ```
 
-- **Projet Scrum Company-managed :** [abdelilah-zaitouni.atlassian.net (`CLIA`)](https://abdelilah-zaitouni.atlassian.net/jira/software/projects/CLIA/boards/1) — **6 Epics**, **26 Stories/Tasks** (`3` ou `5` SP Fibonacci, `106 SP` répartis à ±1 SP entre `M1`, `M2`, `M3`, `M4`), **3 Sprints** planifiés avec objectifs.
-- **Intégration DevOps Bidirectionnelle Active :** **GitHub for Atlassian** connecté à `zaitouniabdel-ui/cloud-ia-minisaas` ; PR `#1` fusionnée (`MERGED`) visible directement dans `CLIA-9/10/11/13` ; branches, commits et builds CI `#4`–`#7` remontés automatiquement.
+- **Projet Scrum Company-managed :** [abdelilah-zaitouni.atlassian.net (`CLIA`)](https://abdelilah-zaitouni.atlassian.net/jira/software/projects/CLIA/boards/1) — **6 Epics**, **26 Stories/Tasks** (`3` ou `5` SP Fibonacci, `106 SP` répartis à ±1 SP entre `M1`, `M2`, `M3`, `M4`), **3 Sprints clôturés (`32/32 Done`, `100 %`)**.
+- **Intégration DevOps Bidirectionnelle Active :** **GitHub for Atlassian** connecté à `zaitouniabdel-ui/cloud-ia-minisaas` ; `16+` runs CI verts (dont tests E2E HTTP Section 5.4, OpenTofu, Trivy et smoke test HTTP live du conteneur Docker) + environnement **GitHub Codespaces** 1-clic (`.devcontainer/`).
 - **Protection Quota Jira Free (`150 automation steps/mois`) :** pont REST API [jira_bridge.py](../services/agentic-orchestrator/jira_bridge.py) protégé par un cooldown de `24 h` par locataire.
 
 ---

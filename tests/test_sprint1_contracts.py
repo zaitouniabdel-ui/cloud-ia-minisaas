@@ -134,17 +134,22 @@ class TestSprint1InfrastructureAndPolicies(unittest.TestCase):
         self.assertEqual(mappers, {"tenant_id", "cost_center"})
 
     def test_tenant_filebrowser_manifest_zero_trust_and_64mi(self) -> None:
-        docs = list(yaml.safe_load_all((ROOT / "infra/helm/tenant-filebrowser-template.yaml").read_text(encoding="utf-8")))
-        self.assertEqual(len(docs), 3)
-        dep = docs[0]
-        self.assertEqual(dep["kind"], "Deployment")
-        pod_spec = dep["spec"]["template"]["spec"]
-        self.assertFalse(pod_spec["automountServiceAccountToken"])
-        self.assertTrue(pod_spec["securityContext"]["runAsNonRoot"])
-        ctr = pod_spec["containers"][0]
-        self.assertNotIn(":latest", ctr["image"])
-        self.assertEqual(ctr["resources"]["requests"]["memory"], "64Mi")
-        self.assertTrue(ctr["securityContext"]["readOnlyRootFilesystem"])
+        for rel_path, expected_ns in (
+            ("infra/helm/tenant-filebrowser-template.yaml", "tenant-finance"),
+            ("infra/helm/tenant-tech-filebrowser.yaml", "tenant-tech"),
+        ):
+            docs = list(yaml.safe_load_all((ROOT / rel_path).read_text(encoding="utf-8")))
+            self.assertEqual(len(docs), 3)
+            dep = docs[0]
+            self.assertEqual(dep["kind"], "Deployment")
+            self.assertEqual(dep["metadata"]["namespace"], expected_ns)
+            pod_spec = dep["spec"]["template"]["spec"]
+            self.assertFalse(pod_spec["automountServiceAccountToken"])
+            self.assertTrue(pod_spec["securityContext"]["runAsNonRoot"])
+            ctr = pod_spec["containers"][0]
+            self.assertNotIn(":latest", ctr["image"])
+            self.assertEqual(ctr["resources"]["requests"]["memory"], "64Mi")
+            self.assertTrue(ctr["securityContext"]["readOnlyRootFilesystem"])
 
     def test_minio_ilm_policy_and_cloudflare_r2_script(self) -> None:
         ilm = json.loads((ROOT / "infra/data/minio/ilm-policy.json").read_text(encoding="utf-8"))

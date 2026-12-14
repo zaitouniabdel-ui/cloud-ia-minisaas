@@ -6,6 +6,7 @@ Plateforme collaborative multi-locataires Cloud-Native augmentée par l'IA (**De
 
 | Document | Rôle |
 |---|---|
+| [docs/RAPPORT_FINAL_CLOUD_COMPUTING.md](./docs/RAPPORT_FINAL_CLOUD_COMPUTING.md) / [`.docx`](./docs/RAPPORT_FINAL_CLOUD_COMPUTING.docx) / [`.pdf`](./docs/RAPPORT_FINAL_CLOUD_COMPUTING.pdf) | **Rapport Final Académique** complet (7 rubriques officielles, preuves live `k3d`, difficultés, analyse critique & captures) |
 | [CAHIER_DES_CHARGES_CLOUD_IA.md](./CAHIER_DES_CHARGES_CLOUD_IA.md) | Spécification exhaustive (architecture, IA tri-modale, FinOps, sécurité, Chaos, Scrum) |
 | [jira_backlog_3semaines.csv](./jira_backlog_3semaines.csv) | Backlog Jira Cloud Free (6 Epics, 26 tickets Fibonacci, 3 Sprints, 106 SP) |
 | [docs/RAPPORT_AUDIT_IGOV.md](./docs/RAPPORT_AUDIT_IGOV.md) | Rapport d'Audit IGOV (`CLIA-32`) : Zero-Trust, RGPD/09-08, benchmarks empiriques & Chaos |
