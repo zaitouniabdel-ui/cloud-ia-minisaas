@@ -13,7 +13,8 @@ from pydantic import BaseModel, Field
 
 from .auth import TenantAuthError, TenantContext, assert_tenant_match, extract_tenant_context
 
-ROOT = Path(__file__).resolve().parents[3]
+_HERE = Path(__file__).resolve()
+ROOT = _HERE.parents[3] if len(_HERE.parents) > 3 else _HERE.parents[-1]
 
 app = FastAPI(
     title="CLIA Multi-Tenant ML & DL Gateway (Facturation & Comptabilite)",

@@ -26,7 +26,8 @@ from typing import Any
 import jsonschema
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[3]
+_HERE = Path(__file__).resolve()
+ROOT = _HERE.parents[3] if len(_HERE.parents) > 3 else _HERE.parents[-1]
 TENANT_SLUG_RE = re.compile(r"^[a-z0-9-]+$")
 
 
