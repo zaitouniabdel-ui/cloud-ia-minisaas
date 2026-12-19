@@ -11,6 +11,8 @@ Plateforme collaborative multi-locataires Cloud-Native augmentée par une **IA B
 | [jira_backlog_3semaines.csv](./jira_backlog_3semaines.csv) | Backlog Jira Cloud Free (5 Epics, 22 tickets Fibonacci, 3 Sprints, 90 SP) |
 | [docs/RAPPORT_AUDIT_IGOV.md](./docs/RAPPORT_AUDIT_IGOV.md) | Rapport d'Audit IGOV (`CLIA-32`) : Zero-Trust, RGPD/09-08, benchmarks ML/DL empiriques (`27/27`) & Chaos (`4/4`) |
 | [docs/TRAME_SOUTENANCE_LIVE.md](./docs/TRAME_SOUTENANCE_LIVE.md) | Conducteur soutenance live 20 min (M1–M4), script démo 7 min (2 onglets SSE + FinOps ML) & 10 questions jury (`CLIA-31`) |
+| [docs/MODE_OPERATOIRE_ML_DL_CLI.md](./docs/MODE_OPERATOIRE_ML_DL_CLI.md) | **Mode Opératoire GUI & CLI — ML FinOps & Deep Learning** (exécution temps réel poste par poste pour `M3` & `M4`) |
+| [docs/MODE_OPERATOIRE_CLOUD_COMPUTING_CLI.md](./docs/MODE_OPERATOIRE_CLOUD_COMPUTING_CLI.md) | **Mode Opératoire GUI & CLI — Cloud Computing, Zero-Trust, IaC, Collaboration 4 PC & Chaos** (postes `M1`–`M4`) |
 | [docs/demo-portal.html](./docs/demo-portal.html) | **Portail Collaboratif Multi-Locataires (`/demo`)** — Facturation & Comptabilité (**Société E&E**, **Télécom A**, **Restaurant B** + Onboarding + SSE temps réel + FinOps ML live) |
 | [docs/workflow-3d-e2e.html](./docs/workflow-3d-e2e.html) | Studio interactif **3D IA Bi-Modale (`/3d`)** (`4` tests Deep Learning + `4` tests ML FinOps, caméras `Focus DL`/`Focus ML`, **`8/8 PASS`**) |
 
