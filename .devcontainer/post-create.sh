@@ -5,7 +5,7 @@
 # =============================================================================
 set -euo pipefail
 
-echo "[CLIA 1/4] Installation des dependances Python (IA, ML FinOps, DL/RAG, API & Tests)..."
+echo "[CLIA 1/4] Installation des dependances Python (IA, ML FinOps, DL Multimodal, API & Tests)..."
 python -m pip install --upgrade pip
 pip install --no-cache-dir \
   ruff==0.8.4 \
@@ -63,7 +63,7 @@ cat <<'EOF'
   1) Lancer la demo live (API Gateway :8000 + Workflow 3D :8787) :
      bash .devcontainer/start-demo.sh
 
-  2) Executer les 33 tests unitaires/contrats + 5 scenarios Chaos :
+  2) Executer les tests unitaires/contrats + 4 scenarios Chaos :
      python -m unittest discover -s tests -p "test_*.py" -v
      python tests/chaos/run_all_scenarios.py
 

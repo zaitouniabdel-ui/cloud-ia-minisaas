@@ -9,7 +9,7 @@ MINIO_ALIAS="${MINIO_ALIAS:-clia}"
 MINIO_ENDPOINT="${MINIO_ENDPOINT:-http://minio.platform-data.svc.cluster.local:9000}"
 MINIO_ROOT_USER="${MINIO_ROOT_USER:-minioadmin}"
 MINIO_ROOT_PASSWORD="${MINIO_ROOT_PASSWORD:-minioadmin}"
-TENANTS="${TENANTS:-finance tech}"
+TENANTS="${TENANTS:-societe-ee telecom-a restaurant-b}"
 AMQP_ARN="${AMQP_ARN:-arn:minio:sqs::CLIA:amqp}"
 
 echo "[MinIO] Configuration de l'alias ${MINIO_ALIAS} -> ${MINIO_ENDPOINT}"

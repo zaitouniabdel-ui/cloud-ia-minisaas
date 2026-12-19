@@ -65,16 +65,6 @@
         "x-dead-letter-exchange": "clia.dlx",
         "x-dead-letter-routing-key": "dead.finops.anomalies"
       }
-    },
-    {
-      "name": "finops.actions",
-      "vhost": "/",
-      "durable": true,
-      "auto_delete": false,
-      "arguments": {
-        "x-dead-letter-exchange": "clia.dlx",
-        "x-dead-letter-routing-key": "dead.finops.actions"
-      }
     }
   ],
   "bindings": [
@@ -100,14 +90,6 @@
       "destination": "finops.anomalies",
       "destination_type": "queue",
       "routing_key": "finops.anomaly.detected",
-      "arguments": {}
-    },
-    {
-      "source": "clia.events",
-      "vhost": "/",
-      "destination": "finops.actions",
-      "destination_type": "queue",
-      "routing_key": "finops.action.proposed",
       "arguments": {}
     },
     {

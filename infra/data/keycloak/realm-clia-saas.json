@@ -1,39 +1,47 @@
 {
   "realm": "clia-saas",
   "enabled": true,
-  "displayName": "CLIA Multi-Tenant Mini-SaaS SSO",
+  "displayName": "CLIA Multi-Tenant Mini-SaaS Facturation & Comptabilite SSO",
   "sslRequired": "external",
   "registrationAllowed": false,
   "loginWithEmailAllowed": true,
   "roles": {
     "realm": [
-      { "name": "tenant_user", "description": "Utilisateur collaboratif standard scopé au locataire" },
-      { "name": "finops_admin", "description": "Administrateur FinOps autorise a valider la porte HITL" },
-      { "name": "compliance_officer", "description": "Officier RGPD/Loi 09-08 autorise sur file HITL et quarantaine" },
-      { "name": "platform_admin", "description": "Administrateur plateforme multi-locataires" }
+      { "name": "tenant_user", "description": "Utilisateur comptable/facturation standard scope au locataire" },
+      { "name": "finops_admin", "description": "Administrateur FinOps autorise a gerer les budgets et recommandations ML" },
+      { "name": "compliance_officer", "description": "Officier RGPD/Loi 09-08 autorise sur file HITL DL et quarantaine" },
+      { "name": "platform_admin", "description": "Administrateur plateforme multi-locataires (onboarding & vue consolidee)" }
     ]
   },
   "groups": [
     {
-      "name": "tenant-finance",
+      "name": "tenant-societe-ee",
       "attributes": {
-        "tenant_id": ["finance"],
-        "cost_center": ["cc-fin-01"]
+        "tenant_id": ["societe-ee"],
+        "cost_center": ["cc-ee-01"]
+      },
+      "realmRoles": ["tenant_user", "finops_admin"]
+    },
+    {
+      "name": "tenant-telecom-a",
+      "attributes": {
+        "tenant_id": ["telecom-a"],
+        "cost_center": ["cc-tel-01"]
+      },
+      "realmRoles": ["tenant_user", "compliance_officer"]
+    },
+    {
+      "name": "tenant-restaurant-b",
+      "attributes": {
+        "tenant_id": ["restaurant-b"],
+        "cost_center": ["cc-resto-01"]
       },
       "realmRoles": ["tenant_user"]
     },
     {
-      "name": "tenant-tech",
+      "name": "tenant-cabinet-audit-c",
       "attributes": {
-        "tenant_id": ["tech"],
-        "cost_center": ["cc-tech-01"]
-      },
-      "realmRoles": ["tenant_user"]
-    },
-    {
-      "name": "tenant-audit",
-      "attributes": {
-        "tenant_id": ["audit"],
+        "tenant_id": ["cabinet-audit-c"],
         "cost_center": ["cc-audit-01"]
       },
       "realmRoles": ["tenant_user", "compliance_officer"]
@@ -48,7 +56,8 @@
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": true,
       "redirectUris": [
-        "https://*.localtest.me/*"
+        "https://*.localtest.me/*",
+        "http://127.0.0.1:8000/*"
       ],
       "protocolMappers": [
         {

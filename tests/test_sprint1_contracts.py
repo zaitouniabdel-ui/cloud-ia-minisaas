@@ -81,7 +81,7 @@ class TestSprint1InfrastructureAndPolicies(unittest.TestCase):
 
     def test_helm_values_zero_trust_finops_and_ram_budget(self) -> None:
         helm_files = sorted((ROOT / "infra/helm").glob("values-*.yaml"))
-        self.assertEqual(len(helm_files), 7)
+        self.assertEqual(len(helm_files), 6)
 
         def parse_mib(value: str) -> int:
             if value.endswith("Gi"):
@@ -129,7 +129,9 @@ class TestSprint1InfrastructureAndPolicies(unittest.TestCase):
         realm = json.loads((ROOT / "infra/data/keycloak/realm-clia-saas.json").read_text(encoding="utf-8"))
         self.assertEqual(realm["realm"], "clia-saas")
         groups = {g["name"] for g in realm["groups"]}
-        self.assertTrue({"tenant-finance", "tenant-tech", "tenant-audit"}.issubset(groups))
+        self.assertTrue(
+            {"tenant-societe-ee", "tenant-telecom-a", "tenant-restaurant-b", "tenant-cabinet-audit-c"}.issubset(groups)
+        )
         mappers = {m["config"]["claim.name"] for m in realm["clients"][0]["protocolMappers"]}
         self.assertEqual(mappers, {"tenant_id", "cost_center"})
 
@@ -175,7 +177,7 @@ class TestSprint1InfrastructureAndPolicies(unittest.TestCase):
 class TestSprint1DataAndContracts(unittest.TestCase):
     def test_postgres_rls_enabled_and_forced_on_all_tenant_tables(self) -> None:
         sql = (ROOT / "infra/data/postgres/01_schema_rls.sql").read_text(encoding="utf-8")
-        for table in ("documents", "hitl_reviews", "s3_access_events", "finops_forecasts", "agent_executions"):
+        for table in ("documents", "hitl_reviews", "s3_access_events", "finops_forecasts"):
             self.assertRegex(sql, rf"ALTER TABLE {table}\s+ENABLE ROW LEVEL SECURITY;")
             self.assertRegex(sql, rf"ALTER TABLE {table}\s+FORCE\s+ROW LEVEL SECURITY;")
         self.assertIn("current_setting('app.current_tenant', true)", sql)
@@ -187,15 +189,8 @@ class TestSprint1DataAndContracts(unittest.TestCase):
         self.assertIn("clia.events", exchanges)
         self.assertIn("clia.dlx", exchanges)
         self.assertIn("clia.dlq", queues)
-        for qname in ("dl.ingest", "dl.hitl.review", "finops.anomalies", "finops.actions"):
+        for qname in ("dl.ingest", "dl.hitl.review", "finops.anomalies"):
             self.assertEqual(queues[qname]["arguments"]["x-dead-letter-exchange"], "clia.dlx")
-
-    def test_qdrant_collection_spec_enforces_tenant_partitioning(self) -> None:
-        qmod = load_module("infra/data/qdrant/init_collection.py", "qdrant_init")
-        spec = qmod.build_collection_spec()
-        self.assertEqual(spec["hnsw_config"]["m"], 0)
-        tenant_idx = [i for i in spec["payload_indexes"] if i["field_name"] == "tenant_id"][0]
-        self.assertTrue(tenant_idx["is_tenant"])
 
     def test_cloudevents_schemas_accept_valid_and_reject_invalid_payloads(self) -> None:
         doc_schema = json.loads((ROOT / "contracts/cloudevents/doc-uploaded.schema.json").read_text(encoding="utf-8"))
@@ -223,29 +218,59 @@ class TestSprint1DataAndContracts(unittest.TestCase):
         with self.assertRaises(jsonschema.ValidationError):
             jsonschema.validate(instance=invalid_doc, schema=doc_schema)
 
-        action_schema = json.loads((ROOT / "contracts/cloudevents/finops-action.schema.json").read_text(encoding="utf-8"))
-        valid_action = {
+        hitl_schema = json.loads((ROOT / "contracts/cloudevents/dl-hitl-review.schema.json").read_text(encoding="utf-8"))
+        valid_hitl = {
             "specversion": "1.0",
-            "id": "evt-87654321",
-            "source": "clia://finops-agent",
-            "type": "clia.finops.action.v1",
+            "id": "evt-hitl-1234",
+            "source": "clia://dl-worker",
+            "type": "clia.dl.hitl.review.v1",
+            "time": "2026-12-05T14:30:00Z",
+            "datacontenttype": "application/json",
+            "data": {
+                "tenant_id": "finance",
+                "document_id": "doc-12345678",
+                "bucket": "tenant-finance-hot",
+                "object_key": "notes/ambigu.pdf",
+                "predicted_label": "C1",
+                "confidence_score": 0.62,
+                "normalized_entropy": 0.71,
+                "reason": "LOW_CONFIDENCE",
+            },
+        }
+        jsonschema.validate(instance=valid_hitl, schema=hitl_schema)
+
+        invalid_hitl = dict(valid_hitl, data={**valid_hitl["data"], "confidence_score": 1.5})
+        with self.assertRaises(jsonschema.ValidationError):
+            jsonschema.validate(instance=invalid_hitl, schema=hitl_schema)
+
+        anomaly_schema = json.loads((ROOT / "contracts/cloudevents/finops-anomaly.schema.json").read_text(encoding="utf-8"))
+        valid_anomaly = {
+            "specversion": "1.0",
+            "id": "evt-anom-87654321",
+            "source": "clia://finops-ml",
+            "type": "clia.finops.anomaly.v1",
             "time": "2026-12-05T15:00:00Z",
             "datacontenttype": "application/json",
             "data": {
-                "execution_id": "exec-00000001",
-                "tenant_id": "finance",
-                "action_type": "OPENTOFU_RIGHTSIZING",
-                "requires_human_approval": True,
-                "estimated_monthly_saving_usd": 18.9,
-                "jira_issue_key": "CLIA-26",
-                "proposed_diff": "- cpu_request = 500m\n+ cpu_request = 350m",
+                "tenant_id": "tech",
+                "cost_center": "cc-tech-01",
+                "anomaly_type": "NOISY_NEIGHBOR_CPU",
+                "model_name": "autoencoder_onnx",
+                "anomaly_score": 4.82,
+                "severity": "CRITICAL",
+                "metrics_snapshot": {
+                    "cpu_throttling_ratio": 0.64,
+                    "ram_working_set_pct": 78.5,
+                    "s3_put_ops_per_min": 42.0,
+                    "hourly_cost_usd": 0.042,
+                },
             },
         }
-        jsonschema.validate(instance=valid_action, schema=action_schema)
+        jsonschema.validate(instance=valid_anomaly, schema=anomaly_schema)
 
-        unsafe_action = dict(valid_action, data={**valid_action["data"], "requires_human_approval": False})
+        invalid_anomaly = dict(valid_anomaly, data={**valid_anomaly["data"], "model_name": "unknown_model"})
         with self.assertRaises(jsonschema.ValidationError):
-            jsonschema.validate(instance=unsafe_action, schema=action_schema)
+            jsonschema.validate(instance=invalid_anomaly, schema=anomaly_schema)
 
 
 class TestSprint1AuthAndFinOpsGenerator(unittest.TestCase):
@@ -270,12 +295,14 @@ class TestSprint1AuthAndFinOpsGenerator(unittest.TestCase):
     def test_synthetic_finops_and_s3_rfm_generator(self) -> None:
         gen = load_module("services/finops-ml/generate_synthetic_data.py", "finops_gen")
         ts = gen.generate_finops_timeseries(days=60, seed=42)
-        self.assertEqual(len(ts), 60 * 24 * 2)
+        self.assertEqual(len(ts), 60 * 24 * 3)
+        self.assertEqual({r["tenant_id"] for r in ts}, {"societe-ee", "telecom-a", "restaurant-b"})
         anomalies = [r for r in ts if r["is_anomaly"] == 1]
-        self.assertGreater(len(anomalies), 30)
+        self.assertGreater(len(anomalies), 45)
 
         rfm = gen.generate_s3_rfm_objects(n_objects=300, seed=42)
         self.assertEqual(len(rfm), 300)
+        self.assertEqual({r["tenant_id"] for r in rfm}, {"societe-ee", "telecom-a", "restaurant-b"})
         tiers = {r["recommended_tier"] for r in rfm}
         self.assertEqual(tiers, {"hot", "warm", "cold"})
 

@@ -2,7 +2,7 @@
 
 Entraine un classifieur HistGradientBoosting sur les features RFM d'acces MinIO pour predire
 P(access J+30), applique le critere economique de rentabilite de transition ILM et quantifie
-les economies mensuelles virtuelles par rapport a un stockage 100% HOT.
+les economies mensuelles virtuelles globales et par locataire par rapport a un stockage 100% HOT.
 """
 
 from __future__ import annotations
@@ -51,7 +51,7 @@ def _choose_economic_tier(prob_30d: float, age_days: int, size_kb: int) -> tuple
 def run_s3_tiering_pipeline(csv_path: Path, seed: int = 42) -> dict[str, Any]:
     df = pd.read_csv(csv_path)
     encoded = pd.get_dummies(
-        df[["age_days", "recency_days", "freq_7d", "freq_30d", "rag_hits_30d", "size_kb", "mime_type", "sensitivity_level"]],
+        df[["age_days", "recency_days", "freq_7d", "freq_30d", "api_get_hits_30d", "size_kb", "mime_type", "sensitivity_level"]],
         columns=["mime_type", "sensitivity_level"],
         dtype=float,
     )
@@ -82,17 +82,52 @@ def run_s3_tiering_pipeline(csv_path: Path, seed: int = 42) -> dict[str, Any]:
     baseline_cost_usd = 0.0
     optimized_cost_usd = 0.0
 
+    per_tenant_acc: dict[str, dict[str, Any]] = {}
     for idx, prob in enumerate(all_probs):
-        age_days = int(df.iloc[idx]["age_days"])
-        size_kb = int(df.iloc[idx]["size_kb"])
+        row = df.iloc[idx]
+        tenant_id = str(row["tenant_id"])
+        age_days = int(row["age_days"])
+        size_kb = int(row["size_kb"])
+        size_gb = size_kb / (1024.0 * 1024.0)
         tier, c_hot, c_opt = _choose_economic_tier(float(prob), age_days, size_kb)
+
         tier_counts[tier] += 1
-        tier_gb[tier] += size_kb / (1024.0 * 1024.0)
+        tier_gb[tier] += size_gb
         baseline_cost_usd += c_hot
         optimized_cost_usd += c_opt
 
+        t_acc = per_tenant_acc.setdefault(
+            tenant_id,
+            {
+                "total_objects": 0,
+                "tier_distribution_objects": {"hot": 0, "warm": 0, "cold": 0},
+                "tier_distribution_gb": {"hot": 0.0, "warm": 0.0, "cold": 0.0},
+                "baseline_hot_monthly_usd": 0.0,
+                "optimized_ilm_monthly_usd": 0.0,
+            },
+        )
+        t_acc["total_objects"] += 1
+        t_acc["tier_distribution_objects"][tier] += 1
+        t_acc["tier_distribution_gb"][tier] += size_gb
+        t_acc["baseline_hot_monthly_usd"] += c_hot
+        t_acc["optimized_ilm_monthly_usd"] += c_opt
+
     saving_usd = max(0.0, baseline_cost_usd - optimized_cost_usd)
     saving_pct = (saving_usd / max(baseline_cost_usd, 1e-9)) * 100.0
+
+    per_tenant_summary: dict[str, dict[str, Any]] = {}
+    for tid, acc in sorted(per_tenant_acc.items()):
+        t_save = max(0.0, acc["baseline_hot_monthly_usd"] - acc["optimized_ilm_monthly_usd"])
+        t_pct = (t_save / max(acc["baseline_hot_monthly_usd"], 1e-9)) * 100.0
+        per_tenant_summary[tid] = {
+            "total_objects": acc["total_objects"],
+            "tier_distribution_objects": acc["tier_distribution_objects"],
+            "tier_distribution_gb": {k: round(v, 4) for k, v in acc["tier_distribution_gb"].items()},
+            "baseline_hot_monthly_usd": round(acc["baseline_hot_monthly_usd"], 5),
+            "optimized_ilm_monthly_usd": round(acc["optimized_ilm_monthly_usd"], 5),
+            "estimated_monthly_saving_usd": round(t_save, 5),
+            "estimated_saving_pct": round(t_pct, 2),
+        }
 
     return {
         "total_objects": int(len(df)),
@@ -106,12 +141,13 @@ def run_s3_tiering_pipeline(csv_path: Path, seed: int = 42) -> dict[str, Any]:
         "optimized_ilm_monthly_usd": round(optimized_cost_usd, 5),
         "estimated_monthly_saving_usd": round(saving_usd, 5),
         "estimated_saving_pct": round(saving_pct, 2),
+        "per_tenant_summary": per_tenant_summary,
         "minio_ilm_tags_ready": ["storage_tier=hot", "storage_tier=warm", "storage_tier=cold"],
     }
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="ML Tiering S3 Predictif (CLIA-24).")
+    parser = argparse.ArgumentParser(description="ML Tiering S3 Predictif multi-locataires (CLIA-24).")
     parser.add_argument("--input-csv", type=Path, default=Path("data/generated/s3_objects_rfm.csv"))
     parser.add_argument("--output-json", type=Path, default=Path("data/generated/s3_tiering_report.json"))
     args = parser.parse_args()

@@ -4,7 +4,7 @@ Calcule par locataire :
 - Backtesting MAPE sur les 14 derniers jours
 - Prevision quotidienne et cumulee J+30 avec intervalle de confiance a 90% [p05, p95]
 - Detection precoce de depassement budgetaire (Burn-Rate Alert)
-- Recommandation de Right-Sizing Kubernetes (P95 * 1.20) + diff OpenTofu pret pour HITL
+- Recommandation de Right-Sizing Kubernetes (P95 * 1.20) + diff OpenTofu pret pour validation FinOps
 """
 
 from __future__ import annotations
@@ -19,8 +19,9 @@ import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor
 
 TENANT_BUDGETS_USD = {
-    "finance": 12.50,
-    "tech": 14.00,
+    "societe-ee": 16.00,
+    "telecom-a": 22.00,
+    "restaurant-b": 14.00,
 }
 
 UNIT_CPU_MONTH = 0.0316 * 720.0
@@ -193,6 +194,7 @@ def forecast_tenant_finops(
             "opentofu_diff": tofu_diff,
         },
         "daily_forecast_sample": daily_series[:5],
+        "daily_forecast": daily_series,
     }
 
 

@@ -8,7 +8,6 @@ set -euo pipefail
 echo "[Helm] Ajout et mise a jour des depots officiels (100% gratuits / OSS)..."
 helm repo add codecentric https://codecentric.github.io/helm-charts --force-update
 helm repo add minio https://charts.min.io/ --force-update
-helm repo add qdrant https://qdrant.github.io/qdrant-helm --force-update
 helm repo add prometheus-community https://prometheus-community.github.io/helm-charts --force-update
 helm repo add opencost https://opencost.github.io/opencost-helm-chart --force-update
 helm repo update
@@ -54,36 +53,32 @@ kubectl -n platform-data create secret generic clia-rabbitmq-definitions \
 echo "[Observability] Injection des 3 Dashboards Grafana CLIA..."
 kubectl -n monitoring create configmap clia-grafana-dashboards \
   --from-file=observability/grafana/dashboards/01-finops-s3-tiering.json \
-  --from-file=observability/grafana/dashboards/02-dl-dlp-rag-agentic.json \
+  --from-file=observability/grafana/dashboards/02-dl-dlp-onnx.json \
   --from-file=observability/grafana/dashboards/03-sre-noisy-neighbor.json \
   --dry-run=client -o yaml | kubectl apply -f -
 kubectl -n monitoring label configmap clia-grafana-dashboards grafana_dashboard=1 --overwrite
 
-echo "[Helm 1/7] Deploiement Prometheus + Grafana + CRDs ServiceMonitor (monitoring)..."
+echo "[Helm 1/6] Deploiement Prometheus + Grafana + CRDs ServiceMonitor (monitoring)..."
 helm upgrade --install kube-prometheus-stack prometheus-community/kube-prometheus-stack \
   -n monitoring -f infra/helm/values-kube-prometheus-stack.yaml --wait --timeout 8m
 
-echo "[Helm 2/7] Deploiement PostgreSQL 16 RLS (platform-core)..."
+echo "[Helm 2/6] Deploiement PostgreSQL 16 RLS (platform-core)..."
 helm upgrade --install postgresql oci://registry-1.docker.io/bitnamicharts/postgresql \
   -n platform-core -f infra/helm/values-postgresql.yaml --wait --timeout 5m
 
-echo "[Helm 3/7] Deploiement Keycloak OIDC SSO (platform-core)..."
+echo "[Helm 3/6] Deploiement Keycloak OIDC SSO (platform-core)..."
 helm upgrade --install keycloak codecentric/keycloakx \
   -n platform-core -f infra/helm/values-keycloak.yaml --wait --timeout 5m
 
-echo "[Helm 4/7] Deploiement RabbitMQ + DLQ (platform-data)..."
+echo "[Helm 4/6] Deploiement RabbitMQ + DLQ (platform-data)..."
 helm upgrade --install rabbitmq oci://registry-1.docker.io/bitnamicharts/rabbitmq \
   -n platform-data -f infra/helm/values-rabbitmq.yaml --wait --timeout 5m
 
-echo "[Helm 5/7] Deploiement MinIO S3 Securise (platform-data)..."
+echo "[Helm 5/6] Deploiement MinIO S3 Securise (platform-data)..."
 helm upgrade --install minio oci://registry-1.docker.io/bitnamicharts/minio \
   -n platform-data -f infra/helm/values-minio.yaml --wait --timeout 5m
 
-echo "[Helm 6/7] Deploiement Qdrant OSS Vector DB (ai-platform)..."
-helm upgrade --install qdrant qdrant/qdrant \
-  -n ai-platform -f infra/helm/values-qdrant.yaml --wait --timeout 5m
-
-echo "[Helm 7/7] Deploiement OpenCost FinOps FOCUS (monitoring)..."
+echo "[Helm 6/6] Deploiement OpenCost FinOps FOCUS (monitoring)..."
 helm upgrade --install opencost opencost/opencost \
   -n monitoring -f infra/helm/values-opencost.yaml --wait --timeout 5m
 

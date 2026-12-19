@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 # CLIA Mini-SaaS — Lancement 1-Clic de la Demo Live dans Codespaces
-# - Port 8000 : API Gateway Section 5.4 (DLP, RAG Hybride, FinOps ML, HITL)
+# - Port 8000 : API Gateway Section 5.4 (DL Multimodal, DLP RGPD/09-08, FinOps ML, HITL DL)
 # - Port 8787 : Studio Workflow End-to-End 3D Interactif (/workflow-3d-e2e.html)
 # =============================================================================
 set -euo pipefail

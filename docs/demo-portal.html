@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLIA Mini-SaaS — Portail Multi-Locataires Facturation & Comptabilité (ML & DL)</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --bg-soft: #0d1629;
+      --panel: #111c33;
+      --panel-2: #16233f;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #e6f0ff;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --violet: #a78bfa;
+      --indigo: #818cf8;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #112244 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    .shell { max-width: 1440px; margin: 0 auto; padding: 16px 20px 40px; }
+
+    /* Header */
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 14px 18px; border-radius: var(--radius);
+      background: rgba(17, 28, 51, 0.88); border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+      font-weight: 800; letter-spacing: 0.5px; color: #04101f;
+      background: linear-gradient(135deg, var(--cyan), var(--emerald));
+    }
+    .brand h1 { margin: 0; font-size: 1.08rem; font-weight: 700; }
+    .brand p { margin: 2px 0 0; font-size: 0.78rem; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px;
+      border-radius: 999px; font-size: 0.76rem; font-weight: 600;
+      background: rgba(15, 23, 42, 0.75); border: 1px solid var(--border);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    /* Tenant Switcher */
+    .tenant-bar {
+      margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 12px 16px; border-radius: var(--radius);
+      background: var(--bg-soft); border: 1px solid var(--border);
+    }
+    .tenant-list { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .tenant-btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 8px 13px;
+      border-radius: 10px; border: 1px solid var(--border); background: var(--panel);
+      color: var(--text); cursor: pointer; font-size: 0.82rem; font-weight: 600;
+      transition: all 0.16s ease;
+    }
+    .tenant-btn:hover { border-color: rgba(56, 189, 248, 0.6); transform: translateY(-1px); }
+    .tenant-btn.active {
+      border-color: var(--cyan); background: rgba(56, 189, 248, 0.16);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+    .tenant-btn .cc { font-size: 0.7rem; color: var(--muted); font-weight: 500; }
+
+    /* Team Persona Switcher & Live SSE Feed */
+    .user-bar {
+      margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 9px 16px; border-radius: 12px;
+      background: rgba(17, 28, 51, 0.72); border: 1px solid var(--border);
+    }
+    .user-list { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .user-btn {
+      display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px;
+      border-radius: 9px; border: 1px solid var(--border); background: var(--bg);
+      color: var(--text); cursor: pointer; font-size: 0.77rem; font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .user-btn:hover { border-color: rgba(52, 211, 153, 0.55); }
+    .user-btn.active {
+      border-color: var(--emerald); background: rgba(52, 211, 153, 0.14);
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.3);
+    }
+    .user-btn .role-tag { font-size: 0.68rem; color: var(--muted); font-weight: 500; }
+    .notif-feed {
+      display: flex; flex-direction: column; gap: 6px; max-height: 185px; overflow-y: auto;
+    }
+    .notif-item {
+      padding: 8px 10px; border-radius: 9px; background: var(--bg-soft);
+      border: 1px solid var(--border); font-size: 0.76rem;
+      display: flex; justify-content: space-between; gap: 8px; align-items: flex-start;
+    }
+    .notif-item.fresh { border-color: rgba(56, 189, 248, 0.55); background: rgba(56, 189, 248, 0.08); }
+    .cmt-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; }
+    .cmt-bubble {
+      padding: 5px 8px; border-radius: 7px; background: var(--bg-soft);
+      border: 1px solid var(--border); font-size: 0.73rem; line-height: 1.35;
+    }
+    .cmt-form { display: flex; gap: 4px; align-items: center; }
+    .cmt-form input { padding: 5px 7px; font-size: 0.74rem; min-width: 140px; }
+    .feedback-bar {
+      padding: 8px 12px; border-radius: 9px; margin-bottom: 10px; font-size: 0.78rem;
+      background: var(--bg-soft); border: 1px solid var(--border); color: var(--muted);
+    }
+    .feedback-bar.ok { border-color: rgba(52, 211, 153, 0.45); color: var(--emerald); background: rgba(52, 211, 153, 0.08); }
+    .feedback-bar.err { border-color: rgba(251, 113, 133, 0.5); color: #fda4af; background: rgba(251, 113, 133, 0.1); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px;
+      border-radius: 9px; border: 1px solid var(--border); background: var(--panel-2);
+      color: var(--text); cursor: pointer; font-size: 0.8rem; font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { filter: brightness(1.12); border-color: rgba(148, 163, 184, 0.45); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #0ea5e9); border-color: transparent; color: #fff; }
+    .btn-emerald { background: linear-gradient(135deg, #059669, #10b981); border-color: transparent; color: #fff; }
+    .btn-rose { background: rgba(251, 113, 133, 0.16); border-color: rgba(251, 113, 133, 0.45); color: #fda4af; }
+    .btn-amber { background: rgba(251, 191, 36, 0.16); border-color: rgba(251, 191, 36, 0.45); color: #fde68a; }
+    .btn-violet { background: rgba(167, 139, 250, 0.16); border-color: rgba(167, 139, 250, 0.45); color: #ddd6fe; }
+    .btn-sm { padding: 5px 9px; font-size: 0.74rem; border-radius: 7px; }
+
+    /* Tabs */
+    .tabs { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg-soft); color: var(--muted); cursor: pointer;
+      font-size: 0.84rem; font-weight: 700; transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--panel-2); color: var(--text); border-color: var(--cyan);
+      box-shadow: inset 0 -2px 0 var(--cyan);
+    }
+    .tab-pane { display: none; margin-top: 14px; }
+    .tab-pane.active { display: block; }
+
+    /* Context Banner & KPI Grid */
+    .context-card {
+      padding: 14px 18px; border-radius: var(--radius); margin-bottom: 14px;
+      background: linear-gradient(135deg, rgba(17, 28, 51, 0.95), rgba(22, 35, 63, 0.9));
+      border: 1px solid var(--border); display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .context-card h2 { margin: 0; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
+    .context-card p { margin: 4px 0 0; font-size: 0.8rem; color: var(--muted); }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px; margin-bottom: 14px;
+    }
+    .kpi {
+      padding: 14px 16px; border-radius: var(--radius);
+      background: var(--panel); border: 1px solid var(--border);
+    }
+    .kpi .label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .kpi .val { font-size: 1.4rem; font-weight: 800; margin-top: 4px; }
+    .kpi .sub { font-size: 0.74rem; color: var(--muted); margin-top: 3px; }
+
+    /* Cards & Grids */
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 14px; margin-bottom: 14px; }
+    .grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+    @media (max-width: 980px) { .grid-2, .grid-equal { grid-template-columns: 1fr; } }
+    .card {
+      padding: 16px 18px; border-radius: var(--radius);
+      background: var(--panel); border: 1px solid var(--border);
+    }
+    .card-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .card-head h3 { margin: 0; font-size: 0.94rem; font-weight: 700; }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 999px;
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.3px;
+    }
+    .b-ok { background: rgba(52, 211, 153, 0.16); color: var(--emerald); border: 1px solid rgba(52, 211, 153, 0.35); }
+    .b-warn { background: rgba(251, 191, 36, 0.16); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.35); }
+    .b-err { background: rgba(251, 113, 133, 0.16); color: var(--rose); border: 1px solid rgba(251, 113, 133, 0.35); }
+    .b-info { background: rgba(56, 189, 248, 0.16); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .b-violet { background: rgba(167, 139, 250, 0.16); color: var(--violet); border: 1px solid rgba(167, 139, 250, 0.35); }
+
+    /* Forms & Inputs */
+    .form-row { display: grid; grid-template-columns: 1fr 180px; gap: 8px; margin-bottom: 8px; }
+    input, select, textarea {
+      width: 100%; padding: 8px 10px; border-radius: 8px; font-family: inherit;
+      background: var(--bg); color: var(--text); border: 1px solid var(--border); font-size: 0.82rem;
+    }
+    textarea { min-height: 70px; resize: vertical; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.4px; }
+    tr:hover td { background: rgba(56, 189, 248, 0.04); }
+
+    /* Code / JSON Output */
+    pre {
+      margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; overflow-x: auto;
+      background: #050a14; border: 1px solid var(--border); font-size: 0.74rem;
+      color: #cbd5e1; max-height: 250px; overflow-y: auto;
+    }
+
+    /* Progress & Stacked Bars */
+    .bar-track {
+      height: 12px; border-radius: 999px; background: var(--bg);
+      overflow: hidden; display: flex; border: 1px solid var(--border);
+    }
+    .bar-seg { height: 100%; transition: width 0.3s ease; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.76);
+      display: none; place-items: center; z-index: 100; padding: 16px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      width: 100%; max-width: 520px; padding: 20px; border-radius: 16px;
+      background: var(--panel); border: 1px solid rgba(56, 189, 248, 0.4);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+    .modal h3 { margin: 0 0 6px; font-size: 1.02rem; }
+    .modal p { margin: 0 0 14px; font-size: 0.8rem; color: var(--muted); }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .toast {
+      position: fixed; bottom: 18px; right: 18px; padding: 11px 15px; border-radius: 10px;
+      background: var(--panel-2); border: 1px solid var(--cyan); color: var(--text);
+      font-size: 0.8rem; font-weight: 600; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 120;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">CLIA</div>
+      <div>
+        <h1>CLIA Mini-SaaS — Facturation &amp; Comptabilité Multi-Locataires (ML &amp; DL)</h1>
+        <p>Cloud-Native Zero-Trust · Société E&amp;E · Opérateur Télécom A · Restaurant B · Deep Learning ONNX/DLP &amp; FinOps Prédictif</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="api-status-pill" class="pill"><i class="dot" style="background:var(--amber)"></i>Connexion API…</span>
+      <span id="sse-status-pill" class="pill"><i class="dot" style="background:var(--amber)"></i>SSE Temps Réel : init…</span>
+      <a class="btn btn-violet" href="/3d">🌐 Studio 3D End-to-End (/3d)</a>
+      <button id="btn-open-onboard" class="btn btn-emerald">＋ Onboarder un nouveau client</button>
+    </div>
+  </header>
+
+  <!-- Multi-Tenant Selector Bar -->
+  <section class="tenant-bar">
+    <div class="tenant-list" id="tenant-switcher"></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span id="jwt-identity-badge" class="pill"><i class="dot" style="background:var(--cyan)"></i>JWT non chargé</span>
+    </div>
+  </section>
+
+  <!-- Intra-Team Collaborative Persona Switcher -->
+  <section class="user-bar">
+    <div class="user-list">
+      <span style="font-size:0.74rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.3px">Équipe connectée :</span>
+      <div class="user-list" id="user-switcher"></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span id="user-roles-pill" class="pill"><i class="dot" style="background:var(--violet)"></i>Rôles RBAC : —</span>
+      <span id="notif-badge-pill" class="pill"><i class="dot" style="background:var(--cyan)"></i>🔔 Flux Équipe : <strong id="notif-count">0</strong></span>
+    </div>
+  </section>
+
+  <!-- Navigation Tabs -->
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="tab-dl">1. Facturation, Comptabilité &amp; Deep Learning (DLP / ONNX / HITL)</button>
+    <button class="tab-btn" data-tab="tab-ml">2. Gouvernance FinOps Prédictive &amp; Machine Learning</button>
+    <button class="tab-btn" data-tab="tab-chaos">3. Audit Chaos (4/4), Provisioning OpenTofu &amp; Isolation RLS</button>
+  </nav>
+
+  <!-- Active Tenant Banner -->
+  <div id="tenant-context-banner" class="context-card" style="margin-top:14px">
+    <div>
+      <h2 id="ctx-title">Chargement du locataire…</h2>
+      <p id="ctx-subtitle">Initialisation du contexte Zero-Trust…</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <button id="btn-test-zerotrust" class="btn btn-rose">🔒 Preuve Isolation Zero-Trust (401 &amp; 403)</button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 1: BILLING, ACCOUNTING & DEEP LEARNING (DLP / ONNX / HITL DL)     -->
+  <!-- ===================================================================== -->
+  <section id="tab-dl" class="tab-pane active">
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="label">Pièces Comptables Isolées</div>
+        <div class="val" id="kpi-doc-count">—</div>
+        <div class="sub" id="kpi-doc-bucket">Bucket S3 exclusif au locataire</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Volume TTC Suivi (MAD)</div>
+        <div class="val" id="kpi-ttc-mad" style="color:var(--emerald)">—</div>
+        <div class="sub">Extraction structurée DL (HT/TTC/TVA)</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Quarantaine PII (Loi 09-08)</div>
+        <div class="val" id="kpi-quar-count" style="color:var(--rose)">—</div>
+        <div class="sub">CIN, IBAN MA 28c, Carte Luhn → C3</div>
+      </div>
+      <div class="kpi">
+        <div class="label">File HITL DL (dl.hitl.review)</div>
+        <div class="val" id="kpi-hitl-count" style="color:var(--violet)">—</div>
+        <div class="sub">Incertitude p_max &lt; 0.80 / H_norm &gt; 0.45</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Quantification ONNX INT8</div>
+        <div class="val" id="kpi-onnx-red" style="color:var(--cyan)">—</div>
+        <div class="sub" id="kpi-onnx-fid">Fidélité cosinus logits CPU</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Ingestion Simulator -->
+      <div class="card">
+        <div class="card-head">
+          <h3>Ingestion &amp; Classification DL Multimodale (Pièces Comptables)</h3>
+          <span class="badge b-info">POST /api/v1/documents/ingest</span>
+        </div>
+        <div class="preset-row">
+          <button id="btn-preset-clean" class="btn btn-emerald btn-sm">⚡ Facture propre (STORE_CLASSIFIED)</button>
+          <button id="btn-preset-pii" class="btn btn-rose btn-sm">🛡️ Scan PII CIN + IBAN MA (QUARANTINE C3)</button>
+          <button id="btn-preset-hitl" class="btn btn-violet btn-sm">❓ Pièce ambiguë (HITL_REVIEW)</button>
+        </div>
+        <div class="form-row">
+          <input id="ing-filename" type="text" placeholder="Nom du fichier (ex: FAC-2026-2055.pdf)" />
+          <select id="ing-mime">
+            <option value="application/pdf">application/pdf</option>
+            <option value="image/png">image/png (OCR / Vision)</option>
+          </select>
+        </div>
+        <textarea id="ing-text" placeholder="Texte extrait ou OCR de la facture / ticket Z / contrat…"></textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;flex-wrap:wrap">
+          <span style="font-size:0.74rem;color:var(--muted)">Le claim <code>tenant_id</code> est extrait exclusivement du JWT signé (jamais du corps HTTP).</span>
+          <button id="btn-submit-ingest" class="btn btn-primary">Exécuter Worker DL &amp; DLP</button>
+        </div>
+        <pre id="ingest-output">Cliquez sur un scénario rapide ou soumettez une pièce comptable pour observer la classification DL, l'extraction comptable, la quarantaine PII ou le CloudEvent HITL DL.</pre>
+      </div>
+
+      <!-- Zero-Trust Proof + ONNX INT8 Benchmark -->
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <div class="card-head">
+            <h3>Preuve d'Isolation Zero-Trust (Live HTTP)</h3>
+            <span id="zt-badge" class="badge b-info">PRÊT</span>
+          </div>
+          <p style="margin:0 0 8px;font-size:0.78rem;color:var(--muted)">
+            Vérifie en direct : (1) rejet <code>HTTP 401</code> sans JWT, (2) rejet <code>HTTP 403</code> si le locataire actif tente de lire le contexte ou les prévisions FinOps d'une autre entreprise.
+          </p>
+          <pre id="zt-output">Cliquez sur « Preuve Isolation Zero-Trust (401 &amp; 403) » dans la bannière ci-dessus.</pre>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Flux Collaboratif Temps Réel (SSE isolé)</h3>
+            <span class="badge b-info">GET /api/v1/events/stream</span>
+          </div>
+          <div id="notif-feed" class="notif-feed">
+            <div style="font-size:0.76rem;color:var(--muted)">En attente d'événements temps réel pour cette entreprise…</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Benchmark Deep Learning FP32 vs ONNX INT8 (CPU)</h3>
+            <span class="badge b-ok">CLIA-20</span>
+          </div>
+          <div id="onnx-bench-body" style="font-size:0.8rem;color:var(--muted)">Chargement du benchmark ONNX…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Isolated Collaborative Documents Table -->
+    <div class="card">
+      <div class="card-head">
+        <h3>Coffre Comptable Collaboratif Isolé (<span id="doc-table-tenant">—</span>)</h3>
+        <span class="badge b-ok">GET /api/v1/documents · Commentaires, Validation RBAC &amp; HITL DL</span>
+      </div>
+      <div id="collab-feedback" class="feedback-bar">
+        Basculez entre les membres de l'équipe ci-dessus (ou ouvrez 2 onglets sur la même entreprise) pour tester les commentaires temps réel (SSE) et la séparation RBAC (Comptable vs DAF/Conformité).
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pièce &amp; Auteur</th>
+              <th>Métadonnées Comptables</th>
+              <th>DL, Sensibilité &amp; PII (09-08)</th>
+              <th>Statut Workflow &amp; Bucket S3</th>
+              <th>Collaboration Équipe (Commentaires)</th>
+              <th>Actions RBAC / HITL DL</th>
+            </tr>
+          </thead>
+          <tbody id="doc-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 2: FINOPS PREDICTIVE & MACHINE LEARNING                           -->
+  <!-- ===================================================================== -->
+  <section id="tab-ml" class="tab-pane">
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="label">Prévision Coût J+30</div>
+        <div class="val" id="ml-kpi-pred">—</div>
+        <div class="sub" id="ml-kpi-budget">Budget mensuel virtuel</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Erreur Backtest MAPE (14j)</div>
+        <div class="val" id="ml-kpi-mape" style="color:var(--emerald)">—</div>
+        <div class="sub">Cible SLO : &le; 15,0 %</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Gaspillage Idle (30j)</div>
+        <div class="val" id="ml-kpi-idle" style="color:var(--amber)">—</div>
+        <div class="sub" id="ml-kpi-rs-save">Économie Right-Sizing K8s</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Tiering S3 ML (RFM)</div>
+        <div class="val" id="ml-kpi-s3-save" style="color:var(--cyan)">—</div>
+        <div class="sub" id="ml-kpi-s3-auc">ROC-AUC classifieur ILM</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Modèle Anti-Noisy Neighbor</div>
+        <div class="val" id="ml-kpi-nn" style="color:var(--violet)">—</div>
+        <div class="sub" id="ml-kpi-nn-f1">Promu parmi 3 modèles ML</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- J+30 Forecast Chart -->
+      <div class="card">
+        <div class="card-head">
+          <h3>Prévision FinOps J+30 avec Enveloppe 90 % [p05, p95]</h3>
+          <span id="burn-rate-badge" class="badge b-info">—</span>
+        </div>
+        <div id="forecast-chart-wrap" style="width:100%;min-height:220px"></div>
+      </div>
+
+      <!-- Right-Sizing + S3 Tiering (Deterministic FinOps ML Auto-Control) -->
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <div class="card-head">
+            <h3>Right-Sizing Kubernetes Déterministe (P95 &times; 1,20)</h3>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+              <span id="rs-status-badge" class="badge b-info">Diff OpenTofu prêt</span>
+              <button id="btn-apply-rightsizing" class="btn btn-emerald btn-sm">⚡ Appliquer Right-Sizing OpenTofu</button>
+            </div>
+          </div>
+          <div id="rightsizing-summary" style="font-size:0.8rem;margin-bottom:6px"></div>
+          <pre id="rightsizing-diff">—</pre>
+          <div id="finops-control-feedback" class="feedback-bar" style="margin-top:8px;margin-bottom:0">
+            Contrôleur déterministe FinOps ML : cliquez pour appliquer les quotas recommandés OpenTofu ou le Tiering ILM (rôle <code>finops_admin</code> requis).
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Tiering S3 Prédictif du Locataire (Hot / Warm / Cold)</h3>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+              <span id="s3-status-badge" class="badge b-info">HistGradientBoosting RFM</span>
+              <button id="btn-apply-s3" class="btn btn-primary btn-sm">❄️ Appliquer Tiering S3 ILM</button>
+            </div>
+          </div>
+          <div id="s3-tier-bars"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-equal">
+      <!-- Anti-Noisy Neighbor 3 models + Live Simulation -->
+      <div class="card">
+        <div class="card-head">
+          <h3>Anti-Noisy Neighbor (3 Modèles ML) &amp; Simulation Fin de Mois</h3>
+          <button id="btn-sim-nn" class="btn btn-rose btn-sm">⚡ Simuler Pic Facturation (Noisy Neighbor)</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Modèle ML</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>PR-AUC</th><th>FPR</th></tr>
+            </thead>
+            <tbody id="nn-models-body"></tbody>
+          </table>
+        </div>
+        <pre id="nn-sim-output">Cliquez sur « Simuler Pic Facturation » pour déclencher un pic CPU sur le locataire cible (ex. Opérateur Télécom A), valider le CloudEvent clia.finops.anomaly.v1 et vérifier l'isolation intacte des sociétés voisines.</pre>
+      </div>
+
+      <!-- Statistical Data Drift (KS + PSI) -->
+      <div class="card">
+        <div class="card-head">
+          <h3>Surveillance Data Drift Statistique (KS + PSI)</h3>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button id="btn-drift-normal" class="btn btn-sm">Fenêtre normale</button>
+            <button id="btn-drift-inject" class="btn btn-amber btn-sm">⚡ Injecter Dérive (+90 %)</button>
+            <a class="btn btn-sm" href="/drift" target="_blank">Rapport HTML ↗</a>
+          </div>
+        </div>
+        <div id="drift-status-line" style="margin-bottom:8px;font-size:0.8rem"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Feature FinOps</th><th>Moy. Réf</th><th>Moy. Cour.</th><th>KS (p)</th><th>PSI</th><th>Sévérité</th></tr>
+            </thead>
+            <tbody id="drift-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Multi-Company Consolidated FinOps Overview -->
+    <div class="card">
+      <div class="card-head">
+        <h3>Vue FinOps Consolidée Multi-Entreprises (Plateforme Admin)</h3>
+        <span class="badge b-violet">GET /api/v1/finops/overview</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Entreprise</th>
+              <th>Centre de Coût</th>
+              <th>Budget / Mois</th>
+              <th>Prévision J+30</th>
+              <th>MAPE</th>
+              <th>Burn-Rate</th>
+              <th>Gaspillage Idle</th>
+              <th>Gain Right-Sizing</th>
+              <th>Économie S3 ML</th>
+            </tr>
+          </thead>
+          <tbody id="overview-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 3: CHAOS AUDIT (4/4) & OPENTOFU / RLS INSPECTOR                   -->
+  <!-- ===================================================================== -->
+  <section id="tab-chaos" class="tab-pane">
+    <div class="grid-equal">
+      <div class="card">
+        <div class="card-head">
+          <h3>Suite Chaos Engineering &amp; Audit IGOV (4 Scénarios)</h3>
+          <button id="btn-run-chaos" class="btn btn-primary btn-sm">⚡ Exécuter l'Audit Chaos (4/4)</button>
+        </div>
+        <div id="chaos-summary-line" style="font-size:0.82rem;color:var(--muted);margin-bottom:10px">
+          Valide en direct : S1 Onboarding/Zero-Trust, S2 DL Multimodal/DLP/HITL, S3 Panne Worker DL &amp; DLQ (0 % perte), S4 Noisy Neighbor → Pipeline ML FinOps complet.
+        </div>
+        <div id="chaos-cards" style="display:grid;gap:10px"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Provisioning Déclaratif IaC &amp; Isolation du Locataire Actif</h3>
+          <span class="badge b-ok">OpenTofu · Kyverno · PostgreSQL FORCE RLS</span>
+        </div>
+        <p style="margin:0 0 8px;font-size:0.78rem;color:var(--muted)">
+          Configuration déclarative générée pour <strong id="iac-tenant-name">—</strong> (Namespace, ResourceQuota, NetworkPolicy Default-Deny, Buckets MinIO &amp; RLS SQL) :
+        </p>
+        <pre id="iac-hcl-preview"></pre>
+        <pre id="iac-rls-preview"></pre>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Modal: Dynamic Live Onboarding of a 4th Tenant -->
+<div id="onboard-modal" class="modal-backdrop">
+  <div class="modal">
+    <h3>＋ Onboarding Dynamique d'une Nouvelle Entreprise Cliente</h3>
+    <p>Provisionne à la volée un nouveau locataire isolé (Namespace OpenTofu, Buckets S3 Hot/Cold/Quarantine, Groupe Keycloak JWT et espace Facturation vierge).</p>
+    <div class="field-grid">
+      <div class="field">
+        <label for="ob-id">Identifiant slug (`tenant_id`)</label>
+        <input id="ob-id" type="text" value="cabinet-audit-c" />
+      </div>
+      <div class="field">
+        <label for="ob-cc">Centre de coût FinOps</label>
+        <input id="ob-cc" type="text" value="cc-audit-01" />
+      </div>
+    </div>
+    <div class="field-grid">
+      <div class="field">
+        <label for="ob-name">Raison sociale</label>
+        <input id="ob-name" type="text" value="Cabinet Audit C" />
+      </div>
+      <div class="field">
+        <label for="ob-sector">Secteur d'activité</label>
+        <input id="ob-sector" type="text" value="Audit & Expertise Comptable" />
+      </div>
+    </div>
+    <div class="field-grid">
+      <div class="field">
+        <label for="ob-budget">Budget mensuel virtuel ($ USD)</label>
+        <input id="ob-budget" type="number" step="0.5" value="15.0" />
+      </div>
+      <div class="field">
+        <label for="ob-cpu">Quota CPU (Request / Limit)</label>
+        <input id="ob-cpu" type="text" value="500m / 1000m" readonly />
+      </div>
+    </div>
+    <pre id="ob-result" style="display:none"></pre>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+      <button id="btn-close-onboard" class="btn">Fermer</button>
+      <button id="btn-confirm-onboard" class="btn btn-emerald">Provisionner en Live</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(() => {
+  const state = {
+    tokens: {},
+    usersByTenant: {},
+    tenants: [],
+    activeTenantId: 'societe-ee',
+    activeUserKey: null,
+    notifications: [],
+    eventSource: null,
+    refreshTimer: null,
+    dlBenchmark: null,
+    anomalies: null
+  };
+
+  const PRESETS = {
+    'societe-ee': {
+      clean: {
+        filename: 'FAC-2026-2055_maintenance_poste_ht.pdf',
+        mime_type: 'application/pdf',
+        text: 'Facture fournisseur FAC-2026-2055 ICE 001528941000042 maintenance transformateur industriel Societe E&E Montant HT 72000 MAD TVA 20% Total TTC 86400 MAD bon de commande approuve.'
+      },
+      pii: {
+        filename: 'virement_paie_ingenieur_ee.png',
+        mime_type: 'image/png',
+        ocr_text: 'Bulletin de paie employe CIN AE778899 IBAN MA64011519000001205000534921 Tel +212661998877 salaire net 19500 MAD'
+      },
+      hitl: {
+        filename: 'bon_chantier_ee_scan.png',
+        mime_type: 'image/png',
+        ocr_text: 'Scan terrain lot equipement montant 4350 MAD'
+      }
+    },
+    'telecom-a': {
+      clean: {
+        filename: 'FAC-2026-9910_fibre_entreprise.pdf',
+        mime_type: 'application/pdf',
+        text: 'Facture mensuelle abonnement Fibre Entreprise FAC-2026-9910 ICE 002310488000019 Operateur Telecom A Montant HT 210000 MAD TVA 20% Total TTC 252000 MAD.'
+      },
+      pii: {
+        filename: 'contrat_abonne_5g_pii.png',
+        mime_type: 'image/png',
+        ocr_text: 'Contrat abonnement 5G client CIN BK991122 IBAN MA64011519000001205000534921 Tel +212662112233 email abonne@telecom-a.ma Total TTC 890 MAD'
+      },
+      hitl: {
+        filename: 'justificatif_point_relais.png',
+        mime_type: 'image/png',
+        ocr_text: 'Recu agence point relais montant 1200 MAD'
+      }
+    },
+    'restaurant-b': {
+      clean: {
+        filename: 'TZ-2026-1219_ticket_z_dimanche.png',
+        mime_type: 'image/png',
+        ocr_text: 'Ticket Z caisse restaurant TZ-2026-1219 service dimanche soir facture journaliere TVA 10% Total TTC 22800 MAD.'
+      },
+      pii: {
+        filename: 'fiche_paie_chef_cuisine.png',
+        mime_type: 'image/png',
+        ocr_text: 'Bulletin de salaire personnel cuisine CIN CD445566 IBAN MA64011519000001205000534921 Tel +212670554433'
+      },
+      hitl: {
+        filename: 'ticket_scan_illisible_soir.png',
+        mime_type: 'image/png',
+        ocr_text: 'Scan caisse service soir montant 520 MAD'
+      }
+    }
+  };
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  function esc(str) {
+    return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  async function api(method, path, token = null, body = null) {
+    const headers = {};
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    if (body !== null) headers['Content-Type'] = 'application/json';
+    const res = await fetch(path, { method, headers, body: body !== null ? JSON.stringify(body) : undefined });
+    let data = {};
+    try { data = await res.json(); } catch { data = {}; }
+    return { status: res.status, ok: res.ok, data };
+  }
+
+  function activeUserObj() {
+    const users = state.usersByTenant[state.activeTenantId] || [];
+    if (!users.length) return null;
+    const found = users.find(u => u.user_key === state.activeUserKey);
+    if (found) return found;
+    return users.find(u => (u.roles || []).includes('finops_admin')) || users[0];
+  }
+
+  function activeToken() {
+    const u = activeUserObj();
+    if (u && u.token) return u.token;
+    return state.tokens[state.activeTenantId] || state.tokens.platform_admin;
+  }
+
+  function activeTenantMeta() {
+    return state.tenants.find(t => t.tenant_id === state.activeTenantId) || state.tenants[0];
+  }
+
+  function setCollabFeedback(msg, kind = '') {
+    const el = document.getElementById('collab-feedback');
+    if (!el) return;
+    el.className = 'feedback-bar' + (kind ? ` ${kind}` : '');
+    el.textContent = msg;
+  }
+
+  function setFinopsFeedback(msg, kind = '') {
+    const el = document.getElementById('finops-control-feedback');
+    if (!el) return;
+    el.className = 'feedback-bar' + (kind ? ` ${kind}` : '');
+    el.textContent = msg;
+  }
+
+  function renderTenantSwitcher() {
+    const wrap = document.getElementById('tenant-switcher');
+    wrap.innerHTML = '';
+    state.tenants.forEach(t => {
+      const btn = document.createElement('button');
+      btn.className = 'tenant-btn' + (t.tenant_id === state.activeTenantId ? ' active' : '');
+      btn.dataset.tid = t.tenant_id;
+      btn.innerHTML = `<i class="dot" style="background:${esc(t.color || '#38bdf8')}"></i>${esc(t.name)} <span class="cc">(${esc(t.cost_center)})</span>`;
+      btn.onclick = () => selectTenant(t.tenant_id);
+      wrap.appendChild(btn);
+    });
+  }
+
+  function renderUserSwitcher() {
+    const wrap = document.getElementById('user-switcher');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    const users = state.usersByTenant[state.activeTenantId] || [];
+    const current = activeUserObj();
+    if (current) state.activeUserKey = current.user_key;
+
+    users.forEach(u => {
+      const isAdmin = (u.roles || []).includes('finops_admin') || (u.roles || []).includes('compliance_officer');
+      const btn = document.createElement('button');
+      btn.className = 'user-btn' + (current && u.user_key === current.user_key ? ' active' : '');
+      btn.dataset.userKey = u.user_key;
+      btn.innerHTML = `${isAdmin ? '🛡️' : '👤'} ${esc(u.display_name)} <span class="role-tag">(${esc(u.title)})</span>`;
+      btn.onclick = () => selectUser(u.user_key);
+      wrap.appendChild(btn);
+    });
+
+    const rolesPill = document.getElementById('user-roles-pill');
+    if (rolesPill && current) {
+      rolesPill.innerHTML = `<i class="dot" style="background:var(--violet)"></i>Rôles : <code>${esc((current.roles || []).join(', '))}</code>`;
+    }
+  }
+
+  function renderNotifications(freshEventId = null) {
+    const feed = document.getElementById('notif-feed');
+    const cnt = document.getElementById('notif-count');
+    if (cnt) cnt.textContent = String(state.notifications.length);
+    if (!feed) return;
+    if (!state.notifications.length) {
+      feed.innerHTML = `<div style="font-size:0.76rem;color:var(--muted)">Aucune notification pour <strong>${esc(activeTenantMeta()?.name || state.activeTenantId)}</strong> (0 fuite des autres entreprises).</div>`;
+      return;
+    }
+    feed.innerHTML = state.notifications.slice(0, 12).map(n => {
+      const badgeCls = n.event_type === 'pii_quarantined' || n.event_type === 'noisy_neighbor_detected'
+        ? 'b-err'
+        : (n.event_type === 'rightsizing_applied' || n.event_type === 's3_tiering_applied' || n.event_type === 'accounting_validated'
+          ? 'b-ok'
+          : (n.event_type === 'hitl_routed' ? 'b-violet' : 'b-info'));
+      const freshCls = freshEventId && n.event_id === freshEventId ? ' fresh' : '';
+      return `
+        <div class="notif-item${freshCls}" data-event-id="${esc(n.event_id)}">
+          <div>
+            <span class="badge ${badgeCls}">${esc(n.event_type)}</span>
+            <span style="margin-left:6px">${esc(n.message)}</span>
+          </div>
+          <span style="font-size:0.68rem;color:var(--muted);white-space:nowrap">${esc((n.created_at || '').slice(11, 19))}</span>
+        </div>`;
+    }).join('');
+  }
+
+  function closeSSE() {
+    if (state.eventSource) {
+      try { state.eventSource.close(); } catch {}
+      state.eventSource = null;
+    }
+  }
+
+  function scheduleLiveRefresh(includePlatform = false) {
+    if (state.refreshTimer) clearTimeout(state.refreshTimer);
+    state.refreshTimer = setTimeout(async () => {
+      await refreshActiveTenantData();
+      if (includePlatform) await refreshPlatformData();
+    }, 150);
+  }
+
+  function connectSSE() {
+    closeSSE();
+    const pill = document.getElementById('sse-status-pill');
+    const tok = activeToken();
+    if (!tok || typeof EventSource === 'undefined') return;
+    if (pill) pill.innerHTML = `<i class="dot" style="background:var(--amber)"></i>SSE : connexion…`;
+
+    const es = new EventSource(`/api/v1/events/stream?token=${encodeURIComponent(tok)}`);
+    state.eventSource = es;
+
+    es.addEventListener('connected', e => {
+      try {
+        const info = JSON.parse(e.data);
+        if (pill) {
+          pill.innerHTML = `<i class="dot" style="background:var(--emerald)"></i><strong>SSE Temps Réel : connecté</strong> (<code>${esc(info.tenant_id)}</code>)`;
+        }
+      } catch {}
+    });
+
+    const handleRealtimeEvent = e => {
+      try {
+        const evt = JSON.parse(e.data);
+        if (evt.tenant_id && evt.tenant_id !== state.activeTenantId) return;
+        if (!state.notifications.some(n => n.event_id === evt.event_id)) {
+          state.notifications.unshift(evt);
+          state.notifications = state.notifications.slice(0, 30);
+        }
+        renderNotifications(evt.event_id);
+        toast(`🔔 Temps réel : ${evt.message}`);
+        const needsPlatform = ['rightsizing_applied', 's3_tiering_applied', 'tenant_onboarded'].includes(evt.event_type);
+        scheduleLiveRefresh(needsPlatform);
+      } catch {}
+    };
+
+    const eventTypes = [
+      'document_ingested', 'pii_quarantined', 'hitl_routed', 'hitl_resolved',
+      'comment_added', 'accounting_validated', 'rightsizing_applied',
+      's3_tiering_applied', 'noisy_neighbor_detected', 'tenant_onboarded'
+    ];
+    eventTypes.forEach(t => es.addEventListener(t, handleRealtimeEvent));
+    es.onmessage = handleRealtimeEvent;
+
+    es.onerror = () => {
+      if (pill) pill.innerHTML = `<i class="dot" style="background:var(--amber)"></i>SSE : reconnexion…`;
+    };
+  }
+
+  window.addEventListener('beforeunload', closeSSE);
+
+  function renderContextBanner(whoami) {
+    const meta = activeTenantMeta();
+    if (!meta) return;
+    document.getElementById('ctx-title').innerHTML =
+      `<i class="dot" style="background:${esc(meta.color)};width:10px;height:10px"></i> ${esc(meta.name)} <span class="badge b-info">${esc(meta.sector)}</span>` +
+      (meta.dynamic_onboarded ? ' <span class="badge b-ok">ONBOARDÉ EN LIVE</span>' : '');
+    document.getElementById('ctx-subtitle').textContent =
+      `${meta.workload_profile} · Namespace: tenant-${meta.tenant_id} · Buckets S3: ${meta.buckets.join(', ')}`;
+    if (whoami) {
+      document.getElementById('jwt-identity-badge').innerHTML =
+        `<i class="dot" style="background:var(--emerald)"></i>JWT: <strong>${esc(whoami.subject)}</strong> · tenant=<code>${esc(whoami.tenant_id)}</code>`;
+    }
+    document.getElementById('doc-table-tenant').textContent = meta.name;
+    document.getElementById('kpi-doc-bucket').textContent = `Bucket S3 : tenant-${meta.tenant_id}-hot`;
+    document.getElementById('iac-tenant-name').textContent = `${meta.name} (tenant-${meta.tenant_id})`;
+    document.getElementById('iac-hcl-preview').textContent = meta.opentofu_hcl || '';
+    document.getElementById('iac-rls-preview').textContent =
+      `-- Isolation PostgreSQL 16 FORCE ROW LEVEL SECURITY\n` +
+      `SET LOCAL app.current_tenant = '${meta.tenant_id}';\n` +
+      `SELECT id, object_key, domain_label, sensitivity_level, quarantined FROM documents;\n` +
+      `-- Buckets S3 MinIO cloisonnés : ${meta.buckets.join(' | ')}`;
+  }
+
+  function renderDocuments(docPayload) {
+    document.getElementById('kpi-doc-count').textContent = docPayload.count;
+    document.getElementById('kpi-ttc-mad').textContent = `${Number(docPayload.total_ttc_mad || 0).toLocaleString('fr-FR')} MAD`;
+    document.getElementById('kpi-quar-count').textContent = docPayload.quarantined_count;
+    document.getElementById('kpi-hitl-count').textContent = docPayload.hitl_pending_count;
+
+    const tbody = document.getElementById('doc-table-body');
+    if (!docPayload.documents || docPayload.documents.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px">Espace comptable vierge et isolé (0 document des autres entreprises visible). Utilisez les boutons d'ingestion ci-dessus pour soumettre la première pièce.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = docPayload.documents.map(d => {
+      const m = d.accounting_metadata || {};
+      const statusBadge = d.remediation_action === 'QUARANTINE'
+        ? '<span class="badge b-err">QUARANTINE (C3)</span>'
+        : (d.remediation_action === 'HITL_REVIEW'
+          ? '<span class="badge b-violet">HITL_REVIEW</span>'
+          : '<span class="badge b-ok">STORE_CLASSIFIED</span>');
+
+      const amountTxt = m.amount_ttc != null ? `<strong>${Number(m.amount_ttc).toLocaleString('fr-FR')} ${esc(m.currency)}</strong>` : '—';
+      const metaBits = [
+        esc(m.document_kind || 'Pièce'),
+        m.invoice_number ? `N° ${esc(m.invoice_number)}` : null,
+        m.ice_maroc ? `ICE ${esc(m.ice_maroc)}` : null,
+        m.tva_rate_pct != null ? `TVA ${m.tva_rate_pct}%` : null
+      ].filter(Boolean).join(' · ');
+
+      const piiCell = d.pii_detected
+        ? `<div style="margin-top:4px"><span class="badge b-err">${esc(d.pii_types.join(', '))}</span></div><div style="font-size:0.71rem;color:var(--muted);margin-top:3px">${esc((d.redacted_preview || '').slice(0, 88))}</div>`
+        : '<div style="color:var(--emerald);font-size:0.72rem;margin-top:4px">Aucune PII critique</div>';
+
+      const accStatus = d.accounting_status || 'A_VALIDER_COMPTA';
+      const accBadge = accStatus === 'VALIDEE_COMPTA'
+        ? '<span class="badge b-ok">VALIDEE_COMPTA ✓</span>'
+        : (accStatus === 'QUARANTINED'
+          ? '<span class="badge b-err">BLOQUÉE C3</span>'
+          : (accStatus === 'A_ARBITRER_HITL'
+            ? '<span class="badge b-violet">À ARBITRER HITL</span>'
+            : '<span class="badge b-warn">À VALIDER COMPTA</span>'));
+
+      const tier = (d.s3_tags && d.s3_tags.storage_tier) ? d.s3_tags.storage_tier : 'hot';
+      const tierBadge = tier === 'cold'
+        ? '<span class="badge b-info">tier: cold (ILM)</span>'
+        : `<span style="font-size:0.7rem;color:var(--muted)">tier: ${esc(tier)}</span>`;
+
+      const comments = d.comments || [];
+      const commentsHtml = `
+        <div class="cmt-list">
+          ${comments.length ? comments.map(c => `
+            <div class="cmt-bubble">
+              <strong style="color:var(--cyan)">${esc(c.author_sub)}</strong> : ${esc(c.text)}
+            </div>`).join('') : '<div style="font-size:0.71rem;color:var(--muted)">Aucun commentaire</div>'}
+        </div>
+        <div class="cmt-form">
+          <input type="text" placeholder="Commenter en direct…" data-cmt-input="${esc(d.doc_id)}" />
+          <button class="btn btn-primary btn-sm" data-cmt-send="${esc(d.doc_id)}">Envoyer</button>
+        </div>`;
+
+      let actionCell = '<span style="color:var(--muted);font-size:0.75rem">—</span>';
+      if (d.remediation_action === 'HITL_REVIEW') {
+        actionCell = `
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <button class="btn btn-emerald btn-sm" data-hitl-approve="${esc(d.doc_id)}">✓ Approuver HITL</button>
+            <button class="btn btn-rose btn-sm" data-hitl-quar="${esc(d.doc_id)}">⊘ Quarantaine</button>
+          </div>`;
+      } else if (d.quarantined) {
+        actionCell = '<span class="badge b-err">Isolée (Loi 09-08)</span>';
+      } else if (accStatus === 'A_VALIDER_COMPTA') {
+        actionCell = `<button class="btn btn-emerald btn-sm" data-validate-doc="${esc(d.doc_id)}">✓ Valider compta</button>`;
+      } else if (accStatus === 'VALIDEE_COMPTA') {
+        actionCell = `<span class="badge b-ok">Écriture validée</span><div style="font-size:0.7rem;color:var(--muted);margin-top:3px">par ${esc(d.validated_by || d.hitl_resolution?.reviewer_sub || 'DAF')}</div>`;
+      }
+
+      return `
+        <tr data-doc-row="${esc(d.doc_id)}">
+          <td>
+            <strong>${esc(d.filename)}</strong>
+            <div style="font-size:0.72rem;color:var(--muted)">${esc(d.modality)} · ${esc(d.doc_id)}</div>
+            <div style="font-size:0.71rem;color:var(--cyan);margin-top:2px">Par : ${esc(d.uploaded_by || 'système')}</div>
+          </td>
+          <td>${amountTxt}<div style="font-size:0.72rem;color:var(--muted)">${metaBits}</div></td>
+          <td>
+            <strong>${esc(d.domain_label)}</strong> <span class="badge b-info">${esc(d.sensitivity_level)}</span>
+            <span style="font-size:0.71rem;color:var(--muted)">conf=${d.confidence_score}</span>
+            ${piiCell}
+          </td>
+          <td>
+            <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start">
+              ${statusBadge}
+              ${accBadge}
+              <div style="font-size:0.71rem;color:var(--muted)">${esc(d.target_bucket)} · ${tierBadge}</div>
+            </div>
+          </td>
+          <td style="min-width:230px">${commentsHtml}</td>
+          <td>${actionCell}</td>
+        </tr>`;
+    }).join('');
+
+    tbody.querySelectorAll('[data-hitl-approve]').forEach(b => {
+      b.onclick = () => resolveHitl(b.dataset.hitlApprove, 'APPROVED');
+    });
+    tbody.querySelectorAll('[data-hitl-quar]').forEach(b => {
+      b.onclick = () => resolveHitl(b.dataset.hitlQuar, 'QUARANTINED');
+    });
+    tbody.querySelectorAll('[data-validate-doc]').forEach(b => {
+      b.onclick = () => validateDoc(b.dataset.validateDoc);
+    });
+    tbody.querySelectorAll('[data-cmt-send]').forEach(b => {
+      b.onclick = () => sendComment(b.dataset.cmtSend);
+    });
+    tbody.querySelectorAll('[data-cmt-input]').forEach(inp => {
+      inp.onkeydown = ev => { if (ev.key === 'Enter') sendComment(inp.dataset.cmtInput); };
+    });
+  }
+
+  function renderOnnxBenchmark(b) {
+    document.getElementById('kpi-onnx-red').textContent = `-${b.weight_memory_reduction_pct} %`;
+    document.getElementById('kpi-onnx-fid').textContent = `Fidélité cosinus : ${b.logit_cosine_fidelity}`;
+    const int8Pct = Math.max(8, Math.round((b.int8_weight_kb / b.fp32_weight_kb) * 100));
+    document.getElementById('onnx-bench-body').innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+        <div><div style="color:var(--muted);font-size:0.72rem">Poids FP32 vs INT8</div><strong>${b.fp32_weight_kb} Ko → ${b.int8_weight_kb} Ko (-${b.weight_memory_reduction_pct}%)</strong></div>
+        <div><div style="color:var(--muted);font-size:0.72rem">Fidélité Logits Cosinus</div><strong style="color:var(--emerald)">${b.logit_cosine_fidelity}</strong></div>
+        <div><div style="color:var(--muted);font-size:0.72rem">Latence CPU P50 / P95 (INT8)</div><strong>${b.int8_p50_ms} ms / ${b.int8_p95_ms} ms</strong></div>
+        <div><div style="color:var(--muted);font-size:0.72rem">Coût virtuel / 10 000 factures</div><strong>$${b.int8_virtual_cost_per_10k_docs_usd}</strong></div>
+      </div>
+      <div style="font-size:0.72rem;color:var(--muted);margin-bottom:4px">Empreinte Mémoire Poids (FP32 = 100 % vs INT8 = ${int8Pct} %)</div>
+      <div class="bar-track" style="margin-bottom:6px"><div class="bar-seg" style="width:100%;background:rgba(148,163,184,0.35)"></div></div>
+      <div class="bar-track"><div class="bar-seg" style="width:${int8Pct}%;background:linear-gradient(90deg,var(--cyan),var(--emerald))"></div></div>`;
+  }
+
+  function renderForecastSVG(fc) {
+    const series = fc.daily_forecast || fc.daily_forecast_sample || [];
+    const wrap = document.getElementById('forecast-chart-wrap');
+    if (!series.length) { wrap.innerHTML = '<p>Aucune donnée</p>'; return; }
+
+    const w = 660, h = 220, padL = 48, padR = 18, padT = 18, padB = 30;
+    const budgetDay = fc.monthly_budget_usd / Math.max(1, fc.horizon_days || 30);
+    const maxY = Math.max(budgetDay * 1.15, ...series.map(d => d.p95_usd)) * 1.08;
+    const minY = Math.max(0, Math.min(budgetDay * 0.7, ...series.map(d => d.p05_usd)) * 0.85);
+    const xOf = i => padL + (i / Math.max(1, series.length - 1)) * (w - padL - padR);
+    const yOf = v => padT + (1 - (v - minY) / Math.max(1e-6, maxY - minY)) * (h - padT - padB);
+
+    const p50Pts = series.map((d, i) => `${xOf(i).toFixed(1)},${yOf(d.predicted_usd).toFixed(1)}`).join(' ');
+    const areaPts = [
+      ...series.map((d, i) => `${xOf(i).toFixed(1)},${yOf(d.p95_usd).toFixed(1)}`),
+      ...series.slice().reverse().map((d, i) => `${xOf(series.length - 1 - i).toFixed(1)},${yOf(d.p05_usd).toFixed(1)}`)
+    ].join(' ');
+    const yBud = yOf(budgetDay).toFixed(1);
+
+    wrap.innerHTML = `
+      <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block">
+        <defs>
+          <linearGradient id="bandGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32"/>
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.05"/>
+          </linearGradient>
+        </defs>
+        <line x1="${padL}" y1="${h - padB}" x2="${w - padR}" y2="${h - padB}" stroke="rgba(148,163,184,0.25)" />
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${h - padB}" stroke="rgba(148,163,184,0.25)" />
+        <polygon points="${areaPts}" fill="url(#bandGrad)" />
+        <line x1="${padL}" y1="${yBud}" x2="${w - padR}" y2="${yBud}" stroke="#fb7185" stroke-dasharray="5 4" stroke-width="1.6" />
+        <text x="${w - padR - 4}" y="${Number(yBud) - 5}" text-anchor="end" fill="#fda4af" font-size="10">Plafond budget/jour ($${budgetDay.toFixed(2)})</text>
+        <polyline points="${p50Pts}" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linejoin="round" />
+        <text x="${padL}" y="${h - 8}" fill="#94a3b8" font-size="10">${esc(series[0].date)}</text>
+        <text x="${w - padR}" y="${h - 8}" text-anchor="end" fill="#94a3b8" font-size="10">${esc(series[series.length - 1].date)}</text>
+        <text x="${padL - 6}" y="${padT + 8}" text-anchor="end" fill="#94a3b8" font-size="10">$${maxY.toFixed(2)}</text>
+        <text x="${padL - 6}" y="${h - padB}" text-anchor="end" fill="#94a3b8" font-size="10">$${minY.toFixed(2)}</text>
+      </svg>
+      <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--muted);margin-top:6px;flex-wrap:wrap;gap:6px">
+        <span>IC 90 % cumulé J+30 : <strong>[$${fc.confidence_interval_90[0]} ; $${fc.confidence_interval_90[1]}]</strong></span>
+        <span>Modèle : <code>HistGradientBoostingRegressor (q05 / q50 / q95)</code></span>
+      </div>`;
+  }
+
+  function renderForecastPanel(fc) {
+    document.getElementById('ml-kpi-pred').textContent = `$${fc.predicted_cost_usd}`;
+    document.getElementById('ml-kpi-budget').textContent = `Budget mensuel : $${fc.monthly_budget_usd}`;
+    document.getElementById('ml-kpi-mape').textContent = `${fc.backtest_mape_pct} %`;
+    document.getElementById('ml-kpi-idle').textContent = `$${fc.idle_waste_30d_usd}`;
+    const rs = fc.recommended_rightsizing;
+    document.getElementById('ml-kpi-rs-save').textContent = `Right-Sizing : -$${rs.estimated_monthly_saving_usd}/mois`;
+    const s3 = fc.s3_tiering_summary;
+    document.getElementById('ml-kpi-s3-save').textContent = `-${s3.estimated_saving_pct} %`;
+    document.getElementById('ml-kpi-s3-auc').textContent = `ROC-AUC = ${s3.roc_auc}`;
+
+    const br = document.getElementById('burn-rate-badge');
+    if (fc.budget_overrun_risk) {
+      br.className = 'badge b-err'; br.textContent = 'ALERTE BURN-RATE (Dépassement prévu)';
+    } else {
+      br.className = 'badge b-ok'; br.textContent = 'BUDGET MAÎTRISÉ';
+    }
+
+    renderForecastSVG(fc);
+
+    const ctrl = fc.finops_control || {};
+    const rsBadge = document.getElementById('rs-status-badge');
+    const rsBtn = document.getElementById('btn-apply-rightsizing');
+    if (rsBadge) {
+      if (ctrl.rightsizing_applied) {
+        rsBadge.className = 'badge b-ok';
+        rsBadge.textContent = `APPLIQUÉ ✓ (${ctrl.rightsizing_applied_by || 'ML'})`;
+      } else {
+        rsBadge.className = 'badge b-info';
+        rsBadge.textContent = 'Diff OpenTofu prêt';
+      }
+    }
+    if (rsBtn) {
+      rsBtn.textContent = ctrl.rightsizing_applied ? '✓ Quotas OpenTofu Appliqués' : '⚡ Appliquer Right-Sizing OpenTofu';
+    }
+
+    const s3Badge = document.getElementById('s3-status-badge');
+    const s3Btn = document.getElementById('btn-apply-s3');
+    if (s3Badge) {
+      if (ctrl.s3_tiering_applied) {
+        s3Badge.className = 'badge b-ok';
+        s3Badge.textContent = `ILM APPLIQUÉ ✓ (-${s3.estimated_saving_pct}%)`;
+      } else {
+        s3Badge.className = 'badge b-info';
+        s3Badge.textContent = 'HistGradientBoosting RFM';
+      }
+    }
+    if (s3Btn) {
+      s3Btn.textContent = ctrl.s3_tiering_applied ? '✓ Tiering S3 ILM Actif' : '❄️ Appliquer Tiering S3 ILM';
+    }
+
+    document.getElementById('rightsizing-summary').innerHTML =
+      `CPU : <code>${esc(rs.current_cpu_request)}</code> → <strong style="color:var(--emerald)">${esc(rs.recommended_cpu_request)}</strong> · ` +
+      `RAM : <code>${esc(rs.current_ram_request)}</code> → <strong style="color:var(--emerald)">${esc(rs.recommended_ram_request)}</strong> · ` +
+      `Économie : <strong style="color:var(--cyan)">$${rs.estimated_monthly_saving_usd}/mois</strong>` +
+      (ctrl.rightsizing_applied ? ' · <span class="badge b-ok">Quotas live mis à jour</span>' : '');
+    document.getElementById('rightsizing-diff').textContent = rs.opentofu_diff;
+
+    const totalObj = Math.max(1, s3.objects_hot + s3.objects_to_warm + s3.objects_to_cold);
+    const pHot = Math.round((s3.objects_hot / totalObj) * 100);
+    const pWarm = Math.round((s3.objects_to_warm / totalObj) * 100);
+    const pCold = Math.max(0, 100 - pHot - pWarm);
+    document.getElementById('s3-tier-bars').innerHTML = `
+      <div class="bar-track" style="height:18px;margin-bottom:10px">
+        <div class="bar-seg" style="width:${pHot}%;background:#fb7185" title="HOT"></div>
+        <div class="bar-seg" style="width:${pWarm}%;background:#fbbf24" title="WARM"></div>
+        <div class="bar-seg" style="width:${pCold}%;background:#38bdf8" title="COLD"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:0.78rem;flex-wrap:wrap;gap:6px">
+        <span><i class="dot" style="background:#fb7185"></i> HOT : <strong>${s3.objects_hot}</strong> obj (${pHot}%)</span>
+        <span><i class="dot" style="background:#fbbf24"></i> WARM : <strong>${s3.objects_to_warm}</strong> obj (${pWarm}%)</span>
+        <span><i class="dot" style="background:#38bdf8"></i> COLD : <strong>${s3.objects_to_cold}</strong> obj (${pCold}%)</span>
+        <span style="color:var(--emerald)">Économie ILM : <strong>-${s3.estimated_saving_pct}%</strong></span>
+      </div>`;
+  }
+
+  function renderAnomalies(data) {
+    state.anomalies = data;
+    document.getElementById('ml-kpi-nn').textContent = data.promoted_model;
+    document.getElementById('ml-kpi-nn-f1').textContent = `F1=${data.promoted_f1} · PR-AUC=${data.promoted_pr_auc}`;
+    const tbody = document.getElementById('nn-models-body');
+    tbody.innerHTML = Object.entries(data.models).map(([name, m]) => {
+      const win = name === data.promoted_model;
+      return `
+        <tr>
+          <td><strong>${esc(name)}</strong> ${win ? '<span class="badge b-ok">PROMU</span>' : ''}</td>
+          <td>${m.precision}</td>
+          <td>${m.recall}</td>
+          <td><strong style="color:${win ? 'var(--emerald)' : 'inherit'}">${m.f1_score}</strong></td>
+          <td>${m.pr_auc}</td>
+          <td>${(m.false_positive_rate * 100).toFixed(2)}%</td>
+        </tr>`;
+    }).join('');
+  }
+
+  function renderDrift(d) {
+    const status = d.dataset_drift_detected
+      ? '<span class="badge b-err">DRIFT DETECTED</span>'
+      : '<span class="badge b-ok">STABLE</span>';
+    document.getElementById('drift-status-line').innerHTML =
+      `Statut global : ${status} · Part en dérive : <strong>${(d.drifted_feature_share * 100).toFixed(1)} %</strong> ` +
+      (d.injected_drift_scenario ? ' <span class="badge b-warn">Scénario +90 % injecté</span>' : '');
+    const tbody = document.getElementById('drift-table-body');
+    tbody.innerHTML = Object.entries(d.features).map(([feat, s]) => {
+      const cls = s.severity === 'SEVERE' ? 'b-err' : (s.severity === 'MODERATE' ? 'b-warn' : 'b-ok');
+      return `
+        <tr>
+          <td><code>${esc(feat)}</code></td>
+          <td>${s.ref_mean}</td>
+          <td>${s.cur_mean}</td>
+          <td>${s.ks_statistic} (${s.ks_p_value})</td>
+          <td><strong>${s.psi}</strong></td>
+          <td><span class="badge ${cls}">${esc(s.severity)}</span></td>
+        </tr>`;
+    }).join('');
+  }
+
+  function renderOverview(ov) {
+    const tbody = document.getElementById('overview-table-body');
+    tbody.innerHTML = ov.tenants.map(r => `
+      <tr>
+        <td><strong>${esc(r.name)}</strong><div style="font-size:0.7rem;color:var(--muted)">${esc(r.sector)}</div></td>
+        <td><code>${esc(r.cost_center)}</code></td>
+        <td>$${r.monthly_budget_usd}</td>
+        <td><strong>$${r.predicted_cost_usd}</strong></td>
+        <td>${r.backtest_mape_pct}%</td>
+        <td>${r.budget_overrun_risk ? '<span class="badge b-err">ALERTE</span>' : '<span class="badge b-ok">OK</span>'}</td>
+        <td>$${r.idle_waste_30d_usd}</td>
+        <td style="color:var(--emerald)">-$${r.rightsizing_saving_usd}/mois ${r.rightsizing_applied ? '<span class="badge b-ok">APPLIQUÉ</span>' : ''}</td>
+        <td style="color:var(--cyan)">-${r.s3_saving_pct}% ${r.s3_tiering_applied ? '<span class="badge b-ok">ILM ACTIF</span>' : ''}</td>
+      </tr>`).join('');
+  }
+
+  async function refreshActiveTenantData() {
+    const tok = activeToken();
+    const tid = state.activeTenantId;
+    const [rWho, rDocs, rFc, rNotif] = await Promise.all([
+      api('GET', '/api/v1/whoami', tok),
+      api('GET', '/api/v1/documents', tok),
+      api('GET', `/api/v1/tenants/${tid}/finops/forecast`, tok),
+      api('GET', '/api/v1/notifications', tok)
+    ]);
+    renderUserSwitcher();
+    renderContextBanner(rWho.data);
+    if (rDocs.ok) renderDocuments(rDocs.data);
+    if (rFc.ok) renderForecastPanel(rFc.data);
+    if (rNotif.ok) {
+      state.notifications = rNotif.data.notifications || [];
+      renderNotifications();
+    }
+  }
+
+  async function refreshPlatformData() {
+    const adminTok = state.tokens.platform_admin;
+    const [rTenants, rBench, rAnom, rDrift, rOv] = await Promise.all([
+      api('GET', '/api/v1/tenants', adminTok),
+      api('GET', '/api/v1/dl/benchmark', adminTok),
+      api('GET', '/api/v1/finops/anomalies', adminTok),
+      api('GET', '/api/v1/finops/drift', adminTok),
+      api('GET', '/api/v1/finops/overview', adminTok)
+    ]);
+    if (rTenants.ok) {
+      state.tenants = rTenants.data.tenants || [];
+      renderTenantSwitcher();
+      renderContextBanner(null);
+    }
+    if (rBench.ok) renderOnnxBenchmark(rBench.data);
+    if (rAnom.ok) renderAnomalies(rAnom.data);
+    if (rDrift.ok) renderDrift(rDrift.data);
+    if (rOv.ok) renderOverview(rOv.data);
+  }
+
+  async function selectTenant(tid) {
+    state.activeTenantId = tid;
+    state.notifications = [];
+    renderNotifications();
+    const users = state.usersByTenant[tid] || [];
+    const defUser = users.find(u => (u.roles || []).includes('finops_admin')) || users[0];
+    state.activeUserKey = defUser ? defUser.user_key : null;
+    renderTenantSwitcher();
+    renderUserSwitcher();
+    await refreshActiveTenantData();
+    connectSSE();
+    toast(`Contexte basculé sur ${activeTenantMeta()?.name || tid} (JWT & SSE renouvelés)`);
+  }
+
+  async function selectUser(userKey) {
+    state.activeUserKey = userKey;
+    renderUserSwitcher();
+    await refreshActiveTenantData();
+    connectSSE();
+    const u = activeUserObj();
+    toast(`Session active : ${u?.display_name || userKey} (${(u?.roles || []).join(', ')})`);
+  }
+
+  async function sendComment(docId) {
+    const inp = document.querySelector(`[data-cmt-input="${docId}"]`);
+    const text = (inp ? inp.value : '').trim();
+    if (!text) return;
+    const res = await api('POST', `/api/v1/documents/${docId}/comments`, activeToken(), { text });
+    if (!res.ok) {
+      setCollabFeedback(`Erreur commentaire (${res.status}) : ${res.data.detail || 'refusé'}`, 'err');
+      toast(`Erreur commentaire : ${res.data.detail || res.status}`);
+      return;
+    }
+    if (inp) inp.value = '';
+    setCollabFeedback(`Commentaire publié par ${activeUserObj()?.sub || 'utilisateur'} et diffusé en temps réel (SSE) à toute l'équipe.`, 'ok');
+    await refreshActiveTenantData();
+    toast('Commentaire d\'équipe diffusé en temps réel (SSE)');
+  }
+
+  async function validateDoc(docId) {
+    const res = await api('POST', `/api/v1/documents/${docId}/validate`, activeToken(), {});
+    if (!res.ok) {
+      setCollabFeedback(`RBAC HTTP ${res.status} — ${res.data.detail || 'Validation refusée'}`, 'err');
+      toast(`RBAC ${res.status} : ${res.data.detail || 'rôle insuffisant'}`);
+      return;
+    }
+    setCollabFeedback(`Écriture comptable validée (${res.data.filename}) par ${res.data.validated_by} → VALIDEE_COMPTA.`, 'ok');
+    await refreshActiveTenantData();
+    toast(`Pièce validée comptablement : ${res.data.filename}`);
+  }
+
+  async function applyRightsizing() {
+    const tid = state.activeTenantId;
+    const res = await api('POST', `/api/v1/tenants/${tid}/finops/apply-rightsizing`, activeToken(), { autopilot: true });
+    if (!res.ok) {
+      setFinopsFeedback(`RBAC HTTP ${res.status} — ${res.data.detail || 'Action refusée'}`, 'err');
+      toast(`RBAC ${res.status} : ${res.data.detail || 'rôle finops_admin requis'}`);
+      return;
+    }
+    setFinopsFeedback(
+      `Right-Sizing OpenTofu appliqué (${tid}) : CPU ${res.data.previous_quotas.cpu_request} → ${res.data.applied_quotas.cpu_request}, ` +
+      `RAM ${res.data.previous_quotas.ram_request} → ${res.data.applied_quotas.ram_request} (-$${res.data.monthly_saving_usd}/mois).`,
+      'ok'
+    );
+    await Promise.all([refreshActiveTenantData(), refreshPlatformData()]);
+    toast(`Right-Sizing ML appliqué (-$${res.data.monthly_saving_usd}/mois)`);
+  }
+
+  async function applyS3Tiering() {
+    const tid = state.activeTenantId;
+    const res = await api('POST', `/api/v1/tenants/${tid}/finops/apply-s3-tiering`, activeToken(), {});
+    if (!res.ok) {
+      setFinopsFeedback(`RBAC HTTP ${res.status} — ${res.data.detail || 'Action refusée'}`, 'err');
+      toast(`RBAC ${res.status} : ${res.data.detail || 'rôle finops_admin requis'}`);
+      return;
+    }
+    setFinopsFeedback(
+      `Politique ILM S3 ML appliquée (${tid}) : ${res.data.objects_transitioned_live} pièce(s) déplacée(s) vers tenant-${tid}-cold (-${res.data.s3_tiering_summary.estimated_saving_pct} %).`,
+      'ok'
+    );
+    await Promise.all([refreshActiveTenantData(), refreshPlatformData()]);
+    toast(`Tiering S3 ILM appliqué (-${res.data.s3_tiering_summary.estimated_saving_pct} %)`);
+  }
+
+  async function resolveHitl(docId, decision) {
+    const res = await api('POST', `/api/v1/hitl/${docId}/resolve`, activeToken(), {
+      decision,
+      comment: `Arbitrage live depuis le portail CLIA (${decision})`
+    });
+    if (!res.ok) {
+      setCollabFeedback(`RBAC HTTP ${res.status} — ${res.data.detail || 'Arbitrage refusé'}`, 'err');
+      toast(`Erreur HITL : ${res.data.detail || res.status}`);
+      return;
+    }
+    document.getElementById('ingest-output').textContent = JSON.stringify(res.data, null, 2);
+    setCollabFeedback(`Arbitrage HITL DL résolu (${res.data.filename}) → ${decision} par ${res.data.hitl_resolution?.reviewer_sub}.`, 'ok');
+    await refreshActiveTenantData();
+    toast(`HITL DL résolu : ${docId} → ${decision}`);
+  }
+
+  async function runPreset(kind) {
+    const pset = PRESETS[state.activeTenantId] || PRESETS['societe-ee'];
+    const item = pset[kind];
+    document.getElementById('ing-filename').value = item.filename;
+    document.getElementById('ing-mime').value = item.mime_type;
+    document.getElementById('ing-text').value = item.text || item.ocr_text || '';
+    await submitIngest(item);
+  }
+
+  async function submitIngest(customPayload = null) {
+    const fname = customPayload ? customPayload.filename : (document.getElementById('ing-filename').value.trim() || 'piece_comptable.pdf');
+    const mime = customPayload ? customPayload.mime_type : document.getElementById('ing-mime').value;
+    const rawText = customPayload ? (customPayload.text || '') : (mime.startsWith('image/') ? '' : document.getElementById('ing-text').value);
+    const rawOcr = customPayload ? (customPayload.ocr_text || '') : (mime.startsWith('image/') ? document.getElementById('ing-text').value : '');
+    const res = await api('POST', '/api/v1/documents/ingest', activeToken(), {
+      filename: fname,
+      mime_type: mime,
+      text: rawText,
+      ocr_text: rawOcr
+    });
+    document.getElementById('ingest-output').textContent = JSON.stringify(res.data, null, 2);
+    if (res.ok) {
+      await refreshActiveTenantData();
+      toast(`DL/DLP : ${res.data.remediation_action} (${res.data.sensitivity_level})`);
+    }
+  }
+
+  async function runZeroTrustProof() {
+    const other = state.tenants.find(t => t.tenant_id !== state.activeTenantId) || state.tenants[0];
+    const r401 = await api('GET', '/api/v1/whoami', null);
+    const r403Ctx = await api('GET', `/api/v1/tenants/${other.tenant_id}/context`, activeToken());
+    const r403Fc = await api('GET', `/api/v1/tenants/${other.tenant_id}/finops/forecast`, activeToken());
+    const ok = r401.status === 401 && r403Ctx.status === 403 && r403Fc.status === 403;
+    const badge = document.getElementById('zt-badge');
+    badge.className = ok ? 'badge b-ok' : 'badge b-err';
+    badge.textContent = ok ? '401 & 403 BLOQUÉS ✓' : 'ÉCHEC';
+    document.getElementById('zt-output').textContent = JSON.stringify({
+      active_tenant: state.activeTenantId,
+      attempted_target_tenant: other.tenant_id,
+      whoami_without_jwt: { status: r401.status, detail: r401.data.detail },
+      cross_tenant_context: { status: r403Ctx.status, detail: r403Ctx.data.detail },
+      cross_tenant_finops_forecast: { status: r403Fc.status, detail: r403Fc.data.detail }
+    }, null, 2);
+    toast(ok ? `Zero-Trust prouvé : accès ${state.activeTenantId} → ${other.tenant_id} bloqué (403)` : 'Échec test Zero-Trust');
+  }
+
+  async function runNoisyNeighborSim() {
+    const target = state.tenants.some(t => t.tenant_id === 'telecom-a') ? 'telecom-a' : state.activeTenantId;
+    const res = await api('POST', '/api/v1/finops/simulate-noisy-neighbor', activeToken(), {
+      target_tenant_id: target,
+      anomaly_type: 'NOISY_NEIGHBOR_CPU'
+    });
+    document.getElementById('nn-sim-output').textContent = JSON.stringify(res.data, null, 2);
+    if (res.ok) toast(`Noisy Neighbor détecté sur ${res.data.target_name} par ${res.data.detected_by_model}`);
+  }
+
+  async function runChaosAudit() {
+    const btn = document.getElementById('btn-run-chaos');
+    btn.disabled = true; btn.textContent = '⏳ Exécution Chaos 4/4…';
+    const res = await api('GET', '/api/v1/chaos/audit');
+    btn.disabled = false; btn.textContent = '⚡ Exécuter l\'Audit Chaos (4/4)';
+    if (!res.ok) return;
+    const d = res.data;
+    document.getElementById('chaos-summary-line').innerHTML =
+      `Résultat : <span class="badge ${d.all_passed ? 'b-ok' : 'b-err'}">${d.passed_scenarios} / ${d.total_scenarios} PASS</span>`;
+    document.getElementById('chaos-cards').innerHTML = (d.scenarios || []).map(s => `
+      <div style="padding:12px;border-radius:10px;background:var(--bg-soft);border:1px solid var(--border)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <strong>${esc(s.scenario)} <span style="color:var(--muted);font-weight:500">(${esc(s.jira)})</span></strong>
+          <span class="badge ${s.passed ? 'b-ok' : 'b-err'}">${s.passed ? 'PASS' : 'FAIL'} · ${s.duration_ms} ms</span>
+        </div>
+        <pre>${esc(JSON.stringify(s.evidence, null, 2))}</pre>
+      </div>`).join('');
+    toast(`Audit Chaos terminé : ${d.passed_scenarios}/${d.total_scenarios} PASS`);
+  }
+
+  async function confirmOnboard() {
+    const payload = {
+      tenant_id: document.getElementById('ob-id').value.trim(),
+      cost_center: document.getElementById('ob-cc').value.trim(),
+      name: document.getElementById('ob-name').value.trim(),
+      sector: document.getElementById('ob-sector').value.trim(),
+      monthly_budget_usd: Number(document.getElementById('ob-budget').value || 15.0)
+    };
+    const res = await api('POST', '/api/v1/tenants/onboard', state.tokens.platform_admin, payload);
+    const out = document.getElementById('ob-result');
+    out.style.display = 'block';
+    out.textContent = JSON.stringify(res.data, null, 2);
+    if (!res.ok) {
+      toast(`Erreur onboarding : ${res.data.detail || res.status}`);
+      return;
+    }
+    // Recharge les jetons dev et personas incluant le nouveau locataire et bascule dessus
+    const tokRes = await api('GET', '/api/v1/demo/tokens');
+    if (tokRes.ok) {
+      state.tokens = tokRes.data.tokens || tokRes.data;
+      state.usersByTenant = tokRes.data.users_by_tenant || {};
+    }
+    await refreshPlatformData();
+    await selectTenant(res.data.tenant.tenant_id);
+    toast(`Locataire ${res.data.tenant.name} provisionné en live !`);
+    setTimeout(() => document.getElementById('onboard-modal').classList.remove('open'), 900);
+  }
+
+  // Event wiring
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    };
+  });
+
+  document.getElementById('btn-preset-clean').onclick = () => runPreset('clean');
+  document.getElementById('btn-preset-pii').onclick = () => runPreset('pii');
+  document.getElementById('btn-preset-hitl').onclick = () => runPreset('hitl');
+  document.getElementById('btn-submit-ingest').onclick = () => submitIngest();
+  document.getElementById('btn-test-zerotrust').onclick = runZeroTrustProof;
+  document.getElementById('btn-apply-rightsizing').onclick = applyRightsizing;
+  document.getElementById('btn-apply-s3').onclick = applyS3Tiering;
+  document.getElementById('btn-sim-nn').onclick = runNoisyNeighborSim;
+  document.getElementById('btn-drift-normal').onclick = async () => {
+    const r = await api('GET', '/api/v1/finops/drift', activeToken());
+    if (r.ok) { renderDrift(r.data); toast('Data Drift réévalué (fenêtre normale)'); }
+  };
+  document.getElementById('btn-drift-inject').onclick = async () => {
+    const r = await api('GET', '/api/v1/finops/drift?inject_drift=true', activeToken());
+    if (r.ok) { renderDrift(r.data); toast('Dérive saisonnière +90 % détectée (KS + PSI)'); }
+  };
+  document.getElementById('btn-run-chaos').onclick = runChaosAudit;
+  document.getElementById('btn-open-onboard').onclick = () => {
+    document.getElementById('ob-result').style.display = 'none';
+    document.getElementById('onboard-modal').classList.add('open');
+  };
+  document.getElementById('btn-close-onboard').onclick = () => document.getElementById('onboard-modal').classList.remove('open');
+  document.getElementById('btn-confirm-onboard').onclick = confirmOnboard;
+
+  // Bootstrap (supporte ?tenant=...&user=... pour démonstration multi-onglets)
+  (async function init() {
+    const params = new URLSearchParams(window.location.search);
+    const h = await api('GET', '/healthz');
+    const tok = await api('GET', '/api/v1/demo/tokens');
+    if (h.ok && tok.ok) {
+      state.tokens = tok.data.tokens || tok.data;
+      state.usersByTenant = tok.data.users_by_tenant || {};
+      const qTenant = params.get('tenant');
+      const qUser = params.get('user');
+      if (qTenant && state.usersByTenant[qTenant]) state.activeTenantId = qTenant;
+      if (qUser) state.activeUserKey = qUser;
+
+      document.getElementById('api-status-pill').innerHTML =
+        `<i class="dot" style="background:var(--emerald)"></i><strong>API LIVE :8000</strong>`;
+      await refreshPlatformData();
+      await refreshActiveTenantData();
+      connectSSE();
+    } else {
+      document.getElementById('api-status-pill').innerHTML =
+        `<i class="dot" style="background:var(--rose)"></i>Backend hors-ligne`;
+    }
+  })();
+})();
+</script>
+</body>
+</html>

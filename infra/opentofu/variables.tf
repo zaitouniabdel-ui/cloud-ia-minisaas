@@ -11,7 +11,7 @@ variable "base_domain" {
 }
 
 variable "initial_tenants" {
-  description = "Locataires provisionnes par defaut lors du bootstrap Sprint 1."
+  description = "Locataires metiers provisionnes par defaut (Facturation & Comptabilite multi-secteurs)."
   type = map(object({
     cost_center = string
     cpu_request = string
@@ -21,16 +21,24 @@ variable "initial_tenants" {
     max_pods    = optional(number, 6)
   }))
   default = {
-    finance = {
-      cost_center = "cc-fin-01"
+    societe-ee = {
+      cost_center = "cc-ee-01"
       cpu_request = "500m"
       cpu_limit   = "1000m"
       ram_request = "512Mi"
       ram_limit   = "1Gi"
       max_pods    = 6
     }
-    tech = {
-      cost_center = "cc-tech-01"
+    telecom-a = {
+      cost_center = "cc-tel-01"
+      cpu_request = "750m"
+      cpu_limit   = "1500m"
+      ram_request = "768Mi"
+      ram_limit   = "1536Mi"
+      max_pods    = 8
+    }
+    restaurant-b = {
+      cost_center = "cc-resto-01"
       cpu_request = "500m"
       cpu_limit   = "1000m"
       ram_request = "512Mi"
@@ -41,7 +49,7 @@ variable "initial_tenants" {
 }
 
 variable "extra_tenants" {
-  description = "Locataires supplementaires injectes dynamiquement (ex: onboarding live tenant-audit)."
+  description = "Locataires supplementaires injectes dynamiquement (ex: onboarding live tenant-cabinet-audit-c)."
   type = map(object({
     cost_center = string
     cpu_request = string

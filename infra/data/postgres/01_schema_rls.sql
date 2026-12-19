@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS tenants (
 );
 
 -- -----------------------------------------------------------------------------
--- 2. Documents stockes sur MinIO S3 et enrichis par le pipeline DL/DLP/RAG
+-- 2. Documents stockes sur MinIO S3 et enrichis par le pipeline DL/DLP
 -- -----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS documents (
     id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS documents (
     confidence_score  REAL CHECK (confidence_score >= 0.0 AND confidence_score <= 1.0),
     pii_detected      BOOLEAN NOT NULL DEFAULT FALSE,
     quarantined       BOOLEAN NOT NULL DEFAULT FALSE,
-    rag_indexed       BOOLEAN NOT NULL DEFAULT FALSE,
+    dl_classified     BOOLEAN NOT NULL DEFAULT FALSE,
     updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     UNIQUE (tenant_id, bucket_name, object_key)
 );
@@ -76,7 +76,7 @@ CREATE TABLE IF NOT EXISTS s3_access_events (
     document_id    UUID NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
     tenant_id      UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
     tenant_slug    VARCHAR(64) NOT NULL,
-    action_type    VARCHAR(16) NOT NULL CHECK (action_type IN ('PUT', 'GET', 'HEAD', 'RAG_HIT', 'DELETE')),
+    action_type    VARCHAR(16) NOT NULL CHECK (action_type IN ('PUT', 'GET', 'HEAD', 'DL_SCAN', 'DELETE')),
     source_channel VARCHAR(32) NOT NULL DEFAULT 'minio-s3',
     occurred_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -100,25 +100,6 @@ CREATE TABLE IF NOT EXISTS finops_forecasts (
     UNIQUE (tenant_id, forecast_date)
 );
 
--- -----------------------------------------------------------------------------
--- 6. Tracabilite des executions agentiques LangGraph + MCP & Approbations HITL
--- -----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS agent_executions (
-    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    tenant_id       UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
-    tenant_slug     VARCHAR(64) NOT NULL,
-    agent_name      VARCHAR(32) NOT NULL CHECK (agent_name IN ('doc-agent', 'dlp-agent', 'finops-agent')),
-    actor_sub       VARCHAR(128) NOT NULL,
-    action_risk     VARCHAR(16) NOT NULL CHECK (action_risk IN ('READ_ONLY', 'MUTATION_HITL')),
-    approval_status VARCHAR(24) NOT NULL DEFAULT 'AUTO_EXECUTED'
-                    CHECK (approval_status IN ('AUTO_EXECUTED', 'PENDING_APPROVAL', 'APPROVED', 'REJECTED', 'BLOCKED')),
-    jira_issue_key  VARCHAR(32),
-    total_tokens    INTEGER NOT NULL DEFAULT 0,
-    latency_ms      INTEGER NOT NULL DEFAULT 0,
-    audit_payload   JSONB NOT NULL DEFAULT '{}'::jsonb,
-    created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
 -- =============================================================================
 -- ACTIVATION ROW-LEVEL SECURITY (RLS) STRICTE PAR LOCATAIRE
 -- Chaque requete applicative doit executer :
@@ -133,8 +114,6 @@ ALTER TABLE s3_access_events  ENABLE ROW LEVEL SECURITY;
 ALTER TABLE s3_access_events  FORCE  ROW LEVEL SECURITY;
 ALTER TABLE finops_forecasts  ENABLE ROW LEVEL SECURITY;
 ALTER TABLE finops_forecasts  FORCE  ROW LEVEL SECURITY;
-ALTER TABLE agent_executions  ENABLE ROW LEVEL SECURITY;
-ALTER TABLE agent_executions  FORCE  ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS tenant_isolation_documents ON documents;
 CREATE POLICY tenant_isolation_documents ON documents
@@ -156,19 +135,15 @@ CREATE POLICY tenant_isolation_forecasts ON finops_forecasts
     USING (tenant_slug = current_setting('app.current_tenant', true))
     WITH CHECK (tenant_slug = current_setting('app.current_tenant', true));
 
-DROP POLICY IF EXISTS tenant_isolation_agents ON agent_executions;
-CREATE POLICY tenant_isolation_agents ON agent_executions
-    USING (tenant_slug = current_setting('app.current_tenant', true))
-    WITH CHECK (tenant_slug = current_setting('app.current_tenant', true));
-
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO clia_app;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO clia_app;
 
 -- =============================================================================
--- DONNEES INITIALES SPRINT 1 : LOCATAIRES FINANCE & TECH
+-- DONNEES INITIALES MULTI-LOCATAIRES : SOCIETE E&E, TELECOM A & RESTAURANT B
 -- =============================================================================
 INSERT INTO tenants (slug, cost_center, monthly_budget_usd, cpu_quota, ram_quota)
 VALUES
-    ('finance', 'cc-fin-01', 120.00, '1000m', '1Gi'),
-    ('tech',    'cc-tech-01', 150.00, '1000m', '1Gi')
+    ('societe-ee',   'cc-ee-01',    16.00, '1000m',  '1Gi'),
+    ('telecom-a',    'cc-tel-01',   22.00, '1500m',  '1536Mi'),
+    ('restaurant-b', 'cc-resto-01', 14.00, '1000m',  '1Gi')
 ON CONFLICT (slug) DO NOTHING;
