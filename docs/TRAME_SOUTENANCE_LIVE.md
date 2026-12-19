@@ -30,7 +30,7 @@ python tests/chaos/run_all_scenarios.py --output-json data/generated/chaos_audit
 | **05:30 – 08:00** | `2m 30` | **M2** *(SecOps / S3)* | **Slides 5–6 :** Zero-Trust, Stockage S3 Sécurisé, RLS & Bus Asynchrone | Keycloak OIDC (claims `tenant_id`/`cost_center`), PostgreSQL 16 `FORCE RLS`, MinIO S3 (Hot/Warm/Cold/Quarantine + Cloudflare R2 0 \$ egress) et RabbitMQ + quorum `clia.dlq`. |
 | **08:00 – 10:30** | `2m 30` | **M3** *(Deep Learning)* | **Slides 7–8 :** Pipeline DL Multimodal, DLP 09-08, ONNX INT8 & HITL DL | Classification multimodale (texte/OCR/OpenCLIP), DLP **RGPD / Loi 09-08** (CIN, IBAN `MA` 28 car., Luhn, quarantaine S3), quantification INT8 (**`-74.74 %`** poids, fidélité `0.99988`) et routage d'incertitude HITL DL ($p_{\max} < 0.80$). |
 | **10:30 – 12:30** | `2m 00` | **M4** *(ML / FinOps)* | **Slides 9–10 :** FinOps FOCUS Prédictif, *Noisy Neighbor*, Tiering S3 & Drift | Benchmark 3 modèles (**`autoencoder_onnx` promu : `F1 = 0.8732`, `PR-AUC = 1.0`**), prévision J+30 (**MAPE `4.46 %`**) + application live *Right-Sizing* OpenTofu, Tiering S3 RFM (**`-26.07 %`** global, `-32.67 %` sur **Restaurant B**, `ROC-AUC = 0.8764`), 3 dashboards Grafana & Drift KS/PSI. |
-| **12:30 – 18:30** | `6m 00` | **Équipe (M1→M4)** | **Slide 11 :** **Démonstration Live Chronométrée** *(Script Section 3)* | Exécution en direct : (1) Collaboration temps réel 2 onglets SSE & RBAC intra-équipe, (2) Isolation Zero-Trust `401/403` & DL/DLP 09-08/HITL, (3) Application live *Right-Sizing* OpenTofu & Tiering S3 ILM + *Noisy Neighbor* / Drift, (4) Onboarding live 4e client & Studio 3D **`4/4 PASS`**. |
+| **12:30 – 18:30** | `6m 00` | **Équipe (M1→M4)** | **Slide 11 :** **Démonstration Live Chronométrée** *(Script Section 3)* | Exécution en direct : (1) Collaboration temps réel 2 onglets SSE & RBAC intra-équipe, (2) Isolation Zero-Trust `401/403` & DL/DLP 09-08/HITL, (3) Application live *Right-Sizing* OpenTofu & Tiering S3 ILM + *Noisy Neighbor* / Drift, (4) Onboarding live 4e client & Studio 3D IA Bi-Modale **`8/8 PASS`** (`DL 4/4` + `ML 4/4`). |
 | **18:30 – 20:00** | `1m 30` | **M2 + M1** | **Slide 12 :** Audit IGOV, Bilan 0 € & Perspectives V2 | Récapitulatif KPI dépassés, portabilité immédiate vers Oracle Cloud Always Free / Cloudflare R2, ouverture aux questions du jury. |
 
 ---
@@ -63,9 +63,9 @@ Ouvrir **`http://127.0.0.1:8000/demo`** dans le navigateur :
 3. Cliquer **« Simuler Pic Facturation (Noisy Neighbor) »** sur **Télécom A** → détection par `autoencoder_onnx` (`PR-AUC = 1.0`), CloudEvent `clia.finops.anomaly.v1` valide et statut `ISOLATED_STABLE` des sociétés voisines.
 4. Cliquer **« Injecter Dérive (+90 %) »** → passage en **`DRIFT DETECTED`** (KS + PSI) en direct.
 
-### Minute 17:30 – 19:30 : Onboarding Live 4e Client & Studio 3D (`4/4 PASS`) (M1 + Équipe)
+### Minute 17:30 – 19:30 : Onboarding Live 4e Client & Studio 3D IA Bi-Modale (`8/8 PASS`) (M1 + Équipe)
 1. Cliquer **« ＋ Onboarder un nouveau client »** → provisionner **`Cabinet Audit C` (`cabinet-audit-c`, `cc-audit-01`)** en 1 clic : montrer son coffre comptable vierge (`0` fuite), son diff OpenTofu et son blocage `403` vers E&E.
-2. Cliquer sur **« Studio 3D End-to-End (`/3d`) »** puis **« Lancer TOUS les Tests Live (4/4) »** → validation visuelle **`4 / 4 PASS`** incluant les 4 scénarios Chaos S1–S4.
+2. Cliquer sur **« Studio 3D End-to-End (`/3d`) »**, montrer les caméras **`Focus DL`** / **`Focus ML`** puis cliquer **« ⚡ Lancer TOUS les Tests Live (8/8) »** → validation visuelle **`8 / 8 PASS`** (`DL 4/4` + `ML 4/4`) avec check-list « Attendu vs Observé » et les 4 scénarios Chaos S1–S4.
 
 ### Plan B Anti-Effet-Démo (En Cas de Coupure Wi-Fi en Salle)
 - Toute la démo terminal (`unittest`, `run_all_scenarios.py`, benchmarks ML/DL/ONNX, `local_server.py` + Studio 3D `/3d`, rapport HTML Drift) fonctionne **100 % hors-ligne** en moins de 10 secondes.

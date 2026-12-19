@@ -196,7 +196,7 @@ Pour faciliter la démonstration en soutenance, deux interfaces Web 100 % hors-l
 
 ![Panorama 3D End-to-End de l'architecture CLIA Mini-SaaS](./assets/01-workflow-3d-panorama.png)
 
-*Figure 3 — Studio interactif 3D End-to-End (`/3d`) validé live **`4 / 4 PASS`** sur les 3 sociétés clientes (Société E&E, Opérateur Télécom A, Restaurant B).*
+*Figure 3 — Studio interactif 3D IA Bi-Modale (`/3d`) validé live **`8 / 8 PASS`** (`DL 4/4` + `ML 4/4`, idempotent, `0` erreur console) sur les 3 sociétés clientes avec caméras `Focus DL` / `Focus ML` et assertions « Attendu vs Observé ».*
 
 ![Portail Collaboratif Multi-Locataires SSE, RBAC et Tiering ILM live](./assets/05-demo-collab-sse-live.png)
 
@@ -291,7 +291,7 @@ Toutes les vérifications ci-dessous ont été exécutées sur le cluster `clia-
 ### 6.3 Tests automatisés (`27/27`), Collaboration SSE Live, Chaos (`4/4`) et Gouvernance CI/Jira
 
 - **Suite automatisée (`python -m unittest discover -s tests -p "test_*.py" -v`) :** **27/27 tests `OK`** incluant les contrats IaC/Helm/Kyverno/RLS/CloudEvents/Codespaces, les 2 piliers IA (ML FinOps + DL Multimodal/ONNX), les **4 scénarios Chaos S1–S4**, et **4 tests E2E HTTP live** vérifiant la collaboration temps réel SSE, les commentaires intra-équipe, le RBAC (`403` Comptable junior vs `200` DAF), l'application live *Right-Sizing*/ILM et l'onboarding dynamique de `cabinet-audit-c`.
-- **Vérification navigateur multi-onglets (`0` erreur console) :** testée en direct sur `http://127.0.0.1:8000/demo` (2 onglets synchronisés sans rechargement pour **Société E&E**, `0` fuite sur **Restaurant B**) et sur `http://127.0.0.1:8000/3d` (**`4 / 4 PASS`**).
+- **Vérification navigateur multi-onglets (`0` erreur console) :** testée en direct sur `http://127.0.0.1:8000/demo` (2 onglets synchronisés sans rechargement pour **Société E&E**, `0` fuite sur **Restaurant B**) et sur `http://127.0.0.1:8000/3d` (**`8 / 8 PASS`** : `4 DL + 4 ML`, idempotent sur 2 passages consécutifs).
 - **4 scénarios de Chaos Engineering (`tests/chaos/run_all_scenarios.py`) :** **4/4 `PASS`** — S1 (Onboarding & Zero-Trust), S2 (DL Multimodal **Société E&E**, DLP CIN/IBAN **Télécom A** → Quarantaine + HITL DL **Restaurant B**), S3 (Panne worker → `5/5` messages préservés dans `clia.dlq`, `0.0 %` perte), S4 (*Noisy Neighbor* → Autoencoder + CloudEvent `finops.anomaly` + Forecast J+30 OpenTofu + Tiering S3 ML).
 - **CI/CD GitHub Actions & Jira Cloud :** pipeline complet (lint `Ruff`, 27 tests, `tofu validate`, `Trivy v0.36.0` `0 CVE`, build + smoke test HTTP live du conteneur Docker FastAPI) synchronisé avec **Jira Cloud `CLIA`**.
 
@@ -360,5 +360,5 @@ Ce mini-projet démontre qu'il est possible de concevoir, déployer et valider d
 | **Cahier des Charges** | [CAHIER_DES_CHARGES_CLOUD_IA.md](../CAHIER_DES_CHARGES_CLOUD_IA.md) | Spécification détaillée Cloud-Native & IA Bi-Modale (ML & DL) |
 | **Rapport d'Audit IGOV** | [RAPPORT_AUDIT_IGOV.md](./RAPPORT_AUDIT_IGOV.md) | Synthèse sécurité, conformité RGPD/09-08 et benchmarks ML/DL |
 | **Trame de Soutenance Live** | [TRAME_SOUTENANCE_LIVE.md](./TRAME_SOUTENANCE_LIVE.md) | Conducteur oral chronométré et questions jury |
-| **Studio Workflow 3D (`/3d`)** | [workflow-3d-e2e.html](./workflow-3d-e2e.html) | Visualisation interactive 3D des 4 flux End-to-End (`4/4 PASS`) |
+| **Studio Workflow 3D (`/3d`)** | [workflow-3d-e2e.html](./workflow-3d-e2e.html) | Vitrine 3D IA Bi-Modale (`4 DL + 4 ML`, caméras `Focus DL`/`Focus ML`, **`8/8 PASS`**) |
 | **Codespaces 1-Clic** | [.devcontainer/devcontainer.json](../.devcontainer/devcontainer.json) | Environnement cloud complet prêt à tester pour les 4 membres |

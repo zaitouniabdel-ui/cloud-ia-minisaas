@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CLIA Mini-SaaS — Démonstration 3D End-to-End avec Tests Live</title>
+  <title>CLIA Mini-SaaS — Studio 3D IA Bi-Modale (DL &amp; ML FinOps · 8 Tests Live)</title>
   <style>
     :root {
       --bg: #060b16;
-      --surface: rgba(13, 21, 38, 0.9);
+      --surface: rgba(13, 21, 38, 0.92);
       --border: rgba(99, 179, 237, 0.24);
       --text: #e6f1ff;
       --muted: #8fa6c9;
@@ -22,7 +22,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 20%, #0e1b36 0%, #060b16 72%);
+      background: radial-gradient(circle at 50% 18%, #0e1b36 0%, #060b16 74%);
       color: var(--text);
       font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
     }
@@ -37,35 +37,37 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 10px 16px;
+      gap: 8px;
+      padding: 9px 15px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       backdrop-filter: blur(12px);
       z-index: 20;
     }
-    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
     .logo-badge {
       width: 34px; height: 34px; border-radius: 10px;
       background: linear-gradient(135deg, #0ea5e9, #8b5cf6);
       display: grid; place-items: center; font-weight: 800; font-size: 12px;
       box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
     }
-    .brand h1 { font-size: 14.5px; font-weight: 700; }
-    .brand p { font-size: 11.5px; color: var(--muted); }
-    .kpi-strip { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .brand h1 { font-size: 14px; font-weight: 700; }
+    .brand p { font-size: 11px; color: var(--muted); }
+    .kpi-strip { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .kpi {
       padding: 4px 10px; border-radius: 999px;
       background: rgba(15, 28, 52, 0.92); border: 1px solid var(--border);
-      font-size: 11.5px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+      font-size: 11px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
     }
     .kpi.pass { border-color: rgba(52, 211, 153, 0.65); background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+    .kpi.dl-kpi { border-color: rgba(244, 63, 94, 0.45); }
+    .kpi.ml-kpi { border-color: rgba(251, 191, 36, 0.45); }
     .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
 
     main {
       position: relative;
       display: grid;
-      grid-template-columns: 285px 1fr 295px;
+      grid-template-columns: 305px 1fr 315px;
       width: 100%; height: 100%; overflow: hidden; min-height: 0;
     }
     main.cinema { grid-template-columns: 1fr !important; }
@@ -76,19 +78,18 @@
     canvas#scene3d { display: block; width: 100%; height: 100%; cursor: grab; }
     canvas#scene3d:active { cursor: grabbing; }
 
-    /* Live HTTP banner floating cleanly inside 3D stage */
     .live-banner {
       position: absolute;
-      top: 12px;
+      top: 10px;
       left: 50%;
       transform: translateX(-50%);
-      max-width: calc(100% - 28px);
-      padding: 7px 14px;
+      max-width: calc(100% - 24px);
+      padding: 6px 13px;
       border-radius: 999px;
-      background: rgba(6, 13, 28, 0.88);
+      background: rgba(6, 13, 28, 0.9);
       border: 1px solid rgba(56, 189, 248, 0.45);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-      font-size: 12px;
+      font-size: 11.5px;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -101,51 +102,102 @@
       padding: 2px 7px;
       border-radius: 999px;
       font-family: ui-monospace, Consolas, monospace;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
+      flex-shrink: 0;
     }
 
     .panel {
       background: var(--surface);
       border-right: 1px solid var(--border);
       backdrop-filter: blur(14px);
-      overflow-y: auto;
-      padding: 12px;
+      padding: 10px 11px;
       min-width: 0;
+      min-height: 0;
       z-index: 15;
     }
-    .right-panel { border-right: none; border-left: 1px solid var(--border); }
+    .left-panel {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .right-panel {
+      border-right: none;
+      border-left: 1px solid var(--border);
+      overflow-y: auto;
+    }
     .panel-title {
-      font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.9px;
-      color: var(--muted); font-weight: 700; margin-bottom: 8px;
-      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.85px;
+      color: var(--muted); font-weight: 700; margin-bottom: 6px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
     }
     .run-all-btn {
       width: 100%;
-      padding: 9px 12px;
-      margin-bottom: 10px;
+      padding: 8px 10px;
+      margin-bottom: 7px;
       border: none;
-      border-radius: 10px;
+      border-radius: 9px;
       background: linear-gradient(135deg, #059669, #0284c7);
       color: #fff;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 0 18px rgba(16, 185, 129, 0.35);
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.3);
       transition: transform 0.15s, opacity 0.15s;
+      flex-shrink: 0;
     }
     .run-all-btn:hover { transform: translateY(-1px); }
     .run-all-btn:disabled { opacity: 0.6; cursor: wait; }
 
+    .filter-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+    }
+    .suite-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      margin-bottom: 7px;
+      flex-shrink: 0;
+    }
+    .pill-btn {
+      padding: 4px 6px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .pill-btn:hover { color: var(--text); border-color: var(--cyan); }
+    .pill-btn.active { background: rgba(56, 189, 248, 0.18); color: #fff; border-color: var(--cyan); }
+    .pill-btn.dl-btn { border-color: rgba(244, 63, 94, 0.45); color: #fda4af; background: rgba(244, 63, 94, 0.12); }
+    .pill-btn.dl-btn:hover, .pill-btn.dl-btn.active { background: rgba(244, 63, 94, 0.25); color: #fff; border-color: #fb7185; }
+    .pill-btn.ml-btn { border-color: rgba(251, 191, 36, 0.45); color: #fde68a; background: rgba(251, 191, 36, 0.12); }
+    .pill-btn.ml-btn:hover, .pill-btn.ml-btn.active { background: rgba(251, 191, 36, 0.24); color: #fff; border-color: #fbbf24; }
+    .pill-btn:disabled { opacity: 0.55; cursor: wait; }
+
+    .scenario-scroll {
+      flex: 1 1 auto;
+      min-height: 150px;
+      overflow-y: auto;
+      padding-right: 3px;
+    }
     .scenario-card {
       width: 100%;
-      padding: 8px 10px;
-      margin-bottom: 7px;
-      border-radius: 10px;
+      padding: 7px 9px;
+      margin-bottom: 6px;
+      border-radius: 9px;
       border: 1px solid rgba(148, 163, 184, 0.18);
-      background: rgba(15, 23, 42, 0.7);
+      background: rgba(15, 23, 42, 0.72);
       color: var(--text);
-      transition: border-color 0.18s;
+      transition: border-color 0.16s, background 0.16s;
       cursor: pointer;
     }
     .scenario-card:hover { border-color: rgba(56, 189, 248, 0.55); }
@@ -153,95 +205,131 @@
       background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(139, 92, 246, 0.18));
       border-color: var(--cyan);
     }
-    .s-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12.2px; font-weight: 700; margin-bottom: 3px; }
-    .s-sub { font-size: 11px; color: var(--muted); line-height: 1.32; margin-bottom: 6px; }
+    .s-head { display: flex; align-items: center; justify-content: space-between; gap: 5px; font-size: 11.6px; font-weight: 700; margin-bottom: 3px; }
+    .s-sub { font-size: 10.6px; color: var(--muted); line-height: 1.3; margin-bottom: 5px; }
     .s-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .tag {
-      font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; text-transform: uppercase;
-      font-family: ui-monospace, Consolas, monospace;
+      font-size: 9.5px; font-weight: 700; padding: 2px 6px; border-radius: 999px; text-transform: uppercase;
+      font-family: ui-monospace, Consolas, monospace; white-space: nowrap;
     }
     .mini-run {
-      padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(52, 211, 153, 0.5);
-      background: rgba(16, 185, 129, 0.16); color: #6ee7b7; font-size: 10.5px; font-weight: 700; cursor: pointer;
+      padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(52, 211, 153, 0.5);
+      background: rgba(16, 185, 129, 0.16); color: #6ee7b7; font-size: 10px; font-weight: 700; cursor: pointer;
     }
     .mini-run:hover { background: rgba(16, 185, 129, 0.3); }
 
-    .step-list { margin-top: 8px; border-top: 1px solid var(--border); padding-top: 8px; }
+    .step-list {
+      flex: 0 0 auto;
+      max-height: 195px;
+      overflow-y: auto;
+      margin-top: 7px;
+      border-top: 1px solid var(--border);
+      padding-top: 7px;
+    }
     .step-item {
-      display: flex; gap: 8px; padding: 5px 7px; border-radius: 7px; margin-bottom: 3px;
-      font-size: 11.5px; color: var(--muted); cursor: pointer;
+      display: flex; gap: 7px; padding: 4px 6px; border-radius: 7px; margin-bottom: 3px;
+      font-size: 10.8px; color: var(--muted); cursor: pointer; align-items: flex-start;
     }
     .step-item.active {
       background: rgba(56, 189, 248, 0.16); color: var(--text); font-weight: 600;
       border-left: 3px solid var(--cyan);
     }
     .step-num {
-      min-width: 18px; height: 18px; border-radius: 50%; background: rgba(148, 163, 184, 0.18);
-      display: grid; place-items: center; font-size: 10.5px; font-weight: 700;
+      min-width: 17px; height: 17px; border-radius: 50%; background: rgba(148, 163, 184, 0.18);
+      display: grid; place-items: center; font-size: 10px; font-weight: 700; flex-shrink: 0;
     }
     .step-item.active .step-num { background: var(--cyan); color: #04101f; }
 
-    .inspector-box {
-      padding: 10px 11px; border-radius: 10px;
-      background: rgba(9, 15, 29, 0.78); border: 1px solid rgba(148, 163, 184, 0.18);
-      margin-bottom: 10px;
+    .role-callout {
+      padding: 8px 10px; border-radius: 9px; margin-bottom: 8px;
+      font-size: 11px; line-height: 1.38;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(15, 23, 42, 0.8);
     }
-    .inspector-box h3 { font-size: 13px; font-weight: 700; margin-bottom: 4px; overflow-wrap: anywhere; }
-    .layer-pill { display: inline-block; font-size: 10.5px; padding: 2px 8px; border-radius: 999px; margin-bottom: 6px; font-weight: 600; }
-    .inspector-box p { font-size: 11.5px; color: #cbd5e1; line-height: 1.4; margin-bottom: 7px; }
+    .role-callout.dl { border-color: rgba(244, 63, 94, 0.45); background: rgba(244, 63, 94, 0.08); }
+    .role-callout.ml { border-color: rgba(251, 191, 36, 0.45); background: rgba(251, 191, 36, 0.08); }
+    .role-callout strong { display: block; margin-bottom: 2px; font-size: 11.2px; }
+
+    .inspector-box {
+      padding: 9px 10px; border-radius: 9px;
+      background: rgba(9, 15, 29, 0.78); border: 1px solid rgba(148, 163, 184, 0.18);
+      margin-bottom: 8px;
+    }
+    .inspector-box h3 { font-size: 12.2px; font-weight: 700; margin-bottom: 4px; overflow-wrap: anywhere; }
+    .layer-pill { display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 999px; margin-bottom: 5px; font-weight: 600; }
+    .inspector-box p { font-size: 11px; color: #cbd5e1; line-height: 1.38; margin-bottom: 6px; }
     .kv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
-    .kv { background: rgba(30, 41, 59, 0.55); border-radius: 7px; padding: 5px 7px; }
-    .kv .k { font-size: 10px; color: var(--muted); display: block; }
-    .kv .v { font-size: 11px; font-weight: 700; font-family: ui-monospace, Consolas, monospace; color: var(--text); overflow-wrap: anywhere; }
+    .kv { background: rgba(30, 41, 59, 0.55); border-radius: 6px; padding: 4px 6px; }
+    .kv .k { font-size: 9.5px; color: var(--muted); display: block; }
+    .kv .v { font-size: 10.5px; font-weight: 700; font-family: ui-monospace, Consolas, monospace; color: var(--text); overflow-wrap: anywhere; }
+
+    .assertions-box {
+      padding: 8px 9px; border-radius: 9px; margin-bottom: 8px;
+      background: rgba(6, 12, 26, 0.85); border: 1px solid rgba(56, 189, 248, 0.24);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .assert-row {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 6px;
+      font-size: 10.5px; padding: 3px 6px; border-radius: 6px;
+      background: rgba(15, 23, 42, 0.7); font-family: ui-monospace, Consolas, monospace;
+    }
+    .assert-row.pass { background: rgba(16, 185, 129, 0.14); color: #a7f3d0; border-left: 2.5px solid #34d399; }
+    .assert-row.fail { background: rgba(244, 63, 94, 0.16); color: #fecdd3; border-left: 2.5px solid #fb7185; }
+    .assert-row.pending { color: var(--muted); border-left: 2.5px solid #475569; }
+    .assert-val { font-weight: 700; white-space: nowrap; }
 
     .json-pre {
       font-family: ui-monospace, Consolas, monospace;
-      font-size: 10.5px;
-      line-height: 1.38;
-      max-height: 140px;
+      font-size: 10px;
+      line-height: 1.34;
+      max-height: 118px;
       overflow: auto;
       background: rgba(2, 6, 23, 0.85);
       border: 1px solid rgba(56, 189, 248, 0.22);
       border-radius: 8px;
-      padding: 7px 9px;
+      padding: 6px 8px;
       color: #a5f3fc;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       white-space: pre-wrap;
       word-break: break-word;
     }
     .event-log {
       font-family: ui-monospace, Consolas, monospace;
-      font-size: 10.8px; line-height: 1.42; max-height: 175px; overflow-y: auto;
+      font-size: 10.2px; line-height: 1.38; max-height: 120px; overflow-y: auto;
       background: rgba(3, 7, 18, 0.78); border: 1px solid rgba(148, 163, 184, 0.16);
-      border-radius: 9px; padding: 8px 9px;
+      border-radius: 8px; padding: 7px 8px;
     }
-    .log-line { margin-bottom: 4px; word-break: break-word; }
+    .log-line { margin-bottom: 3px; word-break: break-word; }
     .log-ts { color: #64748b; }
 
     footer {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 8px; padding: 9px 16px; background: var(--surface); border-top: 1px solid var(--border);
-      z-index: 20; font-size: 11.5px;
+      gap: 7px; padding: 8px 15px; background: var(--surface); border-top: 1px solid var(--border);
+      z-index: 20; font-size: 11px;
     }
-    .btn-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .btn-group { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
     button.ctrl {
-      padding: 5px 11px; border-radius: 8px; border: 1px solid var(--border);
-      background: rgba(15, 28, 52, 0.92); color: var(--text); font-size: 11.5px; font-weight: 600; cursor: pointer;
+      padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: rgba(15, 28, 52, 0.92); color: var(--text); font-size: 11px; font-weight: 600; cursor: pointer;
     }
     button.ctrl:hover { border-color: var(--cyan); background: rgba(14, 165, 233, 0.18); }
     button.ctrl.primary { background: linear-gradient(135deg, #0284c7, #6366f1); border-color: transparent; color: #fff; }
     button.ctrl.live-cta { background: linear-gradient(135deg, #059669, #0284c7); border-color: transparent; color: #fff; }
     button.ctrl.active { border-color: var(--emerald); color: var(--emerald); background: rgba(16, 185, 129, 0.14); }
-    .legend { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; color: var(--muted); }
+    button.ctrl.dl-focus { border-color: rgba(244, 63, 94, 0.5); color: #fda4af; }
+    button.ctrl.dl-focus.active { background: rgba(244, 63, 94, 0.24); color: #fff; border-color: #fb7185; }
+    button.ctrl.ml-focus { border-color: rgba(251, 191, 36, 0.5); color: #fde68a; }
+    button.ctrl.ml-focus.active { background: rgba(251, 191, 36, 0.22); color: #fff; border-color: #fbbf24; }
+    .legend { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; color: var(--muted); }
     .legend span { display: inline-flex; align-items: center; gap: 4px; }
     .hint {
-      position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
-      padding: 5px 13px; border-radius: 999px; background: rgba(6, 11, 22, 0.8);
-      border: 1px solid var(--border); font-size: 11.5px; color: var(--muted);
+      position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+      padding: 4px 12px; border-radius: 999px; background: rgba(6, 11, 22, 0.82);
+      border: 1px solid var(--border); font-size: 11px; color: var(--muted);
       pointer-events: none; z-index: 12; white-space: nowrap;
     }
     @media (max-width: 1120px) {
-      main { grid-template-columns: 245px 1fr; }
+      main { grid-template-columns: 270px 1fr; }
       .right-panel { display: none; }
     }
     @media (max-width: 720px) {
@@ -256,30 +344,40 @@
     <div class="brand">
       <div class="logo-badge">CLIA</div>
       <div>
-        <h1>CLIA Mini-SaaS — Démonstration 3D End-to-End avec Tests Live</h1>
-        <p>Multi-Locataires Facturation &amp; Comptabilité (Société E&amp;E · Télécom A · Restaurant B) · Zero-Trust · ML FinOps · DL ONNX</p>
+        <h1>CLIA Mini-SaaS — Studio 3D IA Bi-Modale (DL &amp; ML FinOps · 8 Tests Live)</h1>
+        <p>Multi-Locataires Facturation &amp; Comptabilité (Société E&amp;E · Télécom A · Restaurant B) · Deep Learning ONNX/DLP &amp; Machine Learning FinOps</p>
       </div>
     </div>
     <div class="kpi-strip">
       <a href="/demo" class="kpi" style="color:#38bdf8;text-decoration:none;border-color:rgba(56,189,248,0.45)">← Portail Métier (/demo)</a>
-      <div id="kpi-backend" class="kpi"><span class="dot" style="background:var(--amber)"></span>Connexion API…</div>
-      <div id="kpi-score" class="kpi"><span class="dot" style="background:var(--cyan)"></span>Tests Live : <strong>0 / 4</strong></div>
-      <div class="kpi"><span class="dot" style="background:var(--emerald)"></span>k3d : <strong>6 Charts · &lt; 3.5 Go RAM</strong></div>
-      <div class="kpi"><span class="dot" style="background:var(--violet)"></span>CI/Chaos : <strong>4/4 · 0 CVE</strong></div>
+      <div id="kpi-backend" class="kpi"><span class="dot" style="background:var(--amber)"></span>Connexion…</div>
+      <div id="kpi-score" class="kpi"><span class="dot" style="background:var(--cyan)"></span>Tests Live : <strong>0 / 8</strong></div>
+      <div id="kpi-dl-score" class="kpi dl-kpi"><span class="dot" style="background:#f43f5e"></span>DL : <strong>0/4</strong></div>
+      <div id="kpi-ml-score" class="kpi ml-kpi"><span class="dot" style="background:#fbbf24"></span>ML : <strong>0/4</strong></div>
+      <div class="kpi"><span class="dot" style="background:var(--emerald)"></span>k3d : <strong>6 Charts · &lt; 3.5 Go</strong></div>
     </div>
   </header>
 
   <main id="main-layout">
-    <!-- Left Panel: Live Test Scenarios + Stepper -->
+    <!-- Left Panel: Pillar Filters, 8 Live Tests & Pinned Stepper -->
     <aside class="panel left-panel">
       <div class="panel-title">
-        <span>Scénarios de Tests Live</span>
-        <span id="scenario-badge" style="color:var(--emerald)">4 E2E</span>
+        <span>Tests Live IA (DL &amp; ML)</span>
+        <span id="scenario-badge" style="color:var(--emerald)">4 DL · 4 ML</span>
       </div>
-      <button id="btn-run-all" class="run-all-btn">⚡ Lancer TOUS les Tests Live (4/4)</button>
-      <div id="scenario-buttons"></div>
+      <button id="btn-run-all" class="run-all-btn">⚡ Lancer TOUS les Tests Live (8/8)</button>
+      <div class="filter-row">
+        <button id="flt-all" class="pill-btn active" data-filter="all">Tous (8)</button>
+        <button id="flt-dl" class="pill-btn dl-btn" data-filter="dl">Deep Learning (4)</button>
+        <button id="flt-ml" class="pill-btn ml-btn" data-filter="ml">Machine Learning (4)</button>
+      </div>
+      <div class="suite-row">
+        <button id="btn-run-dl" class="pill-btn dl-btn">▶ Suite DL (4/4)</button>
+        <button id="btn-run-ml" class="pill-btn ml-btn">▶ Suite ML (4/4)</button>
+      </div>
+      <div id="scenario-buttons" class="scenario-scroll"></div>
       <div class="step-list">
-        <div class="panel-title" style="margin-bottom:5px">
+        <div class="panel-title" style="margin-bottom:4px">
           <span>Étapes du Flux Actif</span>
           <span id="step-progress" style="color:var(--emerald)">1 / 5</span>
         </div>
@@ -287,30 +385,36 @@
       </div>
     </aside>
 
-    <!-- Center Unobstructed 3D Stage -->
+    <!-- Center 3D Amphitheater Stage -->
     <div class="canvas-stage">
       <div id="live-banner" class="live-banner">
         <span id="banner-pill" class="http-pill" style="background:rgba(56,189,248,0.2);color:#38bdf8">PRÊT</span>
-        <span id="banner-text">Cliquez sur « Lancer TOUS les Tests Live » pour exécuter les 4 scénarios réels en 3D</span>
+        <span id="banner-text">Cliquez sur « Lancer TOUS les Tests Live (8/8) » pour démontrer en direct les 4 tests DL et les 4 tests ML FinOps</span>
       </div>
       <canvas id="scene3d"></canvas>
       <div class="hint">Glissez pour pivoter en 3D · Molette pour zoomer · Cliquez un bloc 3D pour l'inspecter</div>
     </div>
 
-    <!-- Right Panel: Live JSON Inspector + Real HTTP Telemetry -->
+    <!-- Right Panel: AI Role + Expected vs Observed Assertions + Live JSON -->
     <aside class="panel right-panel">
       <div class="panel-title">
-        <span>Inspecteur Temps Réel</span>
+        <span>Rôle IA &amp; Inspecteur Temps Réel</span>
         <span id="inspect-mode" style="color:var(--amber)">FLUX ACTIF</span>
       </div>
+      <div id="ai-role-callout" class="role-callout dl"></div>
       <div id="inspector-content" class="inspector-box"></div>
-      <div class="panel-title" style="margin-bottom:5px">
+      <div class="panel-title" style="margin-bottom:4px">
+        <span>Vérification Attendu vs Observé</span>
+        <span id="assert-summary" style="color:var(--muted)">En attente</span>
+      </div>
+      <div id="assertions-box" class="assertions-box"></div>
+      <div class="panel-title" style="margin-bottom:4px">
         <span>Réponse JSON Live du Backend</span>
         <span id="latency-badge" style="color:var(--cyan)">—</span>
       </div>
       <pre id="live-json" class="json-pre">En attente d'exécution d'un test live…</pre>
-      <div class="panel-title" style="margin-bottom:5px">
-        <span>Journal Live HTTP & CloudEvents</span>
+      <div class="panel-title" style="margin-bottom:4px">
+        <span>Journal Live HTTP &amp; CloudEvents</span>
         <span style="color:var(--emerald)">STREAM</span>
       </div>
       <div id="event-log" class="event-log"></div>
@@ -319,22 +423,23 @@
 
   <footer>
     <div class="btn-group">
-      <button id="btn-run-footer" class="ctrl live-cta">⚡ Tests Live (4/4)</button>
+      <button id="btn-run-footer" class="ctrl live-cta">⚡ Tests Live (8/8)</button>
       <button id="btn-play" class="ctrl primary">⏸ Pause</button>
       <button id="btn-next" class="ctrl">⏭ Étape</button>
       <button id="btn-speed" class="ctrl">⚡ 1.0×</button>
       <button id="btn-orbit" class="ctrl active">🌐 Orbite 3D : ON</button>
-      <button id="btn-cinema" class="ctrl">🎬 Plein écran 3D</button>
-      <button id="btn-cam-iso" class="ctrl">Iso 3D</button>
+      <button id="btn-cinema" class="ctrl">🎬 Plein écran</button>
+      <button id="btn-cam-iso" class="ctrl active">Iso 3D</button>
       <button id="btn-cam-top" class="ctrl">Plan</button>
-      <button id="btn-cam-ai" class="ctrl">Focus IA</button>
+      <button id="btn-cam-dl" class="ctrl dl-focus">🔬 Focus DL</button>
+      <button id="btn-cam-ml" class="ctrl ml-focus">📈 Focus ML</button>
     </div>
     <div class="legend">
       <span><i class="dot" style="background:#38bdf8"></i>Auth / API</span>
-      <span><i class="dot" style="background:#34d399"></i>Data / DL / PASS</span>
-      <span><i class="dot" style="background:#fbbf24"></i>ML FinOps</span>
+      <span><i class="dot" style="background:#f43f5e"></i>Deep Learning / DLP</span>
       <span><i class="dot" style="background:#c084fc"></i>HITL DL</span>
-      <span><i class="dot" style="background:#fb7185"></i>401/403 / DLP</span>
+      <span><i class="dot" style="background:#fbbf24"></i>ML FinOps / Drift</span>
+      <span><i class="dot" style="background:#34d399"></i>Stockage S3 / PASS</span>
     </div>
   </footer>
 </div>
@@ -345,86 +450,205 @@
   const ctx = canvas.getContext('2d');
 
   // =========================================================================
-  // 1. REAL 7-LAYER CLIA ARCHITECTURE IN 3D SPACE
+  // 1. 7-LAYER AMPHITHEATER 3D ARCHITECTURE (ZERO OVERLAP STAIRCASE)
   // =========================================================================
   const LAYERS = [
-    { id: 'edge', label: 'COUCHE 1-2 · LOCATAIRES (E&E · TÉLÉCOM A · RESTAURANT B), OIDC & EDGE ZERO-TRUST', y: 120, color: '#38bdf8', bounds: [-385, -240, 770, 175] },
-    { id: 'data', label: 'COUCHE 3-4 · STOCKAGE S3, BUS DLQ & DONNÉES ISOLÉES', y: 20, color: '#34d399', bounds: [-385, -45, 770, 185] },
-    { id: 'ai',   label: 'COUCHE 5-6 · DEEP LEARNING ONNX, DLP PII & ML FINOPS', y: -85, color: '#a78bfa', bounds: [-385, 160, 770, 190] },
-    { id: 'gov',  label: 'COUCHE 7 · OBSERVABILITÉ, OPENTOFU, CHAOS & GOUVERNANCE', y: -185, color: '#fbbf24', bounds: [-385, -240, 770, 590] }
+    { id: 'edge', label: 'COUCHE 1-2 · LOCATAIRES (E&E · TÉLÉCOM A · RESTO B) & EDGE ZERO-TRUST', y: 152, color: '#38bdf8', bounds: [-420, -275, 840, 140], pillar: 'shared' },
+    { id: 'data', label: 'COUCHE 3-4 · STOCKAGE S3 ILM, BUS RABBITMQ DLQ & POSTGRESQL FORCE RLS', y: 44, color: '#34d399', bounds: [-420, -95, 840, 150], pillar: 'shared' },
+    { id: 'ai',   label: 'COUCHE 5-6 · PILIER DEEP LEARNING (ONNX/DLP/HITL) & PILIER MACHINE LEARNING FINOPS', y: -66, color: '#a78bfa', bounds: [-420, 100, 840, 160], pillar: 'ai' },
+    { id: 'gov',  label: 'COUCHE 7 · OBSERVABILITÉ PROMETHEUS/DRIFT, OPENTOFU IAC & CHAOS 4/4', y: -178, color: '#fbbf24', bounds: [-420, 280, 840, 125], pillar: 'ml' }
   ];
 
   const NODES = {
-    tenant:   { id:'tenant', title:'E&E · Télécom A · Resto B', short:'Multi-Tenants', layer:'Locataires Isolés', x:-290, y:120, z:-155, w:110, h:40, d:64, color:'#38bdf8', ns:'tenant-societe-ee / tel / resto', ram:'3x 64Mi req', url:'NetworkPolicy BLOCK', desc:'3 espaces collaboratifs Facturation & Comptabilité isolés + onboarding dynamique à la volée (Cabinet Audit C).' },
-    keycloak: { id:'keycloak', title:'Keycloak 26 SSO', short:'OIDC / JWT', layer:'Identité Zero-Trust', x:-100, y:120, z:-155, w:96, h:42, d:64, color:'#60a5fa', ns:'platform-core', ram:'384-640 MiB', url:'auth.localtest.me/auth', desc:'OIDC PKCE + JWT signés embarquant tenant_id (societe-ee, telecom-a, restaurant-b), cost_center et rôles RBAC.' },
-    traefik:  { id:'traefik', title:'API Gateway 5.4', short:'HTTP Live', layer:'Edge & API REST', x:98, y:120, z:-155, w:110, h:44, d:66, color:'#0ea5e9', ns:'ai-platform', ram:'38 MiB (k3d)', url:'api.localtest.me/docs', desc:'Expose le Portail /demo, /documents/ingest, /hitl/resolve, /tenants/onboard, /finops/forecast et /chaos/audit.' },
-    kyverno:  { id:'kyverno', title:'Kyverno Enforce', short:'3 Policies', layer:'Admission K8s', x:298, y:120, z:-155, w:96, h:40, d:64, color:'#fb7185', ns:'kyverno', ram:'144 MiB (4 pods)', url:'Webhook Enforce', desc:'3 ClusterPolicies Enforce validées live : non-root, limits, labels FinOps et interdiction :latest.' },
-    minio:    { id:'minio', title:'MinIO S3 + ILM/R2', short:'Hot/Cold/Quar.', layer:'Stockage Objet', x:-230, y:20, z:45, w:112, h:44, d:68, color:'#10b981', ns:'platform-data', ram:'256-512 MiB', url:'minio.localtest.me', desc:'Buckets par locataire (Hot, Warm, Cold, Quarantine), ILM ML (-26 % à -33 %) et sync DR Cloudflare R2.' },
-    rabbitmq: { id:'rabbitmq', title:'RabbitMQ + DLQ', short:'4 Files AMQP', layer:'Bus Événementiel', x:0, y:20, z:45, w:112, h:42, d:66, color:'#2dd4bf', ns:'platform-data', ram:'147 MiB réel', url:'clia.events / clia.dlq', desc:'4 files actives (dl.ingest, dl.hitl.review, finops.anomalies, clia.dlq) — 0 % perte Chaos S3.' },
-    postgres: { id:'postgres', title:'PostgreSQL 16 RLS', short:'FORCE RLS', layer:'Base Relationnelle', x:230, y:20, z:45, w:112, h:44, d:68, color:'#34d399', ns:'platform-core', ram:'256-512 MiB', url:'societe-ee:1 / resto:0', desc:'Isolation moteur SQL prouvée en direct : chaque société ne voit que ses propres pièces comptables sous FORCE RLS.' },
-    dl_onnx:  { id:'dl_onnx', title:'DL ONNX + DLP', short:'RGPD / 09-08', layer:'Pilier Deep Learning', x:-230, y:-85, z:255, w:116, h:44, d:68, color:'#f43f5e', ns:'ai-platform', ram:'-74,74 % poids', url:'CIN + IBAN MA 28c', desc:'Classification Facturation/Comptabilité, extraction HT/TTC/TVA/ICE, scanner PII 09-08 et quantification ONNX INT8.' },
-    ml_finops:{ id:'ml_finops', title:'ML FinOps Engine', short:'AE + J+30 + S3', layer:'Pilier Machine Learning', x:0, y:-85, z:255, w:116, h:44, d:68, color:'#fbbf24', ns:'finops-ml', ram:'0.246 ms inf.', url:'F1>=0.85 · MAPE 4.5%', desc:'Autoencoder anti-Noisy Neighbor (Télécom A), Forecast J+30 OpenTofu P95×1.20 et Tiering S3 RFM (Restaurant B -32,7 %).' },
-    hitl:     { id:'hitl', title:'File HITL DL', short:'dl.hitl.review', layer:'Revue Incertitude DL', x:230, y:-85, z:255, w:112, h:44, d:66, color:'#c084fc', ns:'ai-platform', ram:'p_max < 0.80', url:'H_norm > 0.45', desc:'Route tout ticket/scan ambigu vers dl.hitl.review (CloudEvent clia.dl.hitl.review.v1) pour arbitrage humain.' },
-    obs:      { id:'obs', title:'Prometheus + Grafana', short:'3 Dashboards', layer:'Observabilité & OpenCost', x:-185, y:-185, z:50, w:118, h:40, d:68, color:'#f59e0b', ns:'monitoring', ram:'1.28 Go lim.', url:'grafana.localtest.me', desc:'3 dashboards CLIA auto-provisionnés (FinOps/S3, DL/DLP/ONNX, SRE/Noisy Neighbor) + Drift KS/PSI Evidently.' },
-    iac_jira: { id:'iac_jira', title:'OpenTofu + CI/CD', short:'4/4 Chaos PASS', layer:'IaC, Chaos & Agile', x:185, y:-185, z:50, w:118, h:40, d:68, color:'#818cf8', ns:'GitHub + OpenTofu', ram:'0 € Free Tier', url:'4/4 Chaos PASS', desc:'Module déclaratif multi-tenant OpenTofu (E&E, Télécom A, Restaurant B + onboarding), CI Trivy 0 CVE & 4/4 Chaos.' }
+    tenant:   { id:'tenant', title:'E&E · Télécom A · Resto B', short:'Multi-Tenants', layer:'Locataires Isolés', pillar:'shared', x:-320, y:152, z:-205, w:112, h:38, d:62, color:'#38bdf8', ns:'tenant-societe-ee / tel / resto', ram:'3x 64Mi req', url:'NetworkPolicy BLOCK', desc:'3 espaces collaboratifs Facturation & Comptabilité isolés + onboarding dynamique à la volée (Cabinet Audit C).' },
+    keycloak: { id:'keycloak', title:'Keycloak 26 SSO', short:'OIDC / JWT RBAC', layer:'Identité Zero-Trust', pillar:'shared', x:-108, y:152, z:-205, w:98, h:38, d:62, color:'#60a5fa', ns:'platform-core', ram:'384-640 MiB', url:'auth.localtest.me/auth', desc:'OIDC PKCE + JWT signés embarquant tenant_id, cost_center et rôles RBAC (tenant_user vs finops_admin).' },
+    traefik:  { id:'traefik', title:'API Gateway 5.4', short:'HTTP Live + SSE', layer:'Edge & API REST', pillar:'shared', x:108, y:152, z:-205, w:108, h:40, d:62, color:'#0ea5e9', ns:'ai-platform', ram:'38 MiB (k3d)', url:'api.localtest.me/docs', desc:'Expose /demo, /3d, /documents/ingest, /hitl/resolve, /dl/benchmark, /finops/*, /events/stream et /chaos/audit.' },
+    kyverno:  { id:'kyverno', title:'Kyverno Enforce', short:'3 Policies', layer:'Admission K8s', pillar:'shared', x:320, y:152, z:-205, w:98, h:38, d:62, color:'#fb7185', ns:'kyverno', ram:'144 MiB (4 pods)', url:'Webhook Enforce', desc:'3 ClusterPolicies Enforce validées live : non-root, limits, labels FinOps et interdiction :latest.' },
+
+    minio:    { id:'minio', title:'MinIO S3 + ILM/R2', short:'Hot/Warm/Cold/Q.', layer:'Stockage Objet', pillar:'both', x:-270, y:44, z:-20, w:114, h:42, d:66, color:'#10b981', ns:'platform-data', ram:'256-512 MiB', url:'minio.localtest.me', desc:'Buckets par locataire (Hot, Warm, Cold, Quarantine), ILM ML (-26 % à -32,7 %) et sync DR Cloudflare R2.' },
+    rabbitmq: { id:'rabbitmq', title:'RabbitMQ + DLQ', short:'4 Files AMQP', layer:'Bus Événementiel', pillar:'both', x:0, y:44, z:-20, w:112, h:40, d:64, color:'#2dd4bf', ns:'platform-data', ram:'147 MiB réel', url:'clia.events / clia.dlq', desc:'4 files actives (dl.ingest, dl.hitl.review, finops.anomalies, clia.dlq) — 0 % perte Chaos S3.' },
+    postgres: { id:'postgres', title:'PostgreSQL 16 RLS', short:'FORCE RLS', layer:'Base Relationnelle', pillar:'both', x:270, y:44, z:-20, w:114, h:42, d:66, color:'#34d399', ns:'platform-core', ram:'256-512 MiB', url:'FORCE RLS 100%', desc:'Isolation moteur SQL prouvée en direct : chaque entreprise ne voit que ses propres pièces comptables sous FORCE RLS.' },
+
+    dl_onnx:  { id:'dl_onnx', title:'DL ONNX + DLP', short:'RGPD 09-08 · INT8', layer:'Pilier Deep Learning', pillar:'dl', x:-280, y:-66, z:180, w:120, h:44, d:68, color:'#f43f5e', ns:'ai-platform', ram:'-74,74 % poids', url:'Fidelity 0.99988', desc:'Classification Facturation/Comptabilité (PDF/OCR), extraction HT/TTC/TVA/ICE, scanner PII 09-08 (CIN, IBAN MA) et quantification CPU ONNX INT8.' },
+    hitl:     { id:'hitl', title:'File HITL DL', short:'dl.hitl.review', layer:'Pilier Deep Learning', pillar:'dl', x:0, y:-66, z:180, w:114, h:42, d:66, color:'#c084fc', ns:'ai-platform', ram:'p_max < 0.80', url:'H_norm > 0.45', desc:'Routage d\'incertitude Deep Learning : tout scan ambigu émet un CloudEvent clia.dl.hitl.review.v1 pour arbitrage DAF/Conformité.' },
+    ml_finops:{ id:'ml_finops', title:'ML FinOps Engine', short:'AE · J+30 · S3 RFM', layer:'Pilier Machine Learning', pillar:'ml', x:280, y:-66, z:180, w:124, h:44, d:68, color:'#fbbf24', ns:'finops-ml', ram:'1.39 ms inf.', url:'F1 0.873 · MAPE 4.5%', desc:'Autoencoder anti-Noisy Neighbor (PR-AUC 1.0), Forecast J+30 OpenTofu P95×1.20, Tiering S3 RFM (-32,7 % Resto B) et contrôle auto FinOps.' },
+
+    obs:      { id:'obs', title:'Prometheus + Grafana', short:'3 Dashboards · Drift', layer:'Observabilité & Drift ML', pillar:'ml', x:-195, y:-178, z:340, w:126, h:40, d:66, color:'#f59e0b', ns:'monitoring', ram:'1.28 Go lim.', url:'KS + PSI Drift', desc:'3 dashboards Grafana CLIA, OpenCost FOCUS et surveillance statistique Data Drift (KS + PSI) détectant les dérives +90 %.' },
+    iac_jira: { id:'iac_jira', title:'OpenTofu + CI/CD', short:'4/4 Chaos · 0 CVE', layer:'IaC, FinOps & Résilience', pillar:'ml', x:195, y:-178, z:340, w:124, h:40, d:66, color:'#818cf8', ns:'OpenTofu + GitHub', ram:'0 € Free Tier', url:'apply-rightsizing', desc:'Applique les quotas Right-Sizing ML OpenTofu, provisionne de nouveaux locataires en direct et exécute les 4 scénarios Chaos S1–S4.' }
   };
 
   // =========================================================================
-  // 2. FOUR LIVE END-TO-END TEST SCENARIOS (WIRED TO REAL HTTP API)
+  // 2. EIGHT LIVE E2E TESTS (4 DEEP LEARNING + 4 MACHINE LEARNING FINOPS)
   // =========================================================================
   const SCENARIOS = [
     {
-      id: 'live-dl',
-      name: '1. Auth 401 + Facture Société E&E',
-      badge: 'LIVE E2E',
-      color: '#34d399',
-      summary: 'Test réel 401 sans JWT → JWT Société E&E → Ingestion facture B2B → Classification DL (STORE_CLASSIFIED).',
+      id: 'dl-1',
+      pillar: 'dl',
+      name: 'DL-1 · Classification & Extraction Comptable (E&E)',
+      badge: 'DL · COMPTA',
+      color: '#f43f5e',
+      aiRole: 'Deep Learning Multimodal : classe automatiquement les factures B2B (PDF/OCR), extrait montants TTC/TVA et ICE marocain (15 car.) puis tague le stockage S3 sans règle statique rigide.',
+      summary: 'Auth 401/200 → Facture E&E FAC-2026-3099 (60 000 MAD, ICE) → STORE_CLASSIFIED dans tenant-societe-ee-hot.',
+      expectedPreview: [
+        'GET /whoami sans JWT → HTTP 401',
+        'remediation_action == STORE_CLASSIFIED',
+        'domain_label == Facturation & conf >= 0.80',
+        'amount_ttc == 60000 MAD & ICE == 001528941000042',
+        'target_bucket == tenant-societe-ee-hot'
+      ],
       steps: [
         { from: 'tenant', to: 'traefik', color: '#fb7185', label: 'GET /api/v1/whoami sans JWT → HTTP 401', event: 'zero_trust.whoami_no_jwt' },
-        { from: 'tenant', to: 'keycloak', color: '#38bdf8', label: 'Émission JWT signé tenant=societe-ee (cc-ee-01)', event: 'oidc.dev_jwt.issued' },
-        { from: 'keycloak', to: 'traefik', color: '#38bdf8', label: 'POST /api/v1/documents/ingest (facture B2B E&E)', event: 'api.ingest.clean_invoice' },
-        { from: 'traefik', to: 'dl_onnx', color: '#10b981', label: 'Classification DL Facturation + extraction TTC/ICE', event: 'dl.classify -> STORE_CLASSIFIED' },
-        { from: 'dl_onnx', to: 'minio', color: '#34d399', label: 'Stockage tagué S3 (tenant-societe-ee-hot) + RLS', event: 's3.hot.stored {tenant:"societe-ee"}' }
+        { from: 'tenant', to: 'keycloak', color: '#38bdf8', label: 'Vérification JWT signé Société E&E (cc-ee-01)', event: 'oidc.jwt.verified' },
+        { from: 'keycloak', to: 'traefik', color: '#38bdf8', label: 'POST /api/v1/documents/ingest (FAC-2026-3099)', event: 'api.ingest.invoice_b2b' },
+        { from: 'traefik', to: 'dl_onnx', color: '#f43f5e', label: 'Classification DL Facturation + extraction 60 000 MAD & ICE', event: 'dl.classify -> STORE_CLASSIFIED' },
+        { from: 'dl_onnx', to: 'minio', color: '#34d399', label: 'Stockage tagué tenant-societe-ee-hot + PostgreSQL RLS', event: 's3.hot.stored {status:"classified"}' }
       ]
     },
     {
-      id: 'live-dlp',
-      name: '2. DLP Télécom A + HITL Resto B & 403',
-      badge: 'ZERO-TRUST',
+      id: 'dl-2',
+      pillar: 'dl',
+      name: 'DL-2 · Scanner DLP 09-08 & Quarantaine (Télécom A)',
+      badge: 'DL · DLP C3',
       color: '#fb7185',
-      summary: 'PII CIN+IBAN Télécom A → Quarantaine S3 ; ticket ambigu Restaurant B → HITL DL ; accès croisé → 403.',
+      aiRole: 'Deep Learning + DLP Souverain (RGPD / Loi 09-08) : inspecte les contrats OCR, détecte CIN marocaine, IBAN MA (28 car.) et +212, anonymise le texte et confine en quarantaine C3.',
+      summary: 'Contrat OCR Télécom A (CIN + IBAN MA + Tel) → Quarantaine C3 + rédaction PII + blocage cross-tenant 403.',
+      expectedPreview: [
+        'pii_types inclut CIN_MAROC, RIB_IBAN, PHONE_MA',
+        'quarantined == true & sensitivity == C3',
+        'target_bucket == tenant-telecom-a-quarantine',
+        'redacted_preview masque CIN & IBAN MA',
+        'Accès croisé Restaurant B → E&E : HTTP 403'
+      ],
       steps: [
-        { from: 'tenant', to: 'traefik', color: '#fb7185', label: 'Upload contrat PII Télécom A (CIN + IBAN MA 28c)', event: 'api.ingest.pii_payload' },
-        { from: 'traefik', to: 'dl_onnx', color: '#f43f5e', label: 'DLP détecte PII C3 (RGPD / Loi 09-08)', event: 'dlp.detected {CIN, IBAN_MA}' },
-        { from: 'dl_onnx', to: 'minio', color: '#fb7185', label: 'Confinement bucket tenant-telecom-a-quarantine', event: 's3.quarantine {sensitivity:"C3"}' },
-        { from: 'dl_onnx', to: 'hitl', color: '#c084fc', label: 'Ticket ambigu Restaurant B → file dl.hitl.review', event: 'dl.hitl.review {routed:true}' },
-        { from: 'tenant', to: 'traefik', color: '#f43f5e', label: 'GET /tenants/societe-ee/context par Restaurant B → 403', event: 'zero_trust.cross_tenant -> 403' }
+        { from: 'tenant', to: 'traefik', color: '#fb7185', label: 'Upload contrat OCR Télécom A (CIN + IBAN MA + Tel)', event: 'api.ingest.pii_ocr' },
+        { from: 'traefik', to: 'dl_onnx', color: '#f43f5e', label: 'Scanner DLP 09-08 : détection CIN, IBAN MA & +212', event: 'dlp.pii_detected {C3}' },
+        { from: 'dl_onnx', to: 'minio', color: '#fb7185', label: 'Confinement atomique → tenant-telecom-a-quarantine', event: 's3.quarantine {quarantined:true}' },
+        { from: 'tenant', to: 'traefik', color: '#f43f5e', label: 'GET /tenants/societe-ee/context (resto-b) → HTTP 403', event: 'zero_trust.cross_tenant -> 403' }
       ]
     },
     {
-      id: 'live-finops',
-      name: '3. ML FinOps Télécom A & S3 Resto B',
-      badge: 'FINOPS ML',
+      id: 'dl-3',
+      pillar: 'dl',
+      name: 'DL-3 · Incertitude HITL DL & Arbitrage (Restaurant B)',
+      badge: 'DL · HITL',
+      color: '#c084fc',
+      aiRole: 'Supervision Humaine d\'Incertitude DL : lorsque la confiance p_max < 0.80 ou l\'entropie H_norm > 0.45 sur un ticket scanné flou, le modèle émet un CloudEvent dl.hitl.review avant validation humaine.',
+      summary: 'Ticket ambigu Resto B → CloudEvent dl.hitl.review → blocage cross-tenant 403 → arbitrage APPROVED (200).',
+      expectedPreview: [
+        'remediation_action == HITL_REVIEW (conf < 0.80)',
+        'hitl_cloudevent.type == clia.dl.hitl.review.v1',
+        'Arbitrage inter-locataire (E&E) → HTTP 403',
+        'Arbitrage Restaurant B → STORE_CLASSIFIED & VALIDEE'
+      ],
+      steps: [
+        { from: 'traefik', to: 'dl_onnx', color: '#f43f5e', label: 'Scan ambigu Restaurant B (420 MAD) → p_max < 0.80', event: 'dl.uncertainty_detected' },
+        { from: 'dl_onnx', to: 'hitl', color: '#c084fc', label: 'Publication CloudEvent clia.dl.hitl.review.v1', event: 'cloudevent.dl.hitl.review' },
+        { from: 'tenant', to: 'hitl', color: '#fb7185', label: 'POST /hitl/{id}/resolve par Société E&E → HTTP 403', event: 'hitl.cross_tenant -> 403' },
+        { from: 'hitl', to: 'minio', color: '#34d399', label: 'Arbitrage APPROVED (Resto B) → STORE_CLASSIFIED', event: 'hitl.resolved -> VALIDEE_COMPTA' }
+      ]
+    },
+    {
+      id: 'dl-4',
+      pillar: 'dl',
+      name: 'DL-4 · Quantification CPU FP32 → ONNX INT8',
+      badge: 'DL · INT8',
+      color: '#f43f5e',
+      aiRole: 'Sobriété Deep Learning sur CPU : la quantification symétrique par canal FP32 → ONNX INT8 réduit l\'empreinte mémoire des poids de -74,74 % tout en conservant 99,988 % de fidélité cosinus sans GPU.',
+      summary: 'GET /api/v1/dl/benchmark : compression poids >= 70 % (-74,74 %), fidélité cosinus >= 0.99 et coût CPU minimal.',
+      expectedPreview: [
+        'weight_memory_reduction_pct >= 70.0 % (74.74 %)',
+        'int8_weight_kb < 450 Ko (392.02 vs 1552 Ko)',
+        'logit_cosine_fidelity >= 0.99 (0.99988)',
+        'Coût CPU / 10 000 factures < $0.001'
+      ],
+      steps: [
+        { from: 'traefik', to: 'dl_onnx', color: '#f43f5e', label: 'GET /api/v1/dl/benchmark (batch 64 docs CPU)', event: 'onnx.benchmark.run' },
+        { from: 'dl_onnx', to: 'dl_onnx', color: '#c084fc', label: 'Compression poids FP32 (1552 Ko) → INT8 (392 Ko)', event: 'onnx.weight_reduction -74.74%' },
+        { from: 'dl_onnx', to: 'obs', color: '#34d399', label: 'Fidélité cosinus 0.99988 & coût CPU validés FinOps', event: 'onnx.fidelity >= 0.99' }
+      ]
+    },
+    {
+      id: 'ml-1',
+      pillar: 'ml',
+      name: 'ML-1 · Anti-Noisy Neighbor (3 Modèles) & Pic Télécom A',
+      badge: 'ML · AE ONNX',
       color: '#fbbf24',
-      summary: 'GET /tenants/telecom-a/finops/forecast (200 OK : MAPE, J+30, OpenTofu) + accès Restaurant B → HTTP 403.',
+      aiRole: 'Machine Learning Anti-Noisy Neighbor : benchmarke 3 modèles non supervisés (IsolationForest, LOF, Autoencoder ONNX) sur 4 320 h et promeut l\'Autoencoder pour isoler les pics de facturation Télécom A.',
+      summary: 'GET /finops/anomalies (autoencoder_onnx F1=0.8732, PR-AUC=1.0) + simulation pic CPU Télécom A (voisins isolés).',
+      expectedPreview: [
+        'promoted_model == autoencoder_onnx',
+        'promoted_f1 >= 0.85 (0.8732) & PR-AUC >= 0.95 (1.0)',
+        'FPR Autoencoder < 1.0 % (0.61 %)',
+        'CloudEvent clia.finops.anomaly.v1 valide',
+        '100 % voisins (E&E, Resto B) : ISOLATED_STABLE'
+      ],
       steps: [
-        { from: 'obs', to: 'ml_finops', color: '#fbbf24', label: 'Calcul Forecast J+30 + Right-Sizing P95×1.20', event: 'ml.finops.compute' },
-        { from: 'traefik', to: 'ml_finops', color: '#34d399', label: 'GET /tenants/telecom-a/finops/forecast → 200 OK', event: 'finops.forecast -> 200 OK' },
-        { from: 'ml_finops', to: 'minio', color: '#10b981', label: 'Plan Tiering S3 Hot/Warm/Cold (RFM ML)', event: 'ml.s3_tiering {roc_auc>=0.80}' },
-        { from: 'tenant', to: 'traefik', color: '#fb7185', label: 'GET /tenants/telecom-a/finops/forecast (resto-b) → 403', event: 'cross_tenant.finops -> 403' }
+        { from: 'obs', to: 'ml_finops', color: '#fbbf24', label: 'Benchmark 3 modèles ML (IF vs LOF vs Autoencoder)', event: 'ml.benchmark.3_models' },
+        { from: 'ml_finops', to: 'rabbitmq', color: '#f59e0b', label: 'Simulation pic fin de mois Télécom A → CloudEvent', event: 'clia.finops.anomaly.v1' },
+        { from: 'rabbitmq', to: 'kyverno', color: '#34d399', label: 'Vérification isolation voisins : E&E & Resto B STABLES', event: 'neighbors -> ISOLATED_STABLE' }
       ]
     },
     {
-      id: 'live-chaos',
-      name: '4. Audit Chaos 4/4 & Panorama',
-      badge: 'CHAOS 4/4',
-      color: '#38bdf8',
-      summary: 'GET /api/v1/chaos/audit exécute en direct les 4 scénarios Chaos S1–S4 + Panorama 3D complet.',
+      id: 'ml-2',
+      pillar: 'ml',
+      name: 'ML-2 · Prévision J+30, RBAC & Right-Sizing Live (E&E)',
+      badge: 'ML · J+30',
+      color: '#f59e0b',
+      aiRole: 'Machine Learning Prédictif & Auto-Contrôle OpenTofu : HistGradientBoostingRegressor quantile (p05/p50/p95) prédit le budget J+30 (MAPE ~4,5 %) et applique le Right-Sizing P95×1,20 sous contrôle RBAC.',
+      summary: 'Forecast J+30 E&E + blocages 403 (cross-tenant & Comptable junior) + apply-rightsizing DAF (375m / 398Mi).',
+      expectedPreview: [
+        'backtest_mape_pct <= 15.0 % (4.62 %) & 30 jours',
+        'Forecast cross-tenant (Resto B → Télécom A) : 403',
+        'apply-rightsizing par Comptable junior : HTTP 403',
+        'apply-rightsizing par DAF : APPLIED (375m / 398Mi)',
+        'updated_opentofu_hcl & réduction coût confirmés'
+      ],
       steps: [
-        { from: 'tenant', to: 'kyverno', color: '#fb7185', label: 'Chaos S1 — Onboarding OpenTofu & Kyverno Enforce', event: 'chaos.S1 -> PASS' },
-        { from: 'rabbitmq', to: 'dl_onnx', color: '#f43f5e', label: 'Chaos S2 — DL Multimodal, DLP PII & Routage HITL DL', event: 'chaos.S2 -> PASS' },
-        { from: 'minio', to: 'rabbitmq', color: '#2dd4bf', label: 'Chaos S3 — Panne Worker DL & DLQ (0 % perte)', event: 'chaos.S3 -> PASS' },
-        { from: 'ml_finops', to: 'iac_jira', color: '#fbbf24', label: 'Chaos S4 — Noisy Neighbor → Pipeline ML FinOps complet', event: 'chaos.S4 -> PASS' }
+        { from: 'obs', to: 'ml_finops', color: '#fbbf24', label: 'GET /tenants/societe-ee/finops/forecast (IC 90 %)', event: 'ml.forecast.j30' },
+        { from: 'tenant', to: 'traefik', color: '#fb7185', label: 'Cross-tenant & RBAC junior apply-rightsizing → 403', event: 'rbac_zerotrust -> 403' },
+        { from: 'traefik', to: 'ml_finops', color: '#34d399', label: 'POST /apply-rightsizing (DAF) → CPU 375m / RAM 398Mi', event: 'finops.rightsizing -> APPLIED' },
+        { from: 'ml_finops', to: 'iac_jira', color: '#818cf8', label: 'HCL OpenTofu actualisé & coût J+30 abaissé (-$3.18/m)', event: 'opentofu.hcl.updated' }
+      ]
+    },
+    {
+      id: 'ml-3',
+      pillar: 'ml',
+      name: 'ML-3 · Tiering S3 RFM & Application ILM Live',
+      badge: 'ML · S3 ILM',
+      color: '#34d399',
+      aiRole: 'Machine Learning Stockage Objet (RFM) : HistGradientBoostingClassifier prédit la probabilité de ré-accès à 30 j et déplace automatiquement les archives froides (tickets Z, bilans) vers S3 Warm/Cold.',
+      summary: 'Tiering S3 ML Resto B (-32,67 %, ROC-AUC 0.8764) + POST /apply-s3-tiering live sur Société E&E (-23,91 %).',
+      expectedPreview: [
+        's3_tiering_summary.roc_auc >= 0.80 (0.8764)',
+        's3_tiering_summary.brier_score <= 0.20 (0.1433)',
+        'Économie ILM Restaurant B >= 25.0 % (32.67 %)',
+        'apply-s3-tiering (E&E) → ILM_APPLIED (-23.91 %)'
+      ],
+      steps: [
+        { from: 'obs', to: 'ml_finops', color: '#fbbf24', label: 'Évaluation HistGradientBoosting RFM (600 objets S3)', event: 'ml.s3_rfm.evaluate' },
+        { from: 'ml_finops', to: 'minio', color: '#10b981', label: 'Plan ILM Restaurant B : -32,67 % (ROC-AUC 0.8764)', event: 's3.ilm.resto_b -32.67%' },
+        { from: 'traefik', to: 'minio', color: '#34d399', label: 'POST /apply-s3-tiering (E&E) → tenant-societe-ee-cold', event: 's3.ilm -> ILM_APPLIED' }
+      ]
+    },
+    {
+      id: 'ml-4',
+      pillar: 'ml',
+      name: 'ML-4 · Data Drift (KS + PSI) & Audit Chaos 4/4',
+      badge: 'ML · DRIFT',
+      color: '#38bdf8',
+      aiRole: 'Gouvernance MLOps & Résilience : contrôle en continu la stabilité statistique des features FinOps (tests Kolmogorov-Smirnov & PSI), détecte toute dérive +90 % et vérifie 4/4 scénarios Chaos.',
+      summary: 'GET /finops/drift (stable) vs ?inject_drift=true (SEVERE) + GET /chaos/audit (4/4 PASS, 0 % perte DLQ).',
+      expectedPreview: [
+        'Fenêtre normale : dataset_drift_detected == false',
+        'Injection +90 % : dataset_drift_detected == true',
+        'drifted_feature_share >= 0.50 & CPU == SEVERE',
+        'Audit Chaos : 4 / 4 PASS (0.0 % perte DLQ)'
+      ],
+      steps: [
+        { from: 'obs', to: 'ml_finops', color: '#34d399', label: 'GET /api/v1/finops/drift (fenêtre normale STABLE)', event: 'drift.normal -> STABLE' },
+        { from: 'obs', to: 'ml_finops', color: '#fb7185', label: 'GET /finops/drift?inject_drift=true → DRIFT SEVERE', event: 'drift.injected -> SEVERE' },
+        { from: 'minio', to: 'rabbitmq', color: '#2dd4bf', label: 'Chaos S1–S3 : Zero-Trust, DLP & DLQ (0 % perte)', event: 'chaos.S1_S3 -> PASS' },
+        { from: 'ml_finops', to: 'iac_jira', color: '#fbbf24', label: 'Chaos S4 : Pipeline ML FinOps complet → 4/4 PASS', event: 'chaos.audit -> 4/4 PASS' }
       ]
     }
   ];
@@ -439,9 +663,9 @@
   ];
 
   // =========================================================================
-  // 3. STATE, LIVE BACKEND DETECTION & REAL HTTP ENGINE
+  // 3. STATE, FILTERING & LIVE HTTP VERIFICATION ENGINE
   // =========================================================================
-  const cam = { yaw:-0.56, pitch:0.44, targetYaw:-0.56, targetPitch:0.44, zoom:1.0, targetZoom:1.0, autoOrbit:true, dragging:false, lastX:0, lastY:0 };
+  const cam = { yaw:-0.42, pitch:0.46, targetYaw:-0.42, targetPitch:0.46, zoom:0.94, targetZoom:0.94, autoOrbit:true, dragging:false, lastX:0, lastY:0 };
   const state = {
     scenarioIdx: 0,
     stepIdx: 0,
@@ -450,24 +674,31 @@
     speed: 1.0,
     selectedNodeId: null,
     hoveredNodeId: null,
+    activeFilter: 'all',  // 'all' | 'dl' | 'ml'
+    pillarFocus: 'all',   // 'all' | 'dl' | 'ml'
     time: 0,
     backendOnline: false,
     tokens: null,
+    usersByTenant: {},
     runningLive: false,
-    scenarioResults: {}, // id -> {status: 'PASS'|'FAIL', ms: number}
-    livePulses: [] // [{from, to, color, t}]
+    scenarioResults: {},  // id -> {status:'PASS'|'FAIL', ms, checks:[{label, expected, actual, passed}]}
+    livePulses: []
   };
 
   let projectedHitboxes = [];
 
-  // UI elements
   const kpiBackendEl = document.getElementById('kpi-backend');
   const kpiScoreEl = document.getElementById('kpi-score');
+  const kpiDlScoreEl = document.getElementById('kpi-dl-score');
+  const kpiMlScoreEl = document.getElementById('kpi-ml-score');
   const scenarioButtonsEl = document.getElementById('scenario-buttons');
   const stepItemsEl = document.getElementById('step-items');
   const stepProgressEl = document.getElementById('step-progress');
+  const aiRoleEl = document.getElementById('ai-role-callout');
   const inspectorEl = document.getElementById('inspector-content');
   const inspectModeEl = document.getElementById('inspect-mode');
+  const assertionsBoxEl = document.getElementById('assertions-box');
+  const assertSummaryEl = document.getElementById('assert-summary');
   const eventLogEl = document.getElementById('event-log');
   const liveJsonEl = document.getElementById('live-json');
   const latencyBadgeEl = document.getElementById('latency-badge');
@@ -475,7 +706,12 @@
   const bannerTextEl = document.getElementById('banner-text');
   const btnRunAll = document.getElementById('btn-run-all');
   const btnRunFooter = document.getElementById('btn-run-footer');
+  const btnRunDl = document.getElementById('btn-run-dl');
+  const btnRunMl = document.getElementById('btn-run-ml');
 
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
   function hexToRgba(hex, alpha) {
     const n = parseInt(hex.replace('#', ''), 16);
     return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
@@ -490,9 +726,9 @@
     const ts = new Date().toTimeString().slice(0, 8);
     const div = document.createElement('div');
     div.className = 'log-line';
-    div.innerHTML = `<span class="log-ts">[${ts}]</span> <span style="color:${color}">${msg}</span>`;
+    div.innerHTML = `<span class="log-ts">[${ts}]</span> <span style="color:${color}">${esc(msg)}</span>`;
     eventLogEl.prepend(div);
-    while (eventLogEl.children.length > 35) eventLogEl.removeChild(eventLogEl.lastChild);
+    while (eventLogEl.children.length > 45) eventLogEl.removeChild(eventLogEl.lastChild);
   }
 
   function setBanner(pillText, pillColor, message) {
@@ -504,9 +740,20 @@
 
   function updateScoreboard() {
     const total = SCENARIOS.length;
-    const passed = Object.values(state.scenarioResults).filter(r => r.status === 'PASS').length;
-    kpiScoreEl.innerHTML = `<span class="dot" style="background:${passed === total ? 'var(--emerald)' : 'var(--cyan)'}"></span>Tests Live : <strong>${passed} / ${total} ${passed === total ? 'PASS' : ''}</strong>`;
+    const dlSc = SCENARIOS.filter(s => s.pillar === 'dl');
+    const mlSc = SCENARIOS.filter(s => s.pillar === 'ml');
+    const passed = SCENARIOS.filter(s => state.scenarioResults[s.id]?.status === 'PASS').length;
+    const dlPass = dlSc.filter(s => state.scenarioResults[s.id]?.status === 'PASS').length;
+    const mlPass = mlSc.filter(s => state.scenarioResults[s.id]?.status === 'PASS').length;
+
+    kpiScoreEl.innerHTML = `<span class="dot" style="background:${passed === total ? 'var(--emerald)' : 'var(--cyan)'}"></span>Tests Live : <strong>${passed} / ${total}${passed === total ? ' PASS' : ''}</strong>`;
     kpiScoreEl.classList.toggle('pass', passed === total);
+
+    kpiDlScoreEl.innerHTML = `<span class="dot" style="background:${dlPass === dlSc.length ? 'var(--emerald)' : '#f43f5e'}"></span>DL : <strong>${dlPass}/${dlSc.length}</strong>`;
+    kpiDlScoreEl.classList.toggle('pass', dlPass === dlSc.length);
+
+    kpiMlScoreEl.innerHTML = `<span class="dot" style="background:${mlPass === mlSc.length ? 'var(--emerald)' : '#fbbf24'}"></span>ML : <strong>${mlPass}/${mlSc.length}</strong>`;
+    kpiMlScoreEl.classList.toggle('pass', mlPass === mlSc.length);
   }
 
   async function detectBackend() {
@@ -515,18 +762,22 @@
       if (!res.ok) throw new Error('offline');
       const data = await res.json();
       const tokRes = await fetch('/api/v1/demo/tokens', { cache: 'no-store' });
-      if (tokRes.ok) state.tokens = await tokRes.json();
+      if (tokRes.ok) {
+        const tokData = await tokRes.json();
+        state.tokens = tokData.tokens || tokData;
+        state.usersByTenant = tokData.users_by_tenant || {};
+      }
       state.backendOnline = Boolean(data.status === 'ok' && state.tokens);
       if (state.backendOnline) {
         kpiBackendEl.innerHTML = `<span class="dot" style="background:var(--emerald)"></span><strong>API LIVE :8000</strong>`;
         kpiBackendEl.classList.add('pass');
-        appendLog('#34d399', `Backend live connecté (${data.service} · ${data.mode}) — JWT dev prêts.`);
-        setBanner('API LIVE', '#34d399', 'Backend connecté — cliquez « Lancer TOUS les Tests Live » pour exécuter les 4 tests réels');
+        appendLog('#34d399', `Backend live connecté (${data.service}) — JWT multi-entreprises & personas RBAC prêts.`);
+        setBanner('API LIVE', '#34d399', 'Backend connecté — cliquez « Lancer TOUS les Tests Live (8/8) » pour valider les 4 tests DL et les 4 tests ML');
       }
     } catch {
       state.backendOnline = false;
       kpiBackendEl.innerHTML = `<span class="dot" style="background:var(--cyan)"></span>Mode Autonome`;
-      appendLog('#38bdf8', 'Mode autonome hors-ligne (lancez python services/api-gateway/local_server.py et ouvrez /3d pour les appels HTTP réels).');
+      appendLog('#38bdf8', 'Mode autonome hors-ligne (lancez python services/api-gateway/local_server.py et ouvrez /3d).');
     }
   }
 
@@ -535,11 +786,7 @@
     if (token) headers['Authorization'] = `Bearer ${token}`;
     if (body !== null) headers['Content-Type'] = 'application/json';
     const t0 = performance.now();
-    const res = await fetch(url, {
-      method,
-      headers,
-      body: body !== null ? JSON.stringify(body) : undefined
-    });
+    const res = await fetch(url, { method, headers, body: body !== null ? JSON.stringify(body) : undefined });
     const ms = Math.round((performance.now() - t0) * 10) / 10;
     let json = {};
     try { json = await res.json(); } catch { json = { raw: 'non-json' }; }
@@ -549,29 +796,41 @@
   function emitLivePulse(from, to, color) {
     state.livePulses.push({ from, to, color, t: 0 });
   }
-
   const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-  async function animateStep(scenarioIdx, stepIdx, pill, color, msg, jsonObj, ms) {
+  function getPersonaToken(tenantId, roleCheck) {
+    const list = state.usersByTenant[tenantId] || [];
+    const found = list.find(roleCheck);
+    return found ? found.token : state.tokens[tenantId];
+  }
+
+  async function animateStep(scenarioIdx, stepIdx, pill, color, msg, jsonObj, ms, checksSoFar) {
     state.scenarioIdx = scenarioIdx;
     state.stepIdx = stepIdx;
     state.stepT = 0;
     state.selectedNodeId = null;
-    const st = SCENARIOS[scenarioIdx].steps[stepIdx];
+    const sc = SCENARIOS[scenarioIdx];
+    const st = sc.steps[stepIdx];
     emitLivePulse(st.from, st.to, color);
     renderSteps();
     renderInspector();
+    renderAssertions(sc, checksSoFar);
     setBanner(pill, color, `${msg} (${ms} ms)`);
     latencyBadgeEl.textContent = `${ms} ms`;
     liveJsonEl.textContent = JSON.stringify(jsonObj, null, 2);
     appendLog(color, `[${pill}] ${msg} (${ms} ms)`);
-    await sleep(680);
+    await sleep(state.runningLive ? 360 : 560);
+  }
+
+  function recordCheck(checks, label, actual, passed) {
+    checks.push({ label, actual: String(actual), passed: Boolean(passed) });
+    if (!passed) throw new Error(`Assertion échouée : ${label} (observé: ${actual})`);
   }
 
   async function runSingleLiveScenario(idx) {
     if (!state.backendOnline) {
       selectScenario(idx);
-      setBanner('HORS-LIGNE', '#fbbf24', 'Lancez local_server.py puis ouvrez http://127.0.0.1:8000/3d pour exécuter les appels HTTP réels');
+      setBanner('HORS-LIGNE', '#fbbf24', 'Lancez local_server.py puis ouvrez http://127.0.0.1:8000/3d pour les appels HTTP réels');
       return false;
     }
     const sc = SCENARIOS[idx];
@@ -579,117 +838,207 @@
     state.playing = false;
     document.getElementById('btn-play').textContent = '▶ Lecture';
     selectScenario(idx);
-    appendLog(sc.color, `>>> DÉMARRAGE TEST LIVE : ${sc.name}`);
+    const checks = [];
+    appendLog(sc.color, `>>> DÉMARRAGE ${sc.name}`);
 
     try {
-      const eeTok = state.tokens['societe-ee'];
+      const adminTok = state.tokens['platform_admin'];
+      const eeDafTok = getPersonaToken('societe-ee', u => (u.roles || []).includes('finops_admin'));
+      const eeJuniorTok = getPersonaToken('societe-ee', u => !(u.roles || []).includes('finops_admin'));
       const telTok = state.tokens['telecom-a'];
       const restoTok = state.tokens['restaurant-b'];
 
-      if (sc.id === 'live-dl') {
+      if (sc.id === 'dl-1') {
         const r401 = await apiCall('GET', '/api/v1/whoami');
-        if (r401.status !== 401) throw new Error(`Attendu 401, reçu ${r401.status}`);
-        await animateStep(idx, 0, 'HTTP 401', '#fb7185', 'Zero-Trust : /api/v1/whoami bloqué sans JWT', r401.json, r401.ms);
+        recordCheck(checks, 'GET /whoami sans JWT == 401', `HTTP ${r401.status}`, r401.status === 401);
+        await animateStep(idx, 0, 'HTTP 401', '#fb7185', 'Zero-Trust : /api/v1/whoami bloqué sans JWT', r401.json, r401.ms, checks);
 
-        const rWho = await apiCall('GET', '/api/v1/whoami', eeTok);
-        if (rWho.status !== 200 || rWho.json.tenant_id !== 'societe-ee') throw new Error('JWT societe-ee invalide');
-        await animateStep(idx, 1, 'JWT 200', '#38bdf8', `Identité vérifiée : ${rWho.json.subject} (${rWho.json.tenant_id})`, rWho.json, rWho.ms);
+        const rWho = await apiCall('GET', '/api/v1/whoami', eeDafTok);
+        recordCheck(checks, 'JWT tenant_id == societe-ee', rWho.json.tenant_id, rWho.status === 200 && rWho.json.tenant_id === 'societe-ee');
+        await animateStep(idx, 1, 'JWT 200', '#38bdf8', `Identité JWT vérifiée : ${rWho.json.subject}`, rWho.json, rWho.ms, checks);
 
-        const rIng = await apiCall('POST', '/api/v1/documents/ingest', eeTok, {
+        const rIng = await apiCall('POST', '/api/v1/documents/ingest', eeDafTok, {
           filename: 'FAC-2026-3099_societe_ee.pdf',
+          mime_type: 'application/pdf',
           text: 'Facture fournisseur FAC-2026-3099 ICE 001528941000042 equipements B2B Montant HT 50000 MAD TVA 20% Total TTC 60000 MAD bon de commande.'
         });
-        if (rIng.status !== 200 || rIng.json.remediation_action !== 'STORE_CLASSIFIED') throw new Error('Ingestion propre échouée');
-        await animateStep(idx, 2, 'INGEST 200', '#38bdf8', `Facture E&E ingérée : ${rIng.json.doc_id}`, rIng.json, rIng.ms);
-        await animateStep(idx, 3, 'DL CLASSIFIED', '#10b981', `DL sain (${rIng.json.domain_label} / ${rIng.json.sensitivity_level}) → STORE_CLASSIFIED`, rIng.json, rIng.ms);
-        await animateStep(idx, 4, 'S3 + RLS OK', '#34d399', `Stockage tagué (${rIng.json.target_bucket}, status=${rIng.json.s3_tags?.status})`, rIng.json, rIng.ms);
+        const meta = rIng.json.accounting_metadata || {};
+        await animateStep(idx, 2, 'INGEST 200', '#38bdf8', `Facture E&E reçue (${rIng.json.doc_id})`, rIng.json, rIng.ms, checks);
+
+        recordCheck(checks, 'DL action == STORE_CLASSIFIED', rIng.json.remediation_action, rIng.status === 200 && rIng.json.remediation_action === 'STORE_CLASSIFIED');
+        recordCheck(checks, 'Domaine Facturation & conf >= 0.80', `${rIng.json.domain_label} (${rIng.json.confidence_score})`, rIng.json.domain_label === 'Facturation' && Number(rIng.json.confidence_score) >= 0.80);
+        recordCheck(checks, 'Extraction 60000 MAD & ICE', `${meta.amount_ttc} MAD / ${meta.ice_maroc}`, Number(meta.amount_ttc) === 60000 && meta.ice_maroc === '001528941000042');
+        await animateStep(idx, 3, 'DL OK', '#f43f5e', `DL Facturation (conf=${rIng.json.confidence_score}) · 60 000 MAD · ICE extrait`, rIng.json, rIng.ms, checks);
+
+        recordCheck(checks, 'Bucket tenant-societe-ee-hot', rIng.json.target_bucket, rIng.json.target_bucket === 'tenant-societe-ee-hot');
+        await animateStep(idx, 4, 'S3 + RLS', '#34d399', `Stocké dans ${rIng.json.target_bucket} (status=${rIng.json.s3_tags?.status})`, rIng.json, rIng.ms, checks);
       }
-      else if (sc.id === 'live-dlp') {
+      else if (sc.id === 'dl-2') {
         const rPii = await apiCall('POST', '/api/v1/documents/ingest', telTok, {
           filename: 'contrat_abonne_telecom_pii.png',
           mime_type: 'image/png',
           ocr_text: 'Contrat Fibre client CIN BK123456 — IBAN MA64011519000001205000534921 — Tel +212612345678'
         });
-        if (rPii.status !== 200 || !rPii.json.quarantined) throw new Error('Quarantaine PII non déclenchée');
-        await animateStep(idx, 0, 'INGEST PII', '#fb7185', 'Contrat Télécom A (CIN + IBAN MA 28 car.) soumis', rPii.json, rPii.ms);
-        const piiList = Array.isArray(rPii.json.pii_types) ? rPii.json.pii_types : ['CIN_MAROC', 'RIB_IBAN'];
-        await animateStep(idx, 1, 'DLP C3', '#f43f5e', `PII détectées (${piiList.join(', ')}) → Niveau ${rPii.json.sensitivity_level}`, rPii.json, rPii.ms);
-        await animateStep(idx, 2, 'QUARANTINE', '#fb7185', `Confiné dans ${rPii.json.target_bucket}`, rPii.json, rPii.ms);
+        const pii = Array.isArray(rPii.json.pii_types) ? rPii.json.pii_types : [];
+        await animateStep(idx, 0, 'OCR PII', '#fb7185', 'Contrat OCR Télécom A (CIN + IBAN MA 28c + Tel) soumis', rPii.json, rPii.ms, checks);
 
+        recordCheck(checks, 'PII CIN + IBAN MA + PHONE_MA', pii.join(', '), pii.includes('CIN_MAROC') && pii.includes('RIB_IBAN') && pii.includes('PHONE_MA'));
+        recordCheck(checks, 'Quarantaine C3 & rédaction', `${rPii.json.sensitivity_level} / ${rPii.json.quarantined}`, rPii.json.quarantined === true && rPii.json.sensitivity_level === 'C3' && String(rPii.json.redacted_preview || '').includes('[REDACTED_CIN_MAROC]'));
+        await animateStep(idx, 1, 'DLP 09-08', '#f43f5e', `DLP C3 : ${pii.join(', ')} détectées et anonymisées`, rPii.json, rPii.ms, checks);
+
+        recordCheck(checks, 'Bucket quarantaine Télécom A', rPii.json.target_bucket, rPii.json.target_bucket === 'tenant-telecom-a-quarantine');
+        await animateStep(idx, 2, 'QUARANTINE', '#fb7185', `Confiné dans ${rPii.json.target_bucket}`, rPii.json, rPii.ms, checks);
+
+        const r403 = await apiCall('GET', '/api/v1/tenants/societe-ee/context', restoTok);
+        recordCheck(checks, 'Cross-tenant Resto B → E&E == 403', `HTTP ${r403.status}`, r403.status === 403);
+        await animateStep(idx, 3, 'HTTP 403', '#f43f5e', 'Zero-Trust : accès cross-tenant bloqué en 403', r403.json, r403.ms, checks);
+      }
+      else if (sc.id === 'dl-3') {
         const rHitl = await apiCall('POST', '/api/v1/documents/ingest', restoTok, {
-          filename: 'ticket_scan_flou_resto.png',
+          filename: 'ticket_scan_flou_3d.png',
           mime_type: 'image/png',
           ocr_text: 'Scan caisse soir montant 420 MAD'
         });
-        if (rHitl.status !== 200 || rHitl.json.remediation_action !== 'HITL_REVIEW') throw new Error('Routage HITL DL non déclenché');
-        await animateStep(idx, 3, 'HITL DL', '#c084fc', `Incertitude DL Restaurant B (conf=${rHitl.json.confidence_score}) → dl.hitl.review`, rHitl.json, rHitl.ms);
+        recordCheck(checks, 'Incertitude HITL_REVIEW (conf < 0.80)', `${rHitl.json.remediation_action} (${rHitl.json.confidence_score})`, rHitl.status === 200 && rHitl.json.remediation_action === 'HITL_REVIEW' && Number(rHitl.json.confidence_score) < 0.80);
+        await animateStep(idx, 0, 'CONF < 0.80', '#f43f5e', `Ticket ambigu Resto B (conf=${rHitl.json.confidence_score}) → incertitude DL`, rHitl.json, rHitl.ms, checks);
 
-        const rCross = await apiCall('GET', '/api/v1/tenants/societe-ee/context', restoTok);
-        if (rCross.status !== 403) throw new Error(`Accès cross-tenant non bloqué (${rCross.status})`);
-        await animateStep(idx, 4, 'HTTP 403', '#f43f5e', 'Zero-Trust : accès Société E&E par Restaurant B bloqué en 403', rCross.json, rCross.ms);
-      }
-      else if (sc.id === 'live-finops') {
-        const rFc = await apiCall('GET', '/api/v1/tenants/telecom-a/finops/forecast', telTok);
-        if (rFc.status !== 200) throw new Error(`Forecast échoué (${rFc.status})`);
-        const mape = rFc.json.backtest_mape_pct ?? 4.5;
-        const fc30 = rFc.json.predicted_cost_usd ?? 23.0;
-        const budg = rFc.json.monthly_budget_usd ?? 22.0;
-        await animateStep(idx, 0, 'ML FINOPS', '#fbbf24', `Modèles FinOps Télécom A exécutés : MAPE=${mape}%`, rFc.json, rFc.ms);
-        await animateStep(idx, 1, 'HTTP 200', '#34d399', `Prévision J+30 Télécom A : $${fc30} (budget $${budg})`, rFc.json, rFc.ms);
-        const s3 = rFc.json.s3_tiering_summary || {};
-        await animateStep(idx, 2, 'S3 TIERING', '#10b981', `Tiering S3 ML : -${s3.estimated_saving_pct}% (ROC-AUC=${s3.roc_auc})`, s3, rFc.ms);
+        const ce = rHitl.json.hitl_cloudevent || {};
+        recordCheck(checks, 'CloudEvent clia.dl.hitl.review.v1', ce.type || 'absent', ce.type === 'clia.dl.hitl.review.v1');
+        await animateStep(idx, 1, 'HITL EVENT', '#c084fc', `CloudEvent ${ce.type} publié sur dl.hitl.review`, ce, rHitl.ms, checks);
 
-        const r403 = await apiCall('GET', '/api/v1/tenants/telecom-a/finops/forecast', restoTok);
-        if (r403.status !== 403) throw new Error(`Cross-tenant FinOps non bloqué (${r403.status})`);
-        await animateStep(idx, 3, 'HTTP 403', '#fb7185', 'Accès FinOps Télécom A par Restaurant B bloqué en 403', r403.json, r403.ms);
+        const rCross = await apiCall('POST', `/api/v1/hitl/${rHitl.json.doc_id}/resolve`, eeDafTok, { decision: 'APPROVED' });
+        recordCheck(checks, 'Arbitrage cross-tenant E&E == 403', `HTTP ${rCross.status}`, rCross.status === 403);
+        await animateStep(idx, 2, 'HTTP 403', '#fb7185', 'Arbitrage HITL par un autre locataire bloqué (403)', rCross.json, rCross.ms, checks);
+
+        const rRes = await apiCall('POST', `/api/v1/hitl/${rHitl.json.doc_id}/resolve`, restoTok, {
+          decision: 'APPROVED',
+          final_label: 'Facturation',
+          comment: 'Arbitrage validé depuis Studio 3D'
+        });
+        recordCheck(checks, 'Arbitrage Resto B → VALIDEE_COMPTA', `${rRes.json.remediation_action} / ${rRes.json.accounting_status}`, rRes.status === 200 && rRes.json.remediation_action === 'STORE_CLASSIFIED' && rRes.json.accounting_status === 'VALIDEE_COMPTA');
+        await animateStep(idx, 3, 'HITL OK', '#34d399', `Arbitré APPROVED par ${rRes.json.hitl_resolution?.reviewer_sub} → STORE_CLASSIFIED`, rRes.json, rRes.ms, checks);
       }
-      else if (sc.id === 'live-chaos') {
+      else if (sc.id === 'dl-4') {
+        const rBench = await apiCall('GET', '/api/v1/dl/benchmark', eeDafTok);
+        const b = rBench.json;
+        await animateStep(idx, 0, 'ONNX 200', '#f43f5e', `Benchmark ONNX INT8 exécuté sur batch ${b.batch_docs} documents`, b, rBench.ms, checks);
+
+        recordCheck(checks, 'Réduction poids >= 70.0 %', `-${b.weight_memory_reduction_pct}% (${b.int8_weight_kb} Ko)`, rBench.status === 200 && Number(b.weight_memory_reduction_pct) >= 70.0 && Number(b.int8_weight_kb) < 450);
+        await animateStep(idx, 1, 'INT8 -74.7%', '#c084fc', `Poids compressés : ${b.fp32_weight_kb} Ko → ${b.int8_weight_kb} Ko (-${b.weight_memory_reduction_pct}%)`, b, rBench.ms, checks);
+
+        recordCheck(checks, 'Fidélité cosinus >= 0.99', `${b.logit_cosine_fidelity}`, Number(b.logit_cosine_fidelity) >= 0.99);
+        recordCheck(checks, 'Coût CPU / 10k docs < $0.001', `$${b.int8_virtual_cost_per_10k_docs_usd}`, Number(b.int8_virtual_cost_per_10k_docs_usd) < 0.001);
+        await animateStep(idx, 2, 'FIDELITY OK', '#34d399', `Fidélité cosinus ${b.logit_cosine_fidelity} · Coût CPU $${b.int8_virtual_cost_per_10k_docs_usd}/10k docs`, b, rBench.ms, checks);
+      }
+      else if (sc.id === 'ml-1') {
+        const rAnom = await apiCall('GET', '/api/v1/finops/anomalies', adminTok);
+        const a = rAnom.json;
+        const ae = (a.models || {}).autoencoder_onnx || {};
+        recordCheck(checks, 'Modèle promu == autoencoder_onnx', a.promoted_model, rAnom.status === 200 && a.promoted_model === 'autoencoder_onnx');
+        recordCheck(checks, 'F1 >= 0.85 & PR-AUC >= 0.95', `F1=${a.promoted_f1} · PR=${a.promoted_pr_auc}`, Number(a.promoted_f1) >= 0.85 && Number(a.promoted_pr_auc) >= 0.95);
+        recordCheck(checks, 'FPR Autoencoder < 1.0 %', `${(Number(ae.false_positive_rate) * 100).toFixed(2)}%`, Number(ae.false_positive_rate) < 0.01);
+        await animateStep(idx, 0, 'AE PROMU', '#fbbf24', `Autoencoder ONNX promu (F1=${a.promoted_f1}, PR-AUC=${a.promoted_pr_auc}, FPR=${(ae.false_positive_rate * 100).toFixed(2)}%)`, a, rAnom.ms, checks);
+
+        const rSim = await apiCall('POST', '/api/v1/finops/simulate-noisy-neighbor', adminTok, {
+          target_tenant_id: 'telecom-a',
+          anomaly_type: 'NOISY_NEIGHBOR_CPU'
+        });
+        recordCheck(checks, 'CloudEvent finops.anomaly valide', `${rSim.json.cloudevent_valid} (${rSim.json.cloudevent?.type})`, rSim.status === 200 && rSim.json.cloudevent_valid === true && rSim.json.cloudevent?.type === 'clia.finops.anomaly.v1');
+        await animateStep(idx, 1, 'ANOMALY CE', '#f59e0b', `Pic fin de mois Télécom A détecté → ${rSim.json.cloudevent?.type}`, rSim.json.cloudevent, rSim.ms, checks);
+
+        const nb = rSim.json.neighbor_isolation_status || [];
+        const allStable = nb.length >= 2 && nb.every(n => n.status === 'ISOLATED_STABLE');
+        recordCheck(checks, 'Voisins E&E & Resto B isolés', `${nb.length}/${nb.length} ISOLATED_STABLE`, allStable);
+        await animateStep(idx, 2, 'ISOLATED', '#34d399', `Protection confirmée : ${nb.map(n => n.tenant_id).join(', ')} restent ISOLATED_STABLE`, nb, rSim.ms, checks);
+      }
+      else if (sc.id === 'ml-2') {
+        const rFc = await apiCall('GET', '/api/v1/tenants/societe-ee/finops/forecast', eeDafTok);
+        const fc = rFc.json;
+        const ci = fc.confidence_interval_90 || [0, 0];
+        recordCheck(checks, 'MAPE <= 15.0 % & 30 jours', `${fc.backtest_mape_pct}% (${(fc.daily_forecast || []).length}j)`, rFc.status === 200 && Number(fc.backtest_mape_pct) <= 15.0 && (fc.daily_forecast || []).length === 30);
+        recordCheck(checks, 'IC 90 % cohérent', `[${ci[0]} <= ${fc.predicted_cost_usd} <= ${ci[1]}]`, ci[0] <= fc.predicted_cost_usd && fc.predicted_cost_usd <= ci[1]);
+        await animateStep(idx, 0, 'MAPE 4.6%', '#fbbf24', `Forecast J+30 E&E : $${fc.predicted_cost_usd} (MAPE=${fc.backtest_mape_pct}%, IC 90 % [${ci[0]};${ci[1]}])`, fc, rFc.ms, checks);
+
+        const rCross = await apiCall('GET', '/api/v1/tenants/telecom-a/finops/forecast', restoTok);
+        const rJun = await apiCall('POST', '/api/v1/tenants/societe-ee/finops/apply-rightsizing', eeJuniorTok, { autopilot: true });
+        recordCheck(checks, 'Cross-tenant & RBAC junior == 403', `cross=${rCross.status} / junior=${rJun.status}`, rCross.status === 403 && rJun.status === 403);
+        await animateStep(idx, 1, 'RBAC 403', '#fb7185', 'Cross-tenant (403) et Comptable junior sur Right-Sizing (403) bloqués', { cross_tenant: rCross.json, junior_rbac: rJun.json }, Math.round(rCross.ms + rJun.ms), checks);
+
+        const rApply = await apiCall('POST', '/api/v1/tenants/societe-ee/finops/apply-rightsizing', eeDafTok, { autopilot: true });
+        const aq = rApply.json.applied_quotas || {};
+        recordCheck(checks, 'Right-Sizing APPLIED (375m / 398Mi)', `${rApply.json.status} (${aq.cpu_request}/${aq.ram_request})`, rApply.status === 200 && rApply.json.status === 'APPLIED' && aq.cpu_request === '375m' && aq.ram_request === '398Mi');
+        await animateStep(idx, 2, 'APPLIED 200', '#34d399', `Quotas E&E appliqués : CPU ${aq.cpu_request}, RAM ${aq.ram_request} (-$${rApply.json.monthly_saving_usd}/mois)`, rApply.json, rApply.ms, checks);
+
+        const hclOk = String(rApply.json.updated_opentofu_hcl || '').includes('375m') && rApply.json.forecast?.finops_control?.rightsizing_applied === true;
+        recordCheck(checks, 'OpenTofu HCL & coût J+30 abaissé', `$${rApply.json.forecast?.predicted_cost_usd} (-$${rApply.json.monthly_saving_usd}/m)`, hclOk && Number(rApply.json.monthly_saving_usd) > 0);
+        await animateStep(idx, 3, 'HCL SYNC', '#818cf8', `OpenTofu HCL mis à jour · Prévision J+30 ajustée à $${rApply.json.forecast?.predicted_cost_usd}`, { applied_quotas: aq, monthly_saving_usd: rApply.json.monthly_saving_usd, updated_opentofu_hcl: rApply.json.updated_opentofu_hcl }, rApply.ms, checks);
+      }
+      else if (sc.id === 'ml-3') {
+        const rResto = await apiCall('GET', '/api/v1/tenants/restaurant-b/finops/forecast', restoTok);
+        const s3r = rResto.json.s3_tiering_summary || {};
+        recordCheck(checks, 'ROC-AUC >= 0.80 & Brier <= 0.20', `AUC=${s3r.roc_auc} · Brier=${s3r.brier_score}`, rResto.status === 200 && Number(s3r.roc_auc) >= 0.80 && Number(s3r.brier_score) <= 0.20);
+        await animateStep(idx, 0, 'RFM AUC', '#fbbf24', `Classifieur S3 RFM : ROC-AUC=${s3r.roc_auc}, Brier=${s3r.brier_score}`, s3r, rResto.ms, checks);
+
+        recordCheck(checks, 'Économie ILM Resto B >= 25.0 %', `-${s3r.estimated_saving_pct}% (Cold=${s3r.objects_to_cold})`, Number(s3r.estimated_saving_pct) >= 25.0);
+        await animateStep(idx, 1, 'ILM -32.7%', '#10b981', `Restaurant B : ${s3r.objects_to_warm} Warm, ${s3r.objects_to_cold} Cold (-${s3r.estimated_saving_pct}%)`, s3r, rResto.ms, checks);
+
+        const rIlm = await apiCall('POST', '/api/v1/tenants/societe-ee/finops/apply-s3-tiering', eeDafTok, {});
+        recordCheck(checks, 'apply-s3-tiering (E&E) == ILM_APPLIED', `${rIlm.json.status} (-${rIlm.json.s3_tiering_summary?.estimated_saving_pct}%)`, rIlm.status === 200 && rIlm.json.status === 'ILM_APPLIED' && rIlm.json.finops_control?.s3_tiering_applied === true);
+        await animateStep(idx, 2, 'ILM LIVE', '#34d399', `ILM appliqué sur Société E&E (-${rIlm.json.s3_tiering_summary?.estimated_saving_pct}%, ${rIlm.json.objects_transitioned_live} transition live)`, rIlm.json, rIlm.ms, checks);
+      }
+      else if (sc.id === 'ml-4') {
+        const rNorm = await apiCall('GET', '/api/v1/finops/drift', adminTok);
+        recordCheck(checks, 'Drift normal == false (STABLE)', `drift=${rNorm.json.dataset_drift_detected}`, rNorm.status === 200 && rNorm.json.dataset_drift_detected === false);
+        await animateStep(idx, 0, 'DRIFT OK', '#34d399', `Fenêtre normale stable (drifted_share=${(rNorm.json.drifted_feature_share * 100).toFixed(1)}%)`, rNorm.json, rNorm.ms, checks);
+
+        const rInj = await apiCall('GET', '/api/v1/finops/drift?inject_drift=true', adminTok);
+        const cpuSev = rInj.json.features?.cpu_used_cores?.severity;
+        recordCheck(checks, 'Injection +90 % → DRIFT SEVERE', `drift=${rInj.json.dataset_drift_detected} · CPU=${cpuSev}`, rInj.status === 200 && rInj.json.dataset_drift_detected === true && Number(rInj.json.drifted_feature_share) >= 0.5 && cpuSev === 'SEVERE');
+        await animateStep(idx, 1, 'DRIFT +90%', '#fb7185', `Dérive +90 % détectée : share=${(rInj.json.drifted_feature_share * 100).toFixed(1)}%, CPU=${cpuSev}`, rInj.json, rInj.ms, checks);
+
         const rCh = await apiCall('GET', '/api/v1/chaos/audit');
-        if (rCh.status !== 200 || !rCh.json.all_passed) throw new Error('Audit Chaos échoué');
-        const list = rCh.json.scenarios || [];
-        for (let i = 0; i < Math.min(4, list.length); i++) {
-          const item = list[i];
-          await animateStep(
-            idx, i,
-            `S${i + 1} PASS`,
-            SCENARIOS[idx].steps[i].color,
-            `${item.scenario || item.id || ('S' + (i + 1))} : ${item.passed ? 'PASS' : 'FAIL'}`,
-            item,
-            item.duration_ms ?? rCh.ms
-          );
-        }
+        const scList = rCh.json.scenarios || [];
+        const s3Ev = (scList[2] && scList[2].evidence) || {};
+        recordCheck(checks, 'Chaos 4/4 PASS & 0 % perte DLQ', `${rCh.json.passed_scenarios}/${rCh.json.total_scenarios} · loss=${s3Ev.message_loss_pct}%`, rCh.status === 200 && rCh.json.all_passed === true && rCh.json.total_scenarios === 4 && s3Ev.message_loss_pct === 0.0);
+        await animateStep(idx, 2, 'CHAOS S1-S3', '#2dd4bf', `Chaos S1–S3 PASS · RabbitMQ DLQ : ${s3Ev.message_loss_pct}% perte`, scList.slice(0, 3), rCh.ms, checks);
+        await animateStep(idx, 3, 'CHAOS 4/4', '#fbbf24', `Audit Chaos complet : ${rCh.json.passed_scenarios}/${rCh.json.total_scenarios} PASS`, rCh.json, rCh.ms, checks);
       }
 
       const totalMs = Math.round(performance.now() - tStart);
-      state.scenarioResults[sc.id] = { status: 'PASS', ms: totalMs };
+      state.scenarioResults[sc.id] = { status: 'PASS', ms: totalMs, checks };
       updateScoreboard();
       renderScenarioButtons();
-      appendLog('#34d399', `✓ PASS — ${sc.name} (${totalMs} ms)`);
+      renderAssertions(sc, checks);
+      appendLog('#34d399', `✓ PASS — ${sc.name} (${checks.length}/${checks.length} assertions · ${totalMs} ms)`);
       return true;
     } catch (err) {
       const totalMs = Math.round(performance.now() - tStart);
-      state.scenarioResults[sc.id] = { status: 'FAIL', ms: totalMs };
+      state.scenarioResults[sc.id] = { status: 'FAIL', ms: totalMs, checks };
       updateScoreboard();
       renderScenarioButtons();
+      renderAssertions(sc, checks);
       setBanner('ERREUR', '#fb7185', `${sc.name} : ${err.message}`);
       appendLog('#fb7185', `✗ FAIL — ${sc.name} : ${err.message}`);
       return false;
     }
   }
 
-  async function runAllLiveScenarios() {
+  async function runScenarioSubset(indices, label) {
     if (state.runningLive) return;
     state.runningLive = true;
     btnRunAll.disabled = true;
     btnRunFooter.disabled = true;
-    btnRunAll.textContent = '⏳ Exécution des 4 Tests Live…';
-    state.scenarioResults = {};
+    btnRunDl.disabled = true;
+    btnRunMl.disabled = true;
+    btnRunAll.textContent = `⏳ Exécution ${label}…`;
+
+    indices.forEach(i => { delete state.scenarioResults[SCENARIOS[i].id]; });
     updateScoreboard();
     renderScenarioButtons();
 
     let passed = 0;
     const tAll = performance.now();
-    for (let i = 0; i < SCENARIOS.length; i++) {
+    for (const i of indices) {
       const ok = await runSingleLiveScenario(i);
       if (ok) passed++;
     }
@@ -697,30 +1046,50 @@
     state.runningLive = false;
     btnRunAll.disabled = false;
     btnRunFooter.disabled = false;
-    btnRunAll.textContent = '⚡ Relancer TOUS les Tests Live (4/4)';
+    btnRunDl.disabled = false;
+    btnRunMl.disabled = false;
+    btnRunAll.textContent = '⚡ Relancer TOUS les Tests Live (8/8)';
     state.playing = true;
     document.getElementById('btn-play').textContent = '⏸ Pause';
 
-    if (passed === SCENARIOS.length) {
-      setBanner('4 / 4 PASS', '#34d399', `Suite E2E Live complète validée en ${totalMs} ms — Panorama 3D actif`);
-      appendLog('#34d399', `=== SUITE LIVE TERMINÉE : 4/4 PASS (${totalMs} ms) ===`);
+    if (passed === indices.length) {
+      setBanner(`${passed} / ${indices.length} PASS`, '#34d399', `${label} validée en ${totalMs} ms — toutes les assertions DL & ML vérifiées`);
+      appendLog('#34d399', `=== ${label.toUpperCase()} TERMINÉE : ${passed}/${indices.length} PASS (${totalMs} ms) ===`);
     }
   }
 
+  function runAllLiveScenarios() {
+    setFilter('all', false);
+    setCameraPreset('iso');
+    return runScenarioSubset(SCENARIOS.map((_, i) => i), 'Suite IA complète (8/8)');
+  }
+  function runDlSuite() {
+    setFilter('dl', false);
+    setCameraPreset('dl');
+    const idxs = SCENARIOS.map((s, i) => (s.pillar === 'dl' ? i : -1)).filter(i => i >= 0);
+    return runScenarioSubset(idxs, 'Suite Deep Learning (4/4)');
+  }
+  function runMlSuite() {
+    setFilter('ml', false);
+    setCameraPreset('ml');
+    const idxs = SCENARIOS.map((s, i) => (s.pillar === 'ml' ? i : -1)).filter(i => i >= 0);
+    return runScenarioSubset(idxs, 'Suite Machine Learning (4/4)');
+  }
+
   // =========================================================================
-  // 4. 3D PROJECTION & RENDERING ENGINE
+  // 4. 3D PROJECTION & RENDERING ENGINE (WITH PILLAR FOCUS DIMMING)
   // =========================================================================
   function project(x, y, z, cx, cy, fov) {
     const cyaw = Math.cos(cam.yaw), syaw = Math.sin(cam.yaw);
     const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
     const x1 = x * cyaw - z * syaw, z1 = x * syaw + z * cyaw;
     const y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
-    const depth = z2 + 920;
-    const scale = (fov * cam.zoom) / Math.max(200, depth);
+    const depth = z2 + 1040;
+    const scale = (fov * cam.zoom) / Math.max(240, depth);
     return { x: cx + x1 * scale, y: cy - y2 * scale, scale, depth };
   }
 
-  function arcPoint3D(nA, nB, t, lift = 58) {
+  function arcPoint3D(nA, nB, t, lift = 52) {
     const mx = (nA.x + nB.x) / 2, my = (nA.y + nB.y) / 2 + lift, mz = (nA.z + nB.z) / 2;
     const u = 1 - t;
     return {
@@ -730,35 +1099,46 @@
     };
   }
 
+  function nodeDimFactor(node) {
+    if (state.pillarFocus === 'all') return 1.0;
+    if (node.pillar === state.pillarFocus || node.pillar === 'both') return 1.0;
+    if (node.pillar === 'shared') return 0.55;
+    return 0.28;
+  }
+
   function drawGridAndPlanes(cx, cy, fov) {
     ctx.save();
     ctx.lineWidth = 1;
-    for (let gx = -420; gx <= 420; gx += 60) {
-      const a = project(gx, -225, -300, cx, cy, fov), b = project(gx, -225, 360, cx, cy, fov);
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.065)';
+    for (let gx = -450; gx <= 450; gx += 75) {
+      const a = project(gx, -225, -320, cx, cy, fov), b = project(gx, -225, 420, cx, cy, fov);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.055)';
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     }
-    for (let gz = -300; gz <= 360; gz += 60) {
-      const a = project(-420, -225, gz, cx, cy, fov), b = project(420, -225, gz, cx, cy, fov);
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.065)';
+    for (let gz = -320; gz <= 420; gz += 75) {
+      const a = project(-450, -225, gz, cx, cy, fov), b = project(450, -225, gz, cx, cy, fov);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.055)';
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     }
+
     const ordered = LAYERS.map(L => {
       const [bx, bz, bw, bd] = L.bounds;
-      return { L, depth: project(bx + bw / 2, L.y - 24, bz + bd / 2, cx, cy, fov).depth };
+      return { L, depth: project(bx + bw / 2, L.y - 22, bz + bd / 2, cx, cy, fov).depth };
     }).sort((a, b) => b.depth - a.depth);
+
     for (const { L } of ordered) {
       const [bx, bz, bw, bd] = L.bounds, py = L.y - 22;
       const pts = [[bx, bz],[bx + bw, bz],[bx + bw, bz + bd],[bx, bz + bd]].map(([x, z]) => project(x, py, z, cx, cy, fov));
+      const dim = (state.pillarFocus !== 'all' && L.pillar === 'shared') ? 0.45 : 1.0;
       ctx.beginPath();
       ctx.moveTo(pts[0].x, pts[0].y);
       for (let i = 1; i < 4; i++) ctx.lineTo(pts[i].x, pts[i].y);
       ctx.closePath();
-      ctx.fillStyle = hexToRgba(L.color, 0.045); ctx.fill();
-      ctx.strokeStyle = hexToRgba(L.color, 0.22); ctx.stroke();
-      const lbl = project(bx + 14, py + 4, bz + bd - 10, cx, cy, fov);
-      ctx.fillStyle = hexToRgba(L.color, 0.68);
-      ctx.font = `700 ${Math.max(9.5, 11 * lbl.scale)}px Inter, system-ui, sans-serif`;
+      ctx.fillStyle = hexToRgba(L.color, 0.042 * dim); ctx.fill();
+      ctx.strokeStyle = hexToRgba(L.color, 0.24 * dim); ctx.stroke();
+
+      const lbl = project(bx + 12, py + 2, bz + bd - 6, cx, cy, fov);
+      ctx.fillStyle = hexToRgba(L.color, 0.72 * dim);
+      ctx.font = `700 ${Math.max(8.8, 10.2 * lbl.scale)}px Inter, system-ui, sans-serif`;
       ctx.fillText(L.label, lbl.x, lbl.y);
     }
     ctx.restore();
@@ -767,7 +1147,8 @@
   function draw3DLink(fromId, toId, color, active, pulseT, cx, cy, fov) {
     const nA = NODES[fromId], nB = NODES[toId];
     if (!nA || !nB) return;
-    const lift = Math.abs(nA.y - nB.y) > 40 ? 36 : 64;
+    if (fromId === toId) return;
+    const lift = Math.abs(nA.y - nB.y) > 40 ? 34 : 58;
     ctx.save();
     ctx.beginPath();
     for (let i = 0; i <= 24; i++) {
@@ -783,21 +1164,23 @@
         const tt = Math.max(0, pulseT - k * 0.028);
         const pt3 = arcPoint3D(nA, nB, tt, lift);
         const pt2 = project(pt3.x, pt3.y, pt3.z, cx, cy, fov);
-        const r = Math.max(2, (k === 0 ? 7.8 : 5.6 - k * 0.45) * pt2.scale);
+        const r = Math.max(2, (k === 0 ? 7.6 : 5.4 - k * 0.44) * pt2.scale);
         ctx.beginPath(); ctx.arc(pt2.x, pt2.y, r, 0, Math.PI * 2);
         ctx.fillStyle = k === 0 ? '#ffffff' : hexToRgba(color, 0.85 - k * 0.09);
         ctx.shadowColor = color; ctx.shadowBlur = k === 0 ? 22 : 10; ctx.fill();
       }
     } else {
-      ctx.strokeStyle = hexToRgba(color, 0.16);
-      ctx.lineWidth = 1.2; ctx.setLineDash([4, 5]); ctx.stroke();
+      ctx.strokeStyle = hexToRgba(color, 0.14);
+      ctx.lineWidth = 1.1; ctx.setLineDash([4, 5]); ctx.stroke();
     }
     ctx.restore();
   }
 
   function draw3DPrismNode(node, isActive, isSelected, isHovered, cx, cy, fov) {
+    const dim = isActive || isSelected || isHovered ? 1.0 : nodeDimFactor(node);
     const hw = node.w / 2, hh = node.h / 2, hd = node.d / 2;
     const cy3 = node.y + (isActive ? 6 + Math.sin(state.time * 4.2) * 3 : 0) + (isHovered ? 4 : 0);
+
     const p = [
       {x:node.x-hw,y:cy3-hh,z:node.z-hd},{x:node.x+hw,y:cy3-hh,z:node.z-hd},{x:node.x+hw,y:cy3+hh,z:node.z-hd},{x:node.x-hw,y:cy3+hh,z:node.z-hd},
       {x:node.x-hw,y:cy3-hh,z:node.z+hd},{x:node.x+hw,y:cy3-hh,z:node.z+hd},{x:node.x+hw,y:cy3+hh,z:node.z+hd},{x:node.x-hw,y:cy3+hh,z:node.z+hd}
@@ -805,11 +1188,11 @@
 
     const sh = project(node.x, node.y - hh - 4, node.z, cx, cy, fov);
     ctx.save();
+    ctx.globalAlpha = dim;
     ctx.beginPath();
-    ctx.ellipse(sh.x, sh.y, Math.max(12, hw * 0.95 * sh.scale), Math.max(6, hd * 0.42 * sh.scale), 0, 0, Math.PI * 2);
-    ctx.fillStyle = isActive ? hexToRgba(node.color, 0.28) : 'rgba(0, 0, 0, 0.38)';
+    ctx.ellipse(sh.x, sh.y, Math.max(12, hw * 0.92 * sh.scale), Math.max(6, hd * 0.4 * sh.scale), 0, 0, Math.PI * 2);
+    ctx.fillStyle = isActive ? hexToRgba(node.color, 0.3) : 'rgba(0, 0, 0, 0.36)';
     ctx.fill();
-    ctx.restore();
 
     const faces = [
       { idx:[3,2,6,7], shade:1.05, isTop:true }, { idx:[4,5,6,7], shade:0.62 },
@@ -820,7 +1203,6 @@
       return { ...f, pts, avgDepth: pts.reduce((s, q) => s + q.depth, 0) / 4 };
     }).sort((a, b) => b.avgDepth - a.avgDepth);
 
-    ctx.save();
     if (isActive || isSelected || isHovered) { ctx.shadowColor = node.color; ctx.shadowBlur = isActive ? 22 : 14; }
     for (const f of faces) {
       ctx.beginPath();
@@ -835,27 +1217,26 @@
       ctx.lineWidth = (isSelected || isActive) ? 1.6 : 1.0;
       ctx.stroke();
     }
-    ctx.restore();
+    ctx.shadowBlur = 0;
 
-    const tc = project(node.x, cy3 + hh + 12, node.z, cx, cy, fov);
-    const lf = Math.max(10.5, Math.min(13.2, 12 * tc.scale));
-    const sf = Math.max(9.2, Math.min(11.2, 10 * tc.scale));
-    ctx.save();
+    const tc = project(node.x, cy3 + hh + 10, node.z, cx, cy, fov);
+    const lf = Math.max(9.8, Math.min(12.2, 11.4 * tc.scale));
+    const sf = Math.max(8.6, Math.min(10.4, 9.5 * tc.scale));
     ctx.textAlign = 'center';
     ctx.font = `700 ${lf}px Inter, system-ui, sans-serif`;
-    const tw = ctx.measureText(node.title).width + 14;
-    const ph = lf + sf + 10;
-    ctx.fillStyle = isActive ? 'rgba(6, 15, 32, 0.94)' : 'rgba(6, 11, 22, 0.82)';
+    const tw = Math.max(ctx.measureText(node.title).width, ctx.measureText(node.short).width) + 14;
+    const ph = lf + sf + 9;
+    ctx.fillStyle = isActive ? 'rgba(6, 15, 32, 0.95)' : 'rgba(6, 11, 22, 0.85)';
     ctx.strokeStyle = isActive || isSelected ? node.color : hexToRgba(node.color, 0.45);
     ctx.lineWidth = isActive || isSelected ? 1.5 : 1;
     ctx.beginPath(); ctx.roundRect(tc.x - tw / 2, tc.y - ph, tw, ph, 7); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#f8fafc'; ctx.fillText(node.title, tc.x, tc.y - ph + lf + 2);
+    ctx.fillStyle = '#f8fafc'; ctx.fillText(node.title, tc.x, tc.y - ph + lf + 1);
     ctx.font = `600 ${sf}px ui-monospace, Consolas, monospace`;
-    ctx.fillStyle = node.color; ctx.fillText(node.short, tc.x, tc.y - ph + lf + sf + 5);
+    ctx.fillStyle = node.color; ctx.fillText(node.short, tc.x, tc.y - ph + lf + sf + 4);
     ctx.restore();
 
     const c2 = project(node.x, cy3, node.z, cx, cy, fov);
-    projectedHitboxes.push({ id: node.id, x: c2.x, y: c2.y, r: Math.max(26, 46 * c2.scale), depth: c2.depth });
+    projectedHitboxes.push({ id: node.id, x: c2.x, y: c2.y, r: Math.max(24, 44 * c2.scale), depth: c2.depth });
   }
 
   // =========================================================================
@@ -864,21 +1245,23 @@
   function renderScenarioButtons() {
     scenarioButtonsEl.innerHTML = '';
     SCENARIOS.forEach((sc, idx) => {
+      if (state.activeFilter !== 'all' && sc.pillar !== state.activeFilter) return;
       const res = state.scenarioResults[sc.id];
       const badgeHtml = res
         ? `<span class="tag" style="background:${res.status === 'PASS' ? 'rgba(16,185,129,0.25)' : 'rgba(244,63,94,0.25)'};color:${res.status === 'PASS' ? '#34d399' : '#fb7185'}">${res.status} ${res.ms}ms</span>`
         : `<span class="tag" style="background:${hexToRgba(sc.color, 0.2)};color:${sc.color}">${sc.badge}</span>`;
       const card = document.createElement('div');
       card.className = 'scenario-card' + (idx === state.scenarioIdx ? ' active' : '');
+      card.dataset.scId = sc.id;
       card.innerHTML = `
-        <div class="s-head"><span>${sc.name}</span>${badgeHtml}</div>
-        <div class="s-sub">${sc.summary}</div>
+        <div class="s-head"><span>${esc(sc.name)}</span>${badgeHtml}</div>
+        <div class="s-sub">${esc(sc.summary)}</div>
         <div class="s-foot">
-          <span style="font-size:10.5px;color:var(--muted)">${sc.steps.length} étapes 3D</span>
+          <span style="font-size:10px;color:var(--muted)">${sc.steps.length} étapes · ${sc.expectedPreview.length} assertions</span>
           <button class="mini-run" data-run="${idx}">▶ Tester Live</button>
         </div>
       `;
-      card.onclick = (e) => {
+      card.onclick = e => {
         if (e.target && e.target.dataset && e.target.dataset.run !== undefined) {
           e.stopPropagation();
           runSingleLiveScenario(Number(e.target.dataset.run));
@@ -897,7 +1280,7 @@
     sc.steps.forEach((st, idx) => {
       const el = document.createElement('div');
       el.className = 'step-item' + (idx === state.stepIdx ? ' active' : '');
-      el.innerHTML = `<span class="step-num">${idx + 1}</span><span>${st.label}</span>`;
+      el.innerHTML = `<span class="step-num">${idx + 1}</span><span>${esc(st.label)}</span>`;
       el.onclick = () => {
         state.stepIdx = idx; state.stepT = 0; state.selectedNodeId = null;
         renderSteps(); renderInspector();
@@ -906,43 +1289,106 @@
     });
   }
 
+  function renderAssertions(sc, liveChecks = null) {
+    const checks = liveChecks || state.scenarioResults[sc.id]?.checks || null;
+    if (!checks || !checks.length) {
+      assertSummaryEl.textContent = `${sc.expectedPreview.length} attendus`;
+      assertSummaryEl.style.color = 'var(--muted)';
+      assertionsBoxEl.innerHTML = sc.expectedPreview.map(txt =>
+        `<div class="assert-row pending"><span>○ ${esc(txt)}</span><span class="assert-val">PRÊT</span></div>`
+      ).join('');
+      return;
+    }
+    const okCount = checks.filter(c => c.passed).length;
+    assertSummaryEl.textContent = `${okCount}/${checks.length} ${okCount === checks.length ? 'PASS' : 'CHECK'}`;
+    assertSummaryEl.style.color = okCount === checks.length ? 'var(--emerald)' : 'var(--rose)';
+    assertionsBoxEl.innerHTML = checks.map(c =>
+      `<div class="assert-row ${c.passed ? 'pass' : 'fail'}"><span>${c.passed ? '✓' : '✗'} ${esc(c.label)}</span><span class="assert-val">${esc(c.actual)}</span></div>`
+    ).join('');
+  }
+
   function renderInspector() {
+    const sc = SCENARIOS[state.scenarioIdx];
+    const isDl = sc.pillar === 'dl';
+    aiRoleEl.className = `role-callout ${isDl ? 'dl' : 'ml'}`;
+    aiRoleEl.innerHTML = `<strong style="color:${isDl ? '#fda4af' : '#fde68a'}">${isDl ? '🔬 Pilier Deep Learning (DL)' : '📈 Pilier Machine Learning (ML FinOps)'}</strong>${esc(sc.aiRole)}`;
+
     if (state.selectedNodeId && NODES[state.selectedNodeId]) {
       const n = NODES[state.selectedNodeId];
       inspectModeEl.textContent = 'BLOC 3D';
       inspectModeEl.style.color = n.color;
       inspectorEl.innerHTML = `
-        <h3>${n.title}</h3>
-        <span class="layer-pill" style="background:${hexToRgba(n.color, 0.18)};color:${n.color}">${n.layer}</span>
-        <p>${n.desc}</p>
+        <h3>${esc(n.title)}</h3>
+        <span class="layer-pill" style="background:${hexToRgba(n.color, 0.18)};color:${n.color}">${esc(n.layer)}</span>
+        <p>${esc(n.desc)}</p>
         <div class="kv-grid">
-          <div class="kv"><span class="k">Namespace</span><span class="v">${n.ns}</span></div>
-          <div class="kv"><span class="k">Empreinte</span><span class="v">${n.ram}</span></div>
-          <div class="kv" style="grid-column:span 2"><span class="k">Preuve / Endpoint</span><span class="v">${n.url}</span></div>
+          <div class="kv"><span class="k">Namespace</span><span class="v">${esc(n.ns)}</span></div>
+          <div class="kv"><span class="k">Empreinte</span><span class="v">${esc(n.ram)}</span></div>
+          <div class="kv" style="grid-column:span 2"><span class="k">Preuve / Métrique</span><span class="v">${esc(n.url)}</span></div>
         </div>
       `;
     } else {
-      const sc = SCENARIOS[state.scenarioIdx];
       const st = sc.steps[state.stepIdx];
       const src = NODES[st.from], dst = NODES[st.to];
       inspectModeEl.textContent = `ÉTAPE ${state.stepIdx + 1}/${sc.steps.length}`;
       inspectModeEl.style.color = st.color;
       inspectorEl.innerHTML = `
-        <h3>${st.label}</h3>
-        <span class="layer-pill" style="background:${hexToRgba(st.color, 0.2)};color:${st.color}">${src.title} → ${dst.title}</span>
-        <p>${dst.desc}</p>
+        <h3>${esc(st.label)}</h3>
+        <span class="layer-pill" style="background:${hexToRgba(st.color, 0.2)};color:${st.color}">${esc(src.title)} → ${esc(dst.title)}</span>
+        <p>${esc(dst.desc)}</p>
         <div class="kv-grid">
-          <div class="kv"><span class="k">Source</span><span class="v">${src.short}</span></div>
-          <div class="kv"><span class="k">Cible</span><span class="v">${dst.short}</span></div>
-          <div class="kv" style="grid-column:span 2"><span class="k">Événement / Route</span><span class="v">${st.event}</span></div>
+          <div class="kv"><span class="k">Source</span><span class="v">${esc(src.short)}</span></div>
+          <div class="kv"><span class="k">Cible</span><span class="v">${esc(dst.short)}</span></div>
+          <div class="kv" style="grid-column:span 2"><span class="k">Événement / Route</span><span class="v">${esc(st.event)}</span></div>
         </div>
       `;
     }
+    renderAssertions(sc);
   }
 
   function selectScenario(idx) {
     state.scenarioIdx = idx; state.stepIdx = 0; state.stepT = 0; state.selectedNodeId = null;
     renderScenarioButtons(); renderSteps(); renderInspector();
+  }
+
+  function setFilter(mode, autoSelect = true) {
+    state.activeFilter = mode;
+    document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('active', b.dataset.filter === mode));
+    if (autoSelect && mode !== 'all') {
+      const first = SCENARIOS.findIndex(s => s.pillar === mode);
+      if (first >= 0) state.scenarioIdx = first;
+      state.stepIdx = 0; state.stepT = 0; state.selectedNodeId = null;
+    }
+    renderScenarioButtons();
+    renderSteps();
+    renderInspector();
+  }
+
+  function setCameraPreset(preset) {
+    const btnOrbit = document.getElementById('btn-orbit');
+    ['btn-cam-iso', 'btn-cam-top', 'btn-cam-dl', 'btn-cam-ml'].forEach(id => {
+      document.getElementById(id).classList.remove('active');
+    });
+    if (preset === 'iso') {
+      state.pillarFocus = 'all';
+      cam.targetYaw = -0.42; cam.targetPitch = 0.46; cam.targetZoom = 0.94;
+      document.getElementById('btn-cam-iso').classList.add('active');
+    } else if (preset === 'top') {
+      state.pillarFocus = 'all';
+      cam.autoOrbit = false; btnOrbit.textContent = '🌐 Orbite 3D : OFF'; btnOrbit.classList.remove('active');
+      cam.targetYaw = 0; cam.targetPitch = 1.24; cam.targetZoom = 0.88;
+      document.getElementById('btn-cam-top').classList.add('active');
+    } else if (preset === 'dl') {
+      state.pillarFocus = 'dl';
+      cam.autoOrbit = false; btnOrbit.textContent = '🌐 Orbite 3D : OFF'; btnOrbit.classList.remove('active');
+      cam.targetYaw = -0.22; cam.targetPitch = 0.36; cam.targetZoom = 1.12;
+      document.getElementById('btn-cam-dl').classList.add('active');
+    } else if (preset === 'ml') {
+      state.pillarFocus = 'ml';
+      cam.autoOrbit = false; btnOrbit.textContent = '🌐 Orbite 3D : OFF'; btnOrbit.classList.remove('active');
+      cam.targetYaw = 0.28; cam.targetPitch = 0.38; cam.targetZoom = 1.12;
+      document.getElementById('btn-cam-ml').classList.add('active');
+    }
   }
 
   // =========================================================================
@@ -964,7 +1410,7 @@
     lastTs = ts;
     state.time += dt;
 
-    if (cam.autoOrbit && !cam.dragging) cam.targetYaw += dt * 0.14;
+    if (cam.autoOrbit && !cam.dragging) cam.targetYaw += dt * 0.11;
     cam.yaw += (cam.targetYaw - cam.yaw) * 0.12;
     cam.pitch += (cam.targetPitch - cam.pitch) * 0.12;
     cam.zoom += (cam.targetZoom - cam.zoom) * 0.12;
@@ -979,13 +1425,13 @@
         if (!state.selectedNodeId) renderInspector();
       }
     } else if (state.runningLive) {
-      state.stepT = Math.min(1.0, state.stepT + dt * 1.45);
+      state.stepT = Math.min(1.0, state.stepT + dt * 1.8);
     }
 
     const rect = canvas.parentElement.getBoundingClientRect();
     const W = rect.width, H = rect.height;
-    const cx = W / 2, cy = H / 2 + 12;
-    const fov = Math.min(W * 0.92, H * 1.15);
+    const cx = W / 2, cy = H / 2 + 14;
+    const fov = Math.min(W * 0.94, H * 1.14);
 
     ctx.clearRect(0, 0, W, H);
     drawGridAndPlanes(cx, cy, fov);
@@ -996,22 +1442,14 @@
     const curStep = sc.steps[state.stepIdx];
     activeNodes.add(curStep.from); activeNodes.add(curStep.to);
 
-    if (sc.id === 'live-chaos' && !state.runningLive) {
-      sc.steps.forEach((st, i) => {
-        draw3DLink(st.from, st.to, st.color, true, (state.time * 0.4 * state.speed + i * 0.19) % 1, cx, cy, fov);
-        activeNodes.add(st.from); activeNodes.add(st.to);
-      });
-    } else {
-      sc.steps.forEach((st, i) => {
-        if (i < state.stepIdx) draw3DLink(st.from, st.to, st.color, true, 1.0, cx, cy, fov);
-        else if (i === state.stepIdx) draw3DLink(st.from, st.to, st.color, true, state.stepT, cx, cy, fov);
-      });
-    }
+    sc.steps.forEach((st, i) => {
+      if (i < state.stepIdx) draw3DLink(st.from, st.to, st.color, true, 1.0, cx, cy, fov);
+      else if (i === state.stepIdx) draw3DLink(st.from, st.to, st.color, true, state.stepT, cx, cy, fov);
+    });
 
-    // Extra live HTTP burst pulses
     state.livePulses = state.livePulses.filter(p => p.t <= 1.0);
     for (const p of state.livePulses) {
-      p.t += dt * 1.5;
+      p.t += dt * 1.6;
       draw3DLink(p.from, p.to, p.color, true, Math.min(1, p.t), cx, cy, fov);
       activeNodes.add(p.from); activeNodes.add(p.to);
     }
@@ -1034,7 +1472,7 @@
       const dx = e.clientX - cam.lastX, dy = e.clientY - cam.lastY;
       if (Math.abs(dx) > 2 || Math.abs(dy) > 2) moved = true;
       cam.targetYaw += dx * 0.0075;
-      cam.targetPitch = Math.max(-0.25, Math.min(1.25, cam.targetPitch + dy * 0.0065));
+      cam.targetPitch = Math.max(-0.22, Math.min(1.26, cam.targetPitch + dy * 0.0065));
       cam.lastX = e.clientX; cam.lastY = e.clientY;
     } else {
       let hit = null, best = Infinity;
@@ -1052,10 +1490,21 @@
       state.selectedNodeId = hit; renderInspector();
     }
   });
-  canvas.addEventListener('wheel', e => { e.preventDefault(); cam.targetZoom = Math.max(0.62, Math.min(1.65, cam.targetZoom - e.deltaY * 0.0008)); }, { passive: false });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); cam.targetZoom = Math.max(0.6, Math.min(1.6, cam.targetZoom - e.deltaY * 0.0008)); }, { passive: false });
 
   btnRunAll.onclick = runAllLiveScenarios;
   btnRunFooter.onclick = runAllLiveScenarios;
+  btnRunDl.onclick = runDlSuite;
+  btnRunMl.onclick = runMlSuite;
+
+  document.querySelectorAll('[data-filter]').forEach(btn => {
+    btn.onclick = () => {
+      const mode = btn.dataset.filter;
+      setFilter(mode, true);
+      setCameraPreset(mode === 'dl' ? 'dl' : (mode === 'ml' ? 'ml' : 'iso'));
+    };
+  });
+
   const btnPlay = document.getElementById('btn-play');
   btnPlay.onclick = () => { state.playing = !state.playing; btnPlay.textContent = state.playing ? '⏸ Pause' : '▶ Lecture'; };
   document.getElementById('btn-next').onclick = () => { const sc = SCENARIOS[state.scenarioIdx]; state.stepIdx = (state.stepIdx + 1) % sc.steps.length; state.stepT = 0; state.selectedNodeId = null; renderSteps(); renderInspector(); };
@@ -1068,14 +1517,16 @@
   btnCinema.onclick = () => {
     const on = mainLayout.classList.toggle('cinema');
     btnCinema.classList.toggle('active', on);
-    btnCinema.textContent = on ? '🧩 Panneaux' : '🎬 Plein écran 3D';
+    btnCinema.textContent = on ? '🧩 Panneaux' : '🎬 Plein écran';
     setTimeout(resize, 30);
   };
-  document.getElementById('btn-cam-iso').onclick = () => { cam.targetYaw = -0.56; cam.targetPitch = 0.44; cam.targetZoom = 1.0; };
-  document.getElementById('btn-cam-top').onclick = () => { cam.autoOrbit = false; btnOrbit.textContent = '🌐 Orbite 3D : OFF'; btnOrbit.classList.remove('active'); cam.targetYaw = 0; cam.targetPitch = 1.22; cam.targetZoom = 0.96; };
-  document.getElementById('btn-cam-ai').onclick = () => { cam.autoOrbit = false; btnOrbit.textContent = '🌐 Orbite 3D : OFF'; btnOrbit.classList.remove('active'); cam.targetYaw = 0.35; cam.targetPitch = 0.32; cam.targetZoom = 1.22; };
+  document.getElementById('btn-cam-iso').onclick = () => setCameraPreset('iso');
+  document.getElementById('btn-cam-top').onclick = () => setCameraPreset('top');
+  document.getElementById('btn-cam-dl').onclick = () => setCameraPreset('dl');
+  document.getElementById('btn-cam-ml').onclick = () => setCameraPreset('ml');
 
   selectScenario(0);
+  updateScoreboard();
   detectBackend();
   requestAnimationFrame(frame);
 })();

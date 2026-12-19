@@ -12,7 +12,7 @@ Plateforme collaborative multi-locataires Cloud-Native augmentée par une **IA B
 | [docs/RAPPORT_AUDIT_IGOV.md](./docs/RAPPORT_AUDIT_IGOV.md) | Rapport d'Audit IGOV (`CLIA-32`) : Zero-Trust, RGPD/09-08, benchmarks ML/DL empiriques (`27/27`) & Chaos (`4/4`) |
 | [docs/TRAME_SOUTENANCE_LIVE.md](./docs/TRAME_SOUTENANCE_LIVE.md) | Conducteur soutenance live 20 min (M1–M4), script démo 7 min (2 onglets SSE + FinOps ML) & 10 questions jury (`CLIA-31`) |
 | [docs/demo-portal.html](./docs/demo-portal.html) | **Portail Collaboratif Multi-Locataires (`/demo`)** — Facturation & Comptabilité (**Société E&E**, **Télécom A**, **Restaurant B** + Onboarding + SSE temps réel + FinOps ML live) |
-| [docs/workflow-3d-e2e.html](./docs/workflow-3d-e2e.html) | Studio interactif **Workflow End-to-End 3D (`/3d`)** (4 scénarios animés sur les 7 couches Kubernetes) |
+| [docs/workflow-3d-e2e.html](./docs/workflow-3d-e2e.html) | Studio interactif **3D IA Bi-Modale (`/3d`)** (`4` tests Deep Learning + `4` tests ML FinOps, caméras `Focus DL`/`Focus ML`, **`8/8 PASS`**) |
 
 ## Tester en Ligne en 1 Clic (GitHub Codespaces — 0 €)
 

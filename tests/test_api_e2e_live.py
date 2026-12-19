@@ -81,7 +81,9 @@ class TestLiveHTTPGatewayMultiCompanyDemo(unittest.TestCase):
 
         code, studio = self._req("GET", "/3d")
         self.assertEqual(code, 200)
-        self.assertIn("Lancer TOUS les Tests Live", str(studio))
+        self.assertIn("Lancer TOUS les Tests Live (8/8)", str(studio))
+        self.assertIn("DL-4", str(studio))
+        self.assertIn("ML-4", str(studio))
 
         code, health = self._req("GET", "/healthz")
         self.assertEqual(code, 200)
