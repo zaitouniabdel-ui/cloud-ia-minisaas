@@ -1,0 +1,185 @@
+{
+  "total_files": 12,
+  "documents": [
+    {
+      "company_id": "societe-ee",
+      "company_name": "Société E&E",
+      "filename": "FAC-2026-2055_Societe_EE_Maintenance_HT.pdf",
+      "relative_path": "data/sample_pdfs/societe-ee/FAC-2026-2055_Societe_EE_Maintenance_HT.pdf",
+      "expected_profile": "clean",
+      "is_pii": false,
+      "size_bytes": 7939,
+      "sha256": "190afbf21860517e87606cb4993c75c15618abb4ffcd8e753fe853b4f419aa3d",
+      "brand_colors": {
+        "primary_dark": "#0F172A",
+        "accent": "#0284C7",
+        "tint_bg": "#E0F2FE"
+      }
+    },
+    {
+      "company_id": "societe-ee",
+      "company_name": "Société E&E",
+      "filename": "PAIE-2026-12_Societe_EE_Bulletin_Ingenieur_PII.pdf",
+      "relative_path": "data/sample_pdfs/societe-ee/PAIE-2026-12_Societe_EE_Bulletin_Ingenieur_PII.pdf",
+      "expected_profile": "pii",
+      "is_pii": true,
+      "size_bytes": 7739,
+      "sha256": "3cf61d4ba8c57c3330a9598619d46f8d45c176c1441d31ecaa9dd5d4ee526b35",
+      "brand_colors": {
+        "primary_dark": "#0F172A",
+        "accent": "#0284C7",
+        "tint_bg": "#E0F2FE"
+      }
+    },
+    {
+      "company_id": "societe-ee",
+      "company_name": "Société E&E",
+      "filename": "BILAN-Q4-2026_Societe_EE_Synthese_Financiere.pdf",
+      "relative_path": "data/sample_pdfs/societe-ee/BILAN-Q4-2026_Societe_EE_Synthese_Financiere.pdf",
+      "expected_profile": "clean",
+      "is_pii": false,
+      "size_bytes": 7921,
+      "sha256": "f0ec7d6e342710333f0103c5fec8a5ac30560df1f33e5feb68ce6f1d8d46cf2d",
+      "brand_colors": {
+        "primary_dark": "#0F172A",
+        "accent": "#0284C7",
+        "tint_bg": "#E0F2FE"
+      }
+    },
+    {
+      "company_id": "telecom-a",
+      "company_name": "Opérateur Télécom A",
+      "filename": "FAC-2026-9910_Telecom_A_Fibre_Entreprise.pdf",
+      "relative_path": "data/sample_pdfs/telecom-a/FAC-2026-9910_Telecom_A_Fibre_Entreprise.pdf",
+      "expected_profile": "clean",
+      "is_pii": false,
+      "size_bytes": 7987,
+      "sha256": "d38852a2a51e2c627bbfce1e499977ec0859fe2b3096333daa7a8f406c3c59bd",
+      "brand_colors": {
+        "primary_dark": "#1E1B4B",
+        "accent": "#7C3AED",
+        "tint_bg": "#EDE9FE"
+      }
+    },
+    {
+      "company_id": "telecom-a",
+      "company_name": "Opérateur Télécom A",
+      "filename": "CONTRAT-5G-2026_Telecom_A_Abonne_Pro_PII.pdf",
+      "relative_path": "data/sample_pdfs/telecom-a/CONTRAT-5G-2026_Telecom_A_Abonne_Pro_PII.pdf",
+      "expected_profile": "pii",
+      "is_pii": true,
+      "size_bytes": 7903,
+      "sha256": "cb6ec2b4b1fb202206b34b5b22d511ea1f3de9873925a909bc71d34d31011e55",
+      "brand_colors": {
+        "primary_dark": "#1E1B4B",
+        "accent": "#7C3AED",
+        "tint_bg": "#EDE9FE"
+      }
+    },
+    {
+      "company_id": "telecom-a",
+      "company_name": "Opérateur Télécom A",
+      "filename": "TVA-Q4-2026_Telecom_A_Journal_Rapprochement.pdf",
+      "relative_path": "data/sample_pdfs/telecom-a/TVA-Q4-2026_Telecom_A_Journal_Rapprochement.pdf",
+      "expected_profile": "clean",
+      "is_pii": false,
+      "size_bytes": 7992,
+      "sha256": "22bafd26428ada60286d08c38f6d04398e87f93472e8b6dd0579f9dc41150152",
+      "brand_colors": {
+        "primary_dark": "#1E1B4B",
+        "accent": "#7C3AED",
+        "tint_bg": "#EDE9FE"
+      }
+    },
+    {
+      "company_id": "restaurant-b",
+      "company_name": "Restaurant B",
+      "filename": "TZ-2026-1219_Restaurant_B_Ticket_Z_Service.pdf",
+      "relative_path": "data/sample_pdfs/restaurant-b/TZ-2026-1219_Restaurant_B_Ticket_Z_Service.pdf",
+      "expected_profile": "clean",
+      "is_pii": false,
+      "size_bytes": 7980,
+      "sha256": "115a7bc60d75d9fba40528fc825ee5d760afda4eab546de1745dc22b6206c0aa",
+      "brand_colors": {
+        "primary_dark": "#292524",
+        "accent": "#D97706",
+        "tint_bg": "#FEF3C7"
+      }
+    },
+    {
+      "company_id": "restaurant-b",
+      "company_name": "Restaurant B",
+      "filename": "PAIE-2026-12_Restaurant_B_Chef_Cuisine_PII.pdf",
+      "relative_path": "data/sample_pdfs/restaurant-b/PAIE-2026-12_Restaurant_B_Chef_Cuisine_PII.pdf",
+      "expected_profile": "pii",
+      "is_pii": true,
+      "size_bytes": 7849,
+      "sha256": "fc9481e760f06767b54d708f9fb830fb46868c656db076261924519f79151a7c",
+      "brand_colors": {
+        "primary_dark": "#292524",
+        "accent": "#D97706",
+        "tint_bg": "#FEF3C7"
+      }
+    },
+    {
+      "company_id": "restaurant-b",
+      "company_name": "Restaurant B",
+      "filename": "FAC-2026-3319_Restaurant_B_Fournisseur_Marche_Gros.pdf",
+      "relative_path": "data/sample_pdfs/restaurant-b/FAC-2026-3319_Restaurant_B_Fournisseur_Marche_Gros.pdf",
+      "expected_profile": "clean",
+      "is_pii": false,
+      "size_bytes": 8007,
+      "sha256": "a6303bbfa71be05d04ff4ecc8fc99837aa9efbb623637dd548b0a9b4431f1ec3",
+      "brand_colors": {
+        "primary_dark": "#292524",
+        "accent": "#D97706",
+        "tint_bg": "#FEF3C7"
+      }
+    },
+    {
+      "company_id": "cabinet-audit-c",
+      "company_name": "Cabinet Audit C",
+      "filename": "HON-2026-0412_Cabinet_Audit_C_Mission_CAC.pdf",
+      "relative_path": "data/sample_pdfs/cabinet-audit-c/HON-2026-0412_Cabinet_Audit_C_Mission_CAC.pdf",
+      "expected_profile": "clean",
+      "is_pii": false,
+      "size_bytes": 8098,
+      "sha256": "0759f33937d9df68341e094a1856580af58dea5489a33e087fe0b1c8030f4fac",
+      "brand_colors": {
+        "primary_dark": "#064E3B",
+        "accent": "#059669",
+        "tint_bg": "#D1FAE5"
+      }
+    },
+    {
+      "company_id": "cabinet-audit-c",
+      "company_name": "Cabinet Audit C",
+      "filename": "MANDAT-2026_Cabinet_Audit_C_Client_KYC_PII.pdf",
+      "relative_path": "data/sample_pdfs/cabinet-audit-c/MANDAT-2026_Cabinet_Audit_C_Client_KYC_PII.pdf",
+      "expected_profile": "pii",
+      "is_pii": true,
+      "size_bytes": 7995,
+      "sha256": "e6f4ff9cfc79e300d634d7a096673393642c8ca354ee7fcf95054c2be960761c",
+      "brand_colors": {
+        "primary_dark": "#064E3B",
+        "accent": "#059669",
+        "tint_bg": "#D1FAE5"
+      }
+    },
+    {
+      "company_id": "cabinet-audit-c",
+      "company_name": "Cabinet Audit C",
+      "filename": "RAPPORT-Q4-2026_Cabinet_Audit_C_Conformite_IGOV.pdf",
+      "relative_path": "data/sample_pdfs/cabinet-audit-c/RAPPORT-Q4-2026_Cabinet_Audit_C_Conformite_IGOV.pdf",
+      "expected_profile": "clean",
+      "is_pii": false,
+      "size_bytes": 8114,
+      "sha256": "27118896fdf50b24d224574b93a2dc4a54342ba0baadaa08255eaae8d951300e",
+      "brand_colors": {
+        "primary_dark": "#064E3B",
+        "accent": "#059669",
+        "tint_bg": "#D1FAE5"
+      }
+    }
+  ]
+}

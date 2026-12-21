@@ -33,11 +33,11 @@ _PDF_HEADER_RE = re.compile(rb"^%PDF-([12]\.[0-7])")
 _PDF_OBJ_RE = re.compile(rb"\b\d+\s+\d+\s+obj\b")
 _PDF_PAGE_RE = re.compile(rb"/Type\s*/Page\b(?!s)")
 _PDF_INFO_FIELD_RE = {
-    "title": re.compile(rb"/Title\s*\(([^()]{1,240})\)"),
-    "author": re.compile(rb"/Author\s*\(([^()]{1,240})\)"),
-    "creator": re.compile(rb"/Creator\s*\(([^()]{1,240})\)"),
-    "producer": re.compile(rb"/Producer\s*\(([^()]{1,240})\)"),
-    "subject": re.compile(rb"/Subject\s*\(([^()]{1,240})\)"),
+    "title": re.compile(rb"/Title\s*\(((?:\\.|[^()\\]){1,240})\)"),
+    "author": re.compile(rb"/Author\s*\(((?:\\.|[^()\\]){1,240})\)"),
+    "creator": re.compile(rb"/Creator\s*\(((?:\\.|[^()\\]){1,240})\)"),
+    "producer": re.compile(rb"/Producer\s*\(((?:\\.|[^()\\]){1,240})\)"),
+    "subject": re.compile(rb"/Subject\s*\(((?:\\.|[^()\\]){1,240})\)"),
 }
 _DANGEROUS_PDF_TOKENS = (b"/JavaScript", b"/JS", b"/Launch", b"/OpenAction", b"/EmbeddedFile")
 
@@ -307,13 +307,18 @@ def verify_presigned_token(token: str, expected_kind: str, expected_resource_id:
     )
 
 
+def _unescape_pdf_literal(raw: bytes) -> str:
+    unescaped = raw.replace(rb"\(", b"(").replace(rb"\)", b")").replace(rb"\\", b"\\")
+    return unescaped.decode("cp1252", errors="replace").strip()
+
+
 def _extract_pdf_text_and_metadata(raw_bytes: bytes) -> tuple[str, dict[str, str], str]:
     """Extrait le texte via pdfminer (avec repli flux PDF) et les metadonnees /Info."""
     metadata: dict[str, str] = {}
     for key, pattern in _PDF_INFO_FIELD_RE.items():
         m = pattern.search(raw_bytes)
         if m:
-            metadata[key] = m.group(1).decode("latin-1", errors="replace").strip()
+            metadata[key] = _unescape_pdf_literal(m.group(1))
 
     extractor = "pdfminer.six"
     extracted = ""
@@ -326,11 +331,8 @@ def _extract_pdf_text_and_metadata(raw_bytes: bytes) -> tuple[str, dict[str, str
 
     if not extracted:
         extractor = "fallback-stream-parser"
-        chunks = re.findall(rb"\(([^()]{2,500})\)\s*Tj", raw_bytes)
-        extracted = " ".join(
-            c.replace(rb"\(", b"(").replace(rb"\)", b")").decode("latin-1", errors="replace").strip()
-            for c in chunks
-        ).strip()
+        chunks = re.findall(rb"\(((?:\\.|[^()\\]){1,500})\)\s*Tj", raw_bytes)
+        extracted = " ".join(_unescape_pdf_literal(c) for c in chunks).strip()
 
     return extracted, metadata, extractor
 

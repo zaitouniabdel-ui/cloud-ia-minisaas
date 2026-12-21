@@ -364,6 +364,79 @@ class TestSecurePDFVaultUploadDownloadAndTesting(unittest.TestCase):
         self.assertIn("/tests/run", html)
         self.assertIn("/presign", html)
 
+    def test_committed_branded_sample_pdfs_upload_extract_and_classify_per_company(self) -> None:
+        manifest_path = ROOT / "data/sample_pdfs/manifest.json"
+        self.assertTrue(manifest_path.exists(), "manifest.json des PDF de test manquant.")
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        self.assertEqual(manifest["total_files"], 12)
+
+        # Provisionne cabinet-audit-c pour tester aussi les 3 PDF du 4e locataire
+        adm = self._login("admin@clia-platform.ma")
+        c_ob, _ = self._json_req(
+            "POST",
+            "/api/v1/tenants/onboard",
+            token=adm["access_token"],
+            payload={
+                "tenant_id": "cabinet-audit-c",
+                "name": "Cabinet Audit C",
+                "sector": "Audit & Expertise Comptable",
+                "cost_center": "cc-audit-01",
+                "monthly_budget_usd": 15.0,
+            },
+        )
+        self.assertIn(c_ob, (200, 400))
+
+        logins_by_company = {
+            "societe-ee": "sanae.benali@societe-ee.ma",
+            "telecom-a": "youssef.amrani@telecom-a.ma",
+            "restaurant-b": "omar.chraibi@restaurant-b.ma",
+            "cabinet-audit-c": "anis.boudali@cabinet-audit-c.ma",
+        }
+        tokens = {cid: self._login(login)["access_token"] for cid, login in logins_by_company.items()}
+
+        for entry in manifest["documents"]:
+            cid = entry["company_id"]
+            pdf_path = ROOT / entry["relative_path"]
+            self.assertTrue(pdf_path.exists(), f"PDF de test manquant : {pdf_path}")
+            raw_pdf = pdf_path.read_bytes()
+            self.assertEqual(hashlib.sha256(raw_pdf).hexdigest(), entry["sha256"])
+
+            mp_body, mp_ct = build_multipart_pdf(entry["filename"], raw_pdf)
+            c_up, _, raw_resp = self._raw_req(
+                "POST",
+                "/api/v1/pdfs/upload",
+                token=tokens[cid],
+                body=mp_body,
+                content_type=mp_ct,
+            )
+            self.assertEqual(c_up, 201, f"Echec upload {entry['filename']}: {raw_resp!r}")
+            doc = json.loads(raw_resp.decode("utf-8"))
+            self.assertEqual(doc["company_id"], cid)
+            self.assertEqual(doc["sha256_checksum"], entry["sha256"])
+
+            c_run, rep = self._json_req(
+                "POST",
+                f"/api/v1/pdfs/{doc['document_id']}/tests/run",
+                token=tokens[cid],
+                payload={"tests": ["integrity", "structure", "extraction", "compliance"]},
+            )
+            self.assertEqual(c_run, 200)
+            self.assertEqual(rep["checks"]["integrity"]["status"], "PASS")
+            self.assertEqual(rep["checks"]["structure"]["status"], "PASS")
+            self.assertEqual(rep["checks"]["extraction"]["status"], "PASS")
+            self.assertTrue(rep["checks"]["extraction"]["metadata"].get("title"))
+
+            comp = rep["checks"]["compliance"]
+            if entry["is_pii"]:
+                self.assertTrue(comp["pii_detected"], f"PII attendue sur {entry['filename']}")
+                self.assertEqual(comp["sensitivity_level"], "C3")
+                self.assertEqual(comp["remediation_action"], "QUARANTINE")
+                self.assertEqual(rep["overall_status"], "WARN")
+            else:
+                self.assertFalse(comp["pii_detected"], f"Faux positif PII sur {entry['filename']}: {comp}")
+                self.assertEqual(comp["remediation_action"], "STORE_CLASSIFIED")
+                self.assertEqual(rep["overall_status"], "PASS")
+
 
 if __name__ == "__main__":
     unittest.main()
