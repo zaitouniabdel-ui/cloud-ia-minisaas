@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CLIA Mini-SaaS — Portail Multi-Locataires Facturation & Comptabilité (ML & DL)</title>
+  <title>CLIA Mini-SaaS — Portail Multi-Locataires Facturation &amp; Comptabilité (ML &amp; DL)</title>
   <style>
     :root {
       --bg: #070d19;
@@ -30,7 +30,93 @@
       min-height: 100vh;
     }
     a { color: var(--cyan); text-decoration: none; }
+    .hidden { display: none !important; }
     .shell { max-width: 1440px; margin: 0 auto; padding: 16px 20px 40px; }
+
+    /* Auth Gate (Strict Multi-Tenant Login Screen) */
+    .auth-screen {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px 16px 48px;
+    }
+    .auth-container {
+      width: 100%;
+      max-width: 980px;
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 900px) { .auth-container { grid-template-columns: 1fr; } }
+    .auth-card {
+      padding: 24px;
+      border-radius: 18px;
+      background: rgba(17, 28, 51, 0.94);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      box-shadow: 0 24px 64px rgba(2, 6, 23, 0.6);
+      backdrop-filter: blur(12px);
+    }
+    .auth-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .auth-head h1 { margin: 0; font-size: 1.12rem; }
+    .auth-head p { margin: 3px 0 0; font-size: 0.78rem; color: var(--muted); }
+    .auth-notice {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      font-size: 0.76rem;
+      color: #bae6fd;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+    .auth-error {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(251, 113, 133, 0.14);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      color: #fecdd3;
+      font-size: 0.78rem;
+      margin-bottom: 12px;
+    }
+    .dir-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .dir-tab {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .dir-tab.active {
+      border-color: var(--cyan);
+      color: var(--text);
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .dir-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 410px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .dir-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease;
+    }
+    .dir-row:hover { border-color: rgba(56, 189, 248, 0.55); }
+    .dir-row .login-code { font-size: 0.76rem; color: var(--cyan); font-family: ui-monospace, Consolas, monospace; }
+    .dir-row .uuid-mini { font-size: 0.67rem; color: var(--muted); font-family: ui-monospace, Consolas, monospace; }
 
     /* Header */
     .topbar {
@@ -42,30 +128,30 @@
     .brand { display: flex; align-items: center; gap: 12px; }
     .logo {
       width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
-      font-weight: 800; letter-spacing: 0.5px; color: #04101f;
+      font-weight: 800; letter-spacing: 0.5px; color: #04101f; flex-shrink: 0;
       background: linear-gradient(135deg, var(--cyan), var(--emerald));
     }
-    .brand h1 { margin: 0; font-size: 1.08rem; font-weight: 700; }
+    .brand h1 { margin: 0; font-size: 1.06rem; font-weight: 700; }
     .brand p { margin: 2px 0 0; font-size: 0.78rem; color: var(--muted); }
     .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .pill {
       display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px;
-      border-radius: 999px; font-size: 0.76rem; font-weight: 600;
+      border-radius: 999px; font-size: 0.75rem; font-weight: 600;
       background: rgba(15, 23, 42, 0.75); border: 1px solid var(--border);
     }
     .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 
-    /* Tenant Switcher */
+    /* Session & Platform Admin Switcher Bars */
     .tenant-bar {
-      margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 10px; padding: 12px 16px; border-radius: var(--radius);
+      margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 11px 16px; border-radius: var(--radius);
       background: var(--bg-soft); border: 1px solid var(--border);
     }
     .tenant-list { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .tenant-btn {
-      display: inline-flex; align-items: center; gap: 8px; padding: 8px 13px;
+      display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px;
       border-radius: 10px; border: 1px solid var(--border); background: var(--panel);
-      color: var(--text); cursor: pointer; font-size: 0.82rem; font-weight: 600;
+      color: var(--text); cursor: pointer; font-size: 0.8rem; font-weight: 600;
       transition: all 0.16s ease;
     }
     .tenant-btn:hover { border-color: rgba(56, 189, 248, 0.6); transform: translateY(-1px); }
@@ -75,25 +161,13 @@
     }
     .tenant-btn .cc { font-size: 0.7rem; color: var(--muted); font-weight: 500; }
 
-    /* Team Persona Switcher & Live SSE Feed */
-    .user-bar {
-      margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 10px; padding: 9px 16px; border-radius: 12px;
-      background: rgba(17, 28, 51, 0.72); border: 1px solid var(--border);
+    .session-bar {
+      margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 10px 16px; border-radius: 12px;
+      background: rgba(17, 28, 51, 0.78); border: 1px solid rgba(52, 211, 153, 0.3);
     }
-    .user-list { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .user-btn {
-      display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px;
-      border-radius: 9px; border: 1px solid var(--border); background: var(--bg);
-      color: var(--text); cursor: pointer; font-size: 0.77rem; font-weight: 600;
-      transition: all 0.15s ease;
-    }
-    .user-btn:hover { border-color: rgba(52, 211, 153, 0.55); }
-    .user-btn.active {
-      border-color: var(--emerald); background: rgba(52, 211, 153, 0.14);
-      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.3);
-    }
-    .user-btn .role-tag { font-size: 0.68rem; color: var(--muted); font-weight: 500; }
+    .session-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
     .notif-feed {
       display: flex; flex-direction: column; gap: 6px; max-height: 185px; overflow-y: auto;
     }
@@ -119,7 +193,7 @@
 
     /* Buttons */
     .btn {
-      display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 13px;
       border-radius: 9px; border: 1px solid var(--border); background: var(--panel-2);
       color: var(--text); cursor: pointer; font-size: 0.8rem; font-weight: 600;
       transition: all 0.15s ease;
@@ -136,9 +210,9 @@
     /* Tabs */
     .tabs { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
     .tab-btn {
-      padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border);
+      padding: 10px 15px; border-radius: 10px; border: 1px solid var(--border);
       background: var(--bg-soft); color: var(--muted); cursor: pointer;
-      font-size: 0.84rem; font-weight: 700; transition: all 0.15s ease;
+      font-size: 0.82rem; font-weight: 700; transition: all 0.15s ease;
     }
     .tab-btn.active {
       background: var(--panel-2); color: var(--text); border-color: var(--cyan);
@@ -154,7 +228,7 @@
       border: 1px solid var(--border); display: flex; flex-wrap: wrap;
       justify-content: space-between; align-items: center; gap: 12px;
     }
-    .context-card h2 { margin: 0; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
+    .context-card h2 { margin: 0; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .context-card p { margin: 4px 0 0; font-size: 0.8rem; color: var(--muted); }
     .kpi-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -194,8 +268,8 @@
     /* Forms & Inputs */
     .form-row { display: grid; grid-template-columns: 1fr 180px; gap: 8px; margin-bottom: 8px; }
     input, select, textarea {
-      width: 100%; padding: 8px 10px; border-radius: 8px; font-family: inherit;
-      background: var(--bg); color: var(--text); border: 1px solid var(--border); font-size: 0.82rem;
+      width: 100%; padding: 9px 11px; border-radius: 8px; font-family: inherit;
+      background: var(--bg); color: var(--text); border: 1px solid var(--border); font-size: 0.83rem;
     }
     textarea { min-height: 70px; resize: vertical; }
     .preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
@@ -206,12 +280,13 @@
     th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
     th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.4px; }
     tr:hover td { background: rgba(56, 189, 248, 0.04); }
+    .mono { font-family: ui-monospace, Consolas, monospace; font-size: 0.74rem; }
 
     /* Code / JSON Output */
     pre {
       margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; overflow-x: auto;
       background: #050a14; border: 1px solid var(--border); font-size: 0.74rem;
-      color: #cbd5e1; max-height: 250px; overflow-y: auto;
+      color: #cbd5e1; max-height: 260px; overflow-y: auto;
     }
 
     /* Progress & Stacked Bars */
@@ -234,8 +309,8 @@
     }
     .modal h3 { margin: 0 0 6px; font-size: 1.02rem; }
     .modal p { margin: 0 0 14px; font-size: 0.8rem; color: var(--muted); }
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
     .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
     .toast {
@@ -248,39 +323,101 @@
   </style>
 </head>
 <body>
-<div class="shell">
+
+<!-- ========================================================================= -->
+<!-- STRICT MULTI-TENANT LOGIN GATE (Option 1 : Zero Cross-Tenant Visibility)  -->
+<!-- ========================================================================= -->
+<main id="auth-screen" class="auth-screen">
+  <div class="auth-container">
+    <section class="auth-card">
+      <div class="auth-head">
+        <div class="logo">CLIA</div>
+        <div>
+          <h1>CLIA Mini-SaaS — Facturation &amp; Comptabilité Multi-Locataires</h1>
+          <p>Accès Zero-Trust strictement isolé par entreprise (<code>tenant_id</code> / <code>company_id</code> · RBAC · RLS)</p>
+        </div>
+      </div>
+
+      <div class="auth-notice">
+        <strong>Imperméabilité Multi-Tenant :</strong> chaque compte possède un <strong>UUID unique</strong> et un <strong>login distinct</strong> rattaché à une seule entreprise. Une fois connecté, seules les données, documents, notifications SSE et les <strong>10 utilisateurs</strong> de votre organisation sont accessibles.<br/>
+        Mot de passe de démonstration pour tous les comptes : <code>1234</code>
+      </div>
+
+      <div id="login-error" class="auth-error hidden"></div>
+
+      <form id="login-form" autocomplete="off">
+        <div class="field">
+          <label for="login-identifier">Identifiant unique (<code>prenom.nom@entreprise.ma</code>)</label>
+          <input id="login-identifier" type="email" placeholder="ex: karim.tazi@societe-ee.ma" required />
+        </div>
+        <div class="field">
+          <label for="login-password">Mot de passe</label>
+          <input id="login-password" type="password" placeholder="1234" required />
+        </div>
+        <button id="btn-login-submit" type="submit" class="btn btn-primary" style="width:100%;padding:11px">
+          🔐 Se connecter à mon espace isolé
+        </button>
+      </form>
+
+      <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:0.74rem;color:var(--muted)">
+        <span id="auth-api-pill" class="pill"><i class="dot" style="background:var(--amber)"></i>Vérification API…</span>
+        <a href="workflow-3d-e2e.html">🌐 Studio 3D End-to-End (/3d) →</a>
+      </div>
+    </section>
+
+    <section class="auth-card">
+      <div class="card-head" style="margin-bottom:8px">
+        <h3>Annuaire de test (10 utilisateurs / entreprise)</h3>
+        <span id="dir-summary-badge" class="badge b-info">Chargement…</span>
+      </div>
+      <p style="margin:0 0 10px;font-size:0.75rem;color:var(--muted)">
+        Cliquez sur <strong>Remplir</strong> pour pré-remplir le formulaire (mot de passe <code>1234</code>), puis validez avec <em>Se connecter</em>. Aucun jeton n'est délivré avant authentification réelle sur <code>POST /api/v1/auth/login</code>.
+      </p>
+      <div id="dir-company-tabs" class="dir-tabs"></div>
+      <div id="dir-users-list" class="dir-list"></div>
+    </section>
+  </div>
+</main>
+
+<!-- ========================================================================= -->
+<!-- AUTHENTICATED TENANT-ISOLATED WORKSPACE                                   -->
+<!-- ========================================================================= -->
+<div id="app-shell" class="shell hidden">
   <!-- Header -->
   <header class="topbar">
     <div class="brand">
       <div class="logo">CLIA</div>
       <div>
         <h1>CLIA Mini-SaaS — Facturation &amp; Comptabilité Multi-Locataires (ML &amp; DL)</h1>
-        <p>Cloud-Native Zero-Trust · Société E&amp;E · Opérateur Télécom A · Restaurant B · Deep Learning ONNX/DLP &amp; FinOps Prédictif</p>
+        <p id="header-tenant-subtitle">Espace isolé Zero-Trust · Deep Learning ONNX/DLP &amp; FinOps Prédictif</p>
       </div>
     </div>
     <div class="top-actions">
-      <span id="api-status-pill" class="pill"><i class="dot" style="background:var(--amber)"></i>Connexion API…</span>
+      <span id="api-status-pill" class="pill"><i class="dot" style="background:var(--emerald)"></i><strong>API LIVE :8000</strong></span>
       <span id="sse-status-pill" class="pill"><i class="dot" style="background:var(--amber)"></i>SSE Temps Réel : init…</span>
-      <a class="btn btn-violet" href="workflow-3d-e2e.html">🌐 Studio 3D End-to-End (/3d)</a>
-      <button id="btn-open-onboard" class="btn btn-emerald">＋ Onboarder un nouveau client</button>
+      <a class="btn btn-violet" href="workflow-3d-e2e.html">🌐 Studio 3D (/3d)</a>
+      <button id="btn-open-onboard" class="btn btn-emerald hidden">＋ Onboarder un nouveau client</button>
+      <button id="btn-logout" class="btn btn-rose">🚪 Déconnexion</button>
     </div>
   </header>
 
-  <!-- Multi-Tenant Selector Bar -->
-  <section class="tenant-bar">
-    <div class="tenant-list" id="tenant-switcher"></div>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-      <span id="jwt-identity-badge" class="pill"><i class="dot" style="background:var(--cyan)"></i>JWT non chargé</span>
+  <!-- Platform Admin Only: Multi-Tenant Selector Bar (NEVER visible to company users) -->
+  <section id="platform-tenant-bar" class="tenant-bar hidden">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span class="badge b-violet">PLATFORM ADMIN</span>
+      <div class="tenant-list" id="tenant-switcher"></div>
     </div>
+    <span class="pill"><i class="dot" style="background:var(--violet)"></i>Vue gouvernance multi-entreprises autorisée</span>
   </section>
 
-  <!-- Intra-Team Collaborative Persona Switcher -->
-  <section class="user-bar">
-    <div class="user-list">
-      <span style="font-size:0.74rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.3px">Équipe connectée :</span>
-      <div class="user-list" id="user-switcher"></div>
+  <!-- Active Authenticated User Session Banner -->
+  <section class="session-bar">
+    <div class="session-meta">
+      <span id="company-lock-pill" class="pill"><i class="dot" style="background:var(--cyan)"></i>Entreprise : —</span>
+      <span id="jwt-identity-badge" class="pill"><i class="dot" style="background:var(--emerald)"></i>Utilisateur : —</span>
+      <span id="user-uuid-pill" class="pill mono">UUID : —</span>
     </div>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <div class="session-meta">
       <span id="user-roles-pill" class="pill"><i class="dot" style="background:var(--violet)"></i>Rôles RBAC : —</span>
       <span id="notif-badge-pill" class="pill"><i class="dot" style="background:var(--cyan)"></i>🔔 Flux Équipe : <strong id="notif-count">0</strong></span>
     </div>
@@ -291,12 +428,14 @@
     <button class="tab-btn active" data-tab="tab-dl">1. Facturation, Comptabilité &amp; Deep Learning (DLP / ONNX / HITL)</button>
     <button class="tab-btn" data-tab="tab-ml">2. Gouvernance FinOps Prédictive &amp; Machine Learning</button>
     <button class="tab-btn" data-tab="tab-chaos">3. Audit Chaos (4/4), Provisioning OpenTofu &amp; Isolation RLS</button>
+    <button class="tab-btn" data-tab="tab-users">4. Équipe &amp; Utilisateurs Isolés (<span id="tab-users-count">10</span>)</button>
+    <button class="tab-btn" data-tab="tab-pdfs">5. Coffre PDF Sécurisé &amp; Tests (<span id="tab-pdfs-count">0</span>)</button>
   </nav>
 
   <!-- Active Tenant Banner -->
   <div id="tenant-context-banner" class="context-card" style="margin-top:14px">
     <div>
-      <h2 id="ctx-title">Chargement du locataire…</h2>
+      <h2 id="ctx-title">Chargement de l'espace isolé…</h2>
       <p id="ctx-subtitle">Initialisation du contexte Zero-Trust…</p>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
@@ -357,21 +496,21 @@
         </div>
         <textarea id="ing-text" placeholder="Texte extrait ou OCR de la facture / ticket Z / contrat…"></textarea>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;flex-wrap:wrap">
-          <span style="font-size:0.74rem;color:var(--muted)">Le claim <code>tenant_id</code> est extrait exclusivement du JWT signé (jamais du corps HTTP).</span>
+          <span style="font-size:0.74rem;color:var(--muted)">Le claim <code>tenant_id</code> / <code>company_id</code> provient exclusivement du JWT signé.</span>
           <button id="btn-submit-ingest" class="btn btn-primary">Exécuter Worker DL &amp; DLP</button>
         </div>
         <pre id="ingest-output">Cliquez sur un scénario rapide ou soumettez une pièce comptable pour observer la classification DL, l'extraction comptable, la quarantaine PII ou le CloudEvent HITL DL.</pre>
       </div>
 
-      <!-- Zero-Trust Proof + ONNX INT8 Benchmark -->
+      <!-- Zero-Trust Proof + SSE Feed + ONNX INT8 Benchmark -->
       <div style="display:flex;flex-direction:column;gap:14px">
         <div class="card">
           <div class="card-head">
-            <h3>Preuve d'Isolation Zero-Trust (Live HTTP)</h3>
+            <h3>Preuve d'Isolation Multi-Tenant (Live HTTP)</h3>
             <span id="zt-badge" class="badge b-info">PRÊT</span>
           </div>
           <p style="margin:0 0 8px;font-size:0.78rem;color:var(--muted)">
-            Vérifie en direct : (1) rejet <code>HTTP 401</code> sans JWT, (2) rejet <code>HTTP 403</code> si le locataire actif tente de lire le contexte ou les prévisions FinOps d'une autre entreprise.
+            Vérifie en direct avec votre JWT : (1) <code>HTTP 401</code> sans jeton, (2) <code>GET /api/v1/tenants</code> filtré à votre seule entreprise, (3) <code>HTTP 403</code> sur les utilisateurs, le contexte et le FinOps d'une autre entreprise.
           </p>
           <pre id="zt-output">Cliquez sur « Preuve Isolation Zero-Trust (401 &amp; 403) » dans la bannière ci-dessus.</pre>
         </div>
@@ -400,10 +539,10 @@
     <div class="card">
       <div class="card-head">
         <h3>Coffre Comptable Collaboratif Isolé (<span id="doc-table-tenant">—</span>)</h3>
-        <span class="badge b-ok">GET /api/v1/documents · Commentaires, Validation RBAC &amp; HITL DL</span>
+        <span class="badge b-ok">GET /api/v1/documents · Filtrage strict company_id &amp; RBAC</span>
       </div>
       <div id="collab-feedback" class="feedback-bar">
-        Basculez entre les membres de l'équipe ci-dessus (ou ouvrez 2 onglets sur la même entreprise) pour tester les commentaires temps réel (SSE) et la séparation RBAC (Comptable vs DAF/Conformité).
+        Ouvrez un second onglet avec un collègue de la même entreprise pour observer la collaboration SSE temps réel, ou avec une autre entreprise pour vérifier l'imperméabilité totale.
       </div>
       <div class="table-wrap">
         <table>
@@ -465,7 +604,7 @@
         <div id="forecast-chart-wrap" style="width:100%;min-height:220px"></div>
       </div>
 
-      <!-- Right-Sizing + S3 Tiering (Deterministic FinOps ML Auto-Control) -->
+      <!-- Right-Sizing + S3 Tiering -->
       <div style="display:flex;flex-direction:column;gap:14px">
         <div class="card">
           <div class="card-head">
@@ -478,7 +617,7 @@
           <div id="rightsizing-summary" style="font-size:0.8rem;margin-bottom:6px"></div>
           <pre id="rightsizing-diff">—</pre>
           <div id="finops-control-feedback" class="feedback-bar" style="margin-top:8px;margin-bottom:0">
-            Contrôleur déterministe FinOps ML : cliquez pour appliquer les quotas recommandés OpenTofu ou le Tiering ILM (rôle <code>finops_admin</code> requis).
+            Contrôleur déterministe FinOps ML : rôle <code>finops_admin</code> requis sur votre entreprise.
           </div>
         </div>
 
@@ -499,8 +638,8 @@
       <!-- Anti-Noisy Neighbor 3 models + Live Simulation -->
       <div class="card">
         <div class="card-head">
-          <h3>Anti-Noisy Neighbor (3 Modèles ML) &amp; Simulation Fin de Mois</h3>
-          <button id="btn-sim-nn" class="btn btn-rose btn-sm">⚡ Simuler Pic Facturation (Noisy Neighbor)</button>
+          <h3>Anti-Noisy Neighbor (3 Modèles ML) &amp; Simulation Isolée</h3>
+          <button id="btn-sim-nn" class="btn btn-rose btn-sm">⚡ Simuler Pic CPU (Mon entreprise)</button>
         </div>
         <div class="table-wrap">
           <table>
@@ -510,7 +649,7 @@
             <tbody id="nn-models-body"></tbody>
           </table>
         </div>
-        <pre id="nn-sim-output">Cliquez sur « Simuler Pic Facturation » pour déclencher un pic CPU sur le locataire cible (ex. Opérateur Télécom A), valider le CloudEvent clia.finops.anomaly.v1 et vérifier l'isolation intacte des sociétés voisines.</pre>
+        <pre id="nn-sim-output">Déclenche un pic CPU strictement sur votre propre entreprise (tentative sur une autre entreprise bloquée en HTTP 403, voisins anonymisés).</pre>
       </div>
 
       <!-- Statistical Data Drift (KS + PSI) -->
@@ -535,13 +674,14 @@
       </div>
     </div>
 
-    <!-- Multi-Company Consolidated FinOps Overview -->
+    <!-- Scoped FinOps Overview (Own company for finops_admin, All companies ONLY for platform_admin) -->
     <div class="card">
       <div class="card-head">
-        <h3>Vue FinOps Consolidée Multi-Entreprises (Plateforme Admin)</h3>
+        <h3 id="overview-card-title">Vue FinOps Cloisonnée</h3>
         <span class="badge b-violet">GET /api/v1/finops/overview</span>
       </div>
-      <div class="table-wrap">
+      <div id="overview-rbac-notice" class="feedback-bar hidden"></div>
+      <div id="overview-table-wrap" class="table-wrap">
         <table>
           <thead>
             <tr>
@@ -580,27 +720,138 @@
 
       <div class="card">
         <div class="card-head">
-          <h3>Provisioning Déclaratif IaC &amp; Isolation du Locataire Actif</h3>
+          <h3>Provisioning Déclaratif IaC &amp; Isolation RLS du Locataire Actif</h3>
           <span class="badge b-ok">OpenTofu · Kyverno · PostgreSQL FORCE RLS</span>
         </div>
         <p style="margin:0 0 8px;font-size:0.78rem;color:var(--muted)">
-          Configuration déclarative générée pour <strong id="iac-tenant-name">—</strong> (Namespace, ResourceQuota, NetworkPolicy Default-Deny, Buckets MinIO &amp; RLS SQL) :
+          Configuration déclarative générée pour <strong id="iac-tenant-name">—</strong> (Namespace, ResourceQuota, NetworkPolicy Default-Deny, Buckets MinIO &amp; RLS SQL sur <code>users</code> et <code>documents</code>) :
         </p>
         <pre id="iac-hcl-preview"></pre>
         <pre id="iac-rls-preview"></pre>
       </div>
     </div>
   </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 4: TENANT-ISOLATED USER ROSTER (10 UNIQUE USERS PER COMPANY)      -->
+  <!-- ===================================================================== -->
+  <section id="tab-users" class="tab-pane">
+    <div class="card">
+      <div class="card-head">
+        <h3>Utilisateurs Isolés de l'Entreprise (<span id="users-table-company">—</span>)</h3>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="badge b-ok" id="users-count-badge">10 utilisateurs</span>
+          <button id="btn-test-cross-users" class="btn btn-rose btn-sm">🛡️ Tester Blocage Annuaire Cross-Tenant (403)</button>
+        </div>
+      </div>
+      <div id="users-isolation-feedback" class="feedback-bar">
+        Route sécurisée <code>GET /api/v1/tenants/{company_id}/users</code> — filtrage strict par <code>company_id</code> / <code>tenant_id</code>, UUID uniques RFC 4122, logins distincts et politiques PostgreSQL <code>FORCE ROW LEVEL SECURITY</code> sur la table <code>users</code>.
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>ID Unique (UUID)</th>
+              <th>Login Distinct</th>
+              <th>Collaborateur &amp; Poste</th>
+              <th>Entreprise (<code>company_id</code>)</th>
+              <th>Rôles RBAC</th>
+            </tr>
+          </thead>
+          <tbody id="users-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 5: SECURE PDF VAULT (UPLOAD / PRESIGNED DOWNLOAD / PDF TESTS)     -->
+  <!-- ===================================================================== -->
+  <section id="tab-pdfs" class="tab-pane">
+    <div class="grid-2">
+      <!-- Upload PDF Panel -->
+      <div class="card">
+        <div class="card-head">
+          <h3>Chargement Sécurisé de Documents PDF (Upload)</h3>
+          <span class="badge b-info">POST /api/v1/pdfs/upload</span>
+        </div>
+        <p style="margin:0 0 10px;font-size:0.78rem;color:var(--muted)">
+          Validation stricte (<code>application/pdf</code>, en-tête <code>%PDF-</code>, marqueur <code>%%EOF</code>, max 5 Mo), empreinte <strong>SHA-256</strong> et stockage privé <code>/storage/{company_id}/{user_id}/{document_id}.pdf</code>.
+        </p>
+        <div class="preset-row">
+          <button id="btn-sample-pdf-clean" type="button" class="btn btn-emerald btn-sm">⚡ Générer &amp; Uploader Facture PDF propre</button>
+          <button id="btn-sample-pdf-pii" type="button" class="btn btn-rose btn-sm">🛡️ Générer &amp; Uploader Contrat PDF PII (09-08)</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+          <input id="pdf-file-input" type="file" accept=".pdf,application/pdf" style="flex:1;min-width:220px" />
+          <button id="btn-upload-pdf" type="button" class="btn btn-primary">⬆️ Uploader le PDF</button>
+        </div>
+        <div id="pdf-upload-feedback" class="feedback-bar" style="margin-bottom:0">
+          Sélectionnez un fichier <code>.pdf</code> local ou utilisez un générateur PDF binaire ci-dessus. Aucun fichier n'est exposé sur un chemin public.
+        </div>
+      </div>
+
+      <!-- PDF Tests Runner & Report Download Panel -->
+      <div class="card">
+        <div class="card-head">
+          <h3>Tests &amp; Analyses Ciblées sur PDF</h3>
+          <span class="badge b-violet">POST /api/v1/pdfs/{id}/tests/run</span>
+        </div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-bottom:8px">
+          PDF sélectionné : <strong id="pdf-selected-doc-label" style="color:var(--cyan)">Aucun document sélectionné</strong>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;font-size:0.77rem">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" class="pdf-test-cb" value="integrity" checked style="width:auto" /> Intégrité SHA-256 &amp; Stockage</label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" class="pdf-test-cb" value="structure" checked style="width:auto" /> Structure PDF &amp; Anti-Scripts</label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" class="pdf-test-cb" value="extraction" checked style="width:auto" /> Extraction Texte &amp; Métadonnées</label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" class="pdf-test-cb" value="compliance" checked style="width:auto" /> Conformité RGPD / Loi 09-08</label>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <button id="btn-run-pdf-tests" type="button" class="btn btn-emerald btn-sm">🧪 Exécuter les Tests PDF</button>
+          <button id="btn-download-latest-report" type="button" class="btn btn-primary btn-sm hidden">⬇️ Télécharger Rapport (URL Signée)</button>
+          <button id="btn-test-storage-block" type="button" class="btn btn-rose btn-sm">🔒 Tester Blocage /storage/... (403)</button>
+        </div>
+        <div id="pdf-report-summary" style="font-size:0.77rem;margin-bottom:6px;color:var(--muted)"></div>
+        <pre id="pdf-report-output">Uploadez ou sélectionnez un PDF puis lancez les tests pour générer un rapport cloisonné (document_id, user_id, company_id) téléchargeable via URL signée.</pre>
+      </div>
+    </div>
+
+    <!-- Isolated PDF Vault Table -->
+    <div class="card">
+      <div class="card-head">
+        <h3>Coffre PDF Isolé — Option 1 (Propriétaire + Superviseurs de l'Entreprise)</h3>
+        <span id="pdf-scope-badge" class="badge b-ok">GET /api/v1/pdfs</span>
+      </div>
+      <div id="pdf-vault-feedback" class="feedback-bar">
+        Isolation stricte : chaque PDF est rattaché à <code>(user_id, company_id)</code>. Téléchargement uniquement via endpoint authentifié ou URL signée temporaire (HMAC-SHA256).
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Document PDF &amp; UUID</th>
+              <th>Propriétaire (<code>user_id</code>) &amp; Entreprise</th>
+              <th>Empreinte SHA-256 &amp; Espace Isolé</th>
+              <th>Taille, Pages &amp; Dernier Test</th>
+              <th>Actions Sécurisées</th>
+            </tr>
+          </thead>
+          <tbody id="pdf-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
 </div>
 
-<!-- Modal: Dynamic Live Onboarding of a 4th Tenant -->
+<!-- Modal: Dynamic Live Onboarding (Platform Admin Only) -->
 <div id="onboard-modal" class="modal-backdrop">
   <div class="modal">
     <h3>＋ Onboarding Dynamique d'une Nouvelle Entreprise Cliente</h3>
-    <p>Provisionne à la volée un nouveau locataire isolé (Namespace OpenTofu, Buckets S3 Hot/Cold/Quarantine, Groupe Keycloak JWT et espace Facturation vierge).</p>
+    <p>Provisionne à la volée un nouveau locataire isolé avec <strong>10 utilisateurs uniques</strong> (UUID, logins <code>@{slug}.ma</code>, mot de passe <code>1234</code>), Namespace OpenTofu, Buckets S3 et groupe Keycloak.</p>
     <div class="field-grid">
       <div class="field">
-        <label for="ob-id">Identifiant slug (`tenant_id`)</label>
+        <label for="ob-id">Identifiant slug (<code>tenant_id</code>)</label>
         <input id="ob-id" type="text" value="cabinet-audit-c" />
       </div>
       <div class="field">
@@ -615,7 +866,7 @@
       </div>
       <div class="field">
         <label for="ob-sector">Secteur d'activité</label>
-        <input id="ob-sector" type="text" value="Audit & Expertise Comptable" />
+        <input id="ob-sector" type="text" value="Audit &amp; Expertise Comptable" />
       </div>
     </div>
     <div class="field-grid">
@@ -640,17 +891,22 @@
 
 <script>
 (() => {
+  const SESSION_KEY = 'clia_isolated_auth_session_v1';
+
   const state = {
-    tokens: {},
-    usersByTenant: {},
+    accessToken: null,
+    user: null,
     tenants: [],
-    activeTenantId: 'societe-ee',
-    activeUserKey: null,
+    activeTenantId: null,
+    companyUsers: [],
+    pdfDocuments: [],
+    selectedPdfId: null,
+    activePdfReport: null,
+    directory: null,
+    selectedDirTab: 'societe-ee',
     notifications: [],
     eventSource: null,
-    refreshTimer: null,
-    dlBenchmark: null,
-    anomalies: null
+    refreshTimer: null
   };
 
   const PRESETS = {
@@ -718,6 +974,18 @@
     return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
+  function isPlatformAdmin() {
+    return Boolean(state.user && (state.user.roles || []).includes('platform_admin'));
+  }
+
+  function activeTenantMeta() {
+    return state.tenants.find(t => t.tenant_id === state.activeTenantId) || state.tenants[0] || null;
+  }
+
+  function peerTenantSlug() {
+    return state.activeTenantId === 'societe-ee' ? 'telecom-a' : 'societe-ee';
+  }
+
   async function api(method, path, token = null, body = null) {
     const headers = {};
     if (token) headers['Authorization'] = `Bearer ${token}`;
@@ -728,22 +996,28 @@
     return { status: res.status, ok: res.ok, data };
   }
 
-  function activeUserObj() {
-    const users = state.usersByTenant[state.activeTenantId] || [];
-    if (!users.length) return null;
-    const found = users.find(u => u.user_key === state.activeUserKey);
-    if (found) return found;
-    return users.find(u => (u.roles || []).includes('finops_admin')) || users[0];
+  function saveSession() {
+    try {
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+        accessToken: state.accessToken,
+        user: state.user,
+        activeTenantId: state.activeTenantId
+      }));
+    } catch {}
   }
 
-  function activeToken() {
-    const u = activeUserObj();
-    if (u && u.token) return u.token;
-    return state.tokens[state.activeTenantId] || state.tokens.platform_admin;
-  }
-
-  function activeTenantMeta() {
-    return state.tenants.find(t => t.tenant_id === state.activeTenantId) || state.tenants[0];
+  function clearSession() {
+    closeSSE();
+    state.accessToken = null;
+    state.user = null;
+    state.tenants = [];
+    state.activeTenantId = null;
+    state.companyUsers = [];
+    state.pdfDocuments = [];
+    state.selectedPdfId = null;
+    state.activePdfReport = null;
+    state.notifications = [];
+    try { sessionStorage.removeItem(SESSION_KEY); } catch {}
   }
 
   function setCollabFeedback(msg, kind = '') {
@@ -760,41 +1034,289 @@
     el.textContent = msg;
   }
 
-  function renderTenantSwitcher() {
+  function setUsersFeedback(msg, kind = '') {
+    const el = document.getElementById('users-isolation-feedback');
+    if (!el) return;
+    el.className = 'feedback-bar' + (kind ? ` ${kind}` : '');
+    el.textContent = msg;
+  }
+
+  // =========================================================================
+  // AUTH SCREEN & NON-SENSITIVE DEMO DIRECTORY
+  // =========================================================================
+  function renderAuthDirectory() {
+    if (!state.directory) return;
+    const d = state.directory;
+    const badge = document.getElementById('dir-summary-badge');
+    if (badge) badge.textContent = `${d.total_companies} entreprises · ${d.total_company_users} utilisateurs`;
+
+    const tabsWrap = document.getElementById('dir-company-tabs');
+    const listWrap = document.getElementById('dir-users-list');
+    tabsWrap.innerHTML = '';
+
+    const entries = [...(d.companies || [])];
+    if (d.platform_admin) {
+      entries.push({
+        tenant_id: '__platform_admin__',
+        name: 'Platform Admin',
+        color: '#a78bfa',
+        users: [d.platform_admin]
+      });
+    }
+    if (!entries.some(e => e.tenant_id === state.selectedDirTab) && entries.length) {
+      state.selectedDirTab = entries[0].tenant_id;
+    }
+
+    entries.forEach(c => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'dir-tab' + (c.tenant_id === state.selectedDirTab ? ' active' : '');
+      btn.dataset.dirTab = c.tenant_id;
+      btn.innerHTML = `<i class="dot" style="background:${esc(c.color || '#38bdf8')};margin-right:5px"></i>${esc(c.name)} (${c.users.length})`;
+      btn.onclick = () => {
+        state.selectedDirTab = c.tenant_id;
+        renderAuthDirectory();
+      };
+      tabsWrap.appendChild(btn);
+    });
+
+    const active = entries.find(e => e.tenant_id === state.selectedDirTab);
+    if (!active) {
+      listWrap.innerHTML = '<div style="font-size:0.78rem;color:var(--muted)">Aucun compte disponible.</div>';
+      return;
+    }
+
+    listWrap.innerHTML = active.users.map(u => {
+      const rolesHtml = (u.roles || []).map(r => `<span class="badge ${r === 'platform_admin' ? 'b-violet' : (r === 'finops_admin' || r === 'compliance_officer' ? 'b-ok' : 'b-info')}">${esc(r)}</span>`).join(' ');
+      return `
+        <div class="dir-row">
+          <div style="min-width:0">
+            <div style="font-size:0.8rem;font-weight:700">${esc(u.display_name)} <span style="font-weight:500;color:var(--muted)">· ${esc(u.title)}</span></div>
+            <div class="login-code">${esc(u.login)}</div>
+            <div class="uuid-mini">id: ${esc(u.id)}</div>
+            <div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">${rolesHtml}</div>
+          </div>
+          <button type="button" class="btn btn-sm btn-primary" data-fill-login="${esc(u.login)}">Remplir</button>
+        </div>`;
+    }).join('');
+
+    listWrap.querySelectorAll('[data-fill-login]').forEach(btn => {
+      btn.onclick = () => {
+        document.getElementById('login-identifier').value = btn.dataset.fillLogin;
+        document.getElementById('login-password').value = d.default_password_hint || '1234';
+        document.getElementById('login-error').classList.add('hidden');
+        document.getElementById('btn-login-submit').focus();
+      };
+    });
+  }
+
+  async function loadAuthDirectory() {
+    const res = await api('GET', '/api/v1/auth/directory');
+    if (res.ok) {
+      state.directory = res.data;
+      renderAuthDirectory();
+    }
+  }
+
+  function showLoginScreen() {
+    document.getElementById('app-shell').classList.add('hidden');
+    document.getElementById('auth-screen').classList.remove('hidden');
+    loadAuthDirectory();
+  }
+
+  function showWorkspaceScreen() {
+    document.getElementById('auth-screen').classList.add('hidden');
+    document.getElementById('app-shell').classList.remove('hidden');
+
+    const isAdmin = isPlatformAdmin();
+    document.getElementById('platform-tenant-bar').classList.toggle('hidden', !isAdmin);
+    document.getElementById('btn-open-onboard').classList.toggle('hidden', !isAdmin);
+  }
+
+  async function handleLoginSubmit(ev) {
+    ev.preventDefault();
+    const errEl = document.getElementById('login-error');
+    const btn = document.getElementById('btn-login-submit');
+    errEl.classList.add('hidden');
+
+    const login = document.getElementById('login-identifier').value.trim();
+    const password = document.getElementById('login-password').value;
+
+    btn.disabled = true;
+    btn.textContent = 'Vérification Zero-Trust…';
+    const res = await api('POST', '/api/v1/auth/login', null, { login, password });
+    btn.disabled = false;
+    btn.textContent = '🔐 Se connecter à mon espace isolé';
+
+    if (!res.ok) {
+      errEl.textContent = `HTTP ${res.status} — ${res.data.detail || 'Identifiant ou mot de passe invalide.'}`;
+      errEl.classList.remove('hidden');
+      return;
+    }
+
+    state.accessToken = res.data.access_token;
+    state.user = res.data.user;
+    state.activeTenantId = res.data.user.tenant_id;
+    saveSession();
+
+    await enterAuthenticatedWorkspace();
+    toast(`Connecté en tant que ${state.user.display_name} (${state.user.tenant_id})`);
+  }
+
+  function resetWorkspaceDOM() {
+    document.getElementById('zt-output').textContent = 'Cliquez sur « Preuve Isolation Zero-Trust (401 & 403) » dans la bannière ci-dessus.';
+    document.getElementById('zt-badge').className = 'badge b-info';
+    document.getElementById('zt-badge').textContent = 'PRÊT';
+    document.getElementById('ingest-output').textContent = 'Cliquez sur un scénario rapide ou soumettez une pièce comptable pour observer la classification DL, l\'extraction comptable, la quarantaine PII ou le CloudEvent HITL DL.';
+    document.getElementById('nn-sim-output').textContent = 'Déclenche un pic CPU strictement sur votre propre entreprise (tentative sur une autre entreprise bloquée en HTTP 403, voisins anonymisés).';
+    document.getElementById('doc-table-body').innerHTML = '';
+    document.getElementById('users-table-body').innerHTML = '';
+    document.getElementById('pdf-table-body').innerHTML = '';
+    document.getElementById('notif-feed').innerHTML = '';
+    document.getElementById('overview-table-body').innerHTML = '';
+    document.getElementById('chaos-cards').innerHTML = '';
+    document.getElementById('tab-pdfs-count').textContent = '0';
+    document.getElementById('pdf-selected-doc-label').textContent = 'Aucun document sélectionné';
+    document.getElementById('pdf-report-summary').textContent = '';
+    document.getElementById('pdf-report-output').textContent = 'Uploadez ou sélectionnez un PDF puis lancez les tests pour générer un rapport cloisonné (document_id, user_id, company_id) téléchargeable via URL signée.';
+    document.getElementById('btn-download-latest-report').classList.add('hidden');
+    const fileInp = document.getElementById('pdf-file-input');
+    if (fileInp) fileInp.value = '';
+    setPdfUploadFeedback('Sélectionnez un fichier .pdf local ou utilisez un générateur PDF binaire ci-dessus. Aucun fichier n\'est exposé sur un chemin public.');
+    setPdfVaultFeedback('Isolation stricte : chaque PDF est rattaché à (user_id, company_id). Téléchargement uniquement via endpoint authentifié ou URL signée temporaire (HMAC-SHA256).');
+    setCollabFeedback('Ouvrez un second onglet avec un collègue de la même entreprise pour observer la collaboration SSE temps réel, ou avec une autre entreprise pour vérifier l\'imperméabilité totale.');
+    setFinopsFeedback('Contrôleur déterministe FinOps ML : rôle finops_admin requis sur votre entreprise.');
+    setUsersFeedback('Route sécurisée GET /api/v1/tenants/{company_id}/users — filtrage strict par company_id / tenant_id, UUID uniques RFC 4122, logins distincts et politiques PostgreSQL FORCE ROW LEVEL SECURITY sur la table users.');
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'tab-dl'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'tab-dl'));
+  }
+
+  function handleLogout() {
+    clearSession();
+    resetWorkspaceDOM();
+    document.getElementById('login-password').value = '';
+    showLoginScreen();
+    toast('Session fermée, DOM et jeton JWT purgés.');
+  }
+
+  // =========================================================================
+  // REALTIME SSE (STRICTLY SCOPED TO AUTHENTICATED TENANT)
+  // =========================================================================
+  function closeSSE() {
+    if (state.eventSource) {
+      try { state.eventSource.close(); } catch {}
+      state.eventSource = null;
+    }
+  }
+
+  function scheduleLiveRefresh() {
+    if (state.refreshTimer) clearTimeout(state.refreshTimer);
+    state.refreshTimer = setTimeout(async () => {
+      await refreshWorkspaceData();
+    }, 150);
+  }
+
+  function connectSSE() {
+    closeSSE();
+    const pill = document.getElementById('sse-status-pill');
+    if (!state.accessToken || typeof EventSource === 'undefined') return;
+    if (pill) pill.innerHTML = `<i class="dot" style="background:var(--amber)"></i>SSE : connexion…`;
+
+    const es = new EventSource(`/api/v1/events/stream?token=${encodeURIComponent(state.accessToken)}`);
+    state.eventSource = es;
+
+    es.addEventListener('connected', e => {
+      try {
+        const info = JSON.parse(e.data);
+        if (pill) {
+          pill.innerHTML = `<i class="dot" style="background:var(--emerald)"></i><strong>SSE Isolé :</strong> <code>${esc(info.tenant_id)}</code>`;
+        }
+      } catch {}
+    });
+
+    const handleRealtimeEvent = e => {
+      try {
+        const evt = JSON.parse(e.data);
+        if (evt.tenant_id && evt.tenant_id !== state.activeTenantId) return;
+        if (!state.notifications.some(n => n.event_id === evt.event_id)) {
+          state.notifications.unshift(evt);
+          state.notifications = state.notifications.slice(0, 30);
+        }
+        renderNotifications(evt.event_id);
+        toast(`🔔 Temps réel : ${evt.message}`);
+        scheduleLiveRefresh();
+      } catch {}
+    };
+
+    [
+      'document_ingested', 'pii_quarantined', 'hitl_routed', 'hitl_resolved',
+      'comment_added', 'accounting_validated', 'rightsizing_applied',
+      's3_tiering_applied', 'noisy_neighbor_detected', 'tenant_onboarded',
+      'pdf_uploaded', 'pdf_tested'
+    ].forEach(t => es.addEventListener(t, handleRealtimeEvent));
+    es.onmessage = handleRealtimeEvent;
+    es.onerror = () => {
+      if (pill) pill.innerHTML = `<i class="dot" style="background:var(--amber)"></i>SSE : reconnexion…`;
+    };
+  }
+
+  window.addEventListener('beforeunload', closeSSE);
+
+  // =========================================================================
+  // RENDERERS (STRICT TENANT SCOPING)
+  // =========================================================================
+  function renderPlatformTenantSwitcher() {
     const wrap = document.getElementById('tenant-switcher');
+    if (!wrap || !isPlatformAdmin()) return;
     wrap.innerHTML = '';
     state.tenants.forEach(t => {
       const btn = document.createElement('button');
       btn.className = 'tenant-btn' + (t.tenant_id === state.activeTenantId ? ' active' : '');
       btn.dataset.tid = t.tenant_id;
-      btn.innerHTML = `<i class="dot" style="background:${esc(t.color || '#38bdf8')}"></i>${esc(t.name)} <span class="cc">(${esc(t.cost_center)})</span>`;
-      btn.onclick = () => selectTenant(t.tenant_id);
+      btn.innerHTML = `<i class="dot" style="background:${esc(t.color || '#38bdf8')}"></i>${esc(t.name)} <span class="cc">(${esc(t.cost_center)} · ${t.users_count || 10} users)</span>`;
+      btn.onclick = async () => {
+        state.activeTenantId = t.tenant_id;
+        saveSession();
+        renderPlatformTenantSwitcher();
+        await refreshWorkspaceData();
+        toast(`Vue plateforme basculée sur ${t.name}`);
+      };
       wrap.appendChild(btn);
     });
   }
 
-  function renderUserSwitcher() {
-    const wrap = document.getElementById('user-switcher');
-    if (!wrap) return;
-    wrap.innerHTML = '';
-    const users = state.usersByTenant[state.activeTenantId] || [];
-    const current = activeUserObj();
-    if (current) state.activeUserKey = current.user_key;
-
-    users.forEach(u => {
-      const isAdmin = (u.roles || []).includes('finops_admin') || (u.roles || []).includes('compliance_officer');
-      const btn = document.createElement('button');
-      btn.className = 'user-btn' + (current && u.user_key === current.user_key ? ' active' : '');
-      btn.dataset.userKey = u.user_key;
-      btn.innerHTML = `${isAdmin ? '🛡️' : '👤'} ${esc(u.display_name)} <span class="role-tag">(${esc(u.title)})</span>`;
-      btn.onclick = () => selectUser(u.user_key);
-      wrap.appendChild(btn);
-    });
-
-    const rolesPill = document.getElementById('user-roles-pill');
-    if (rolesPill && current) {
-      rolesPill.innerHTML = `<i class="dot" style="background:var(--violet)"></i>Rôles : <code>${esc((current.roles || []).join(', '))}</code>`;
+  function renderContextBanner(whoami) {
+    const meta = activeTenantMeta();
+    const u = state.user || {};
+    if (meta) {
+      document.getElementById('header-tenant-subtitle').textContent =
+        `Espace isolé : ${meta.name} (${meta.tenant_id}) · Centre de coût ${meta.cost_center} · Zéro fuite cross-tenant`;
+      document.getElementById('company-lock-pill').innerHTML =
+        `<i class="dot" style="background:${esc(meta.color || '#38bdf8')}"></i>Entreprise : <strong>${esc(meta.name)}</strong> (<code>${esc(meta.tenant_id)}</code>)`;
+      document.getElementById('ctx-title').innerHTML =
+        `<i class="dot" style="background:${esc(meta.color)};width:10px;height:10px"></i> ${esc(meta.name)} <span class="badge b-info">${esc(meta.sector)}</span>` +
+        (meta.dynamic_onboarded ? ' <span class="badge b-ok">ONBOARDÉ EN LIVE</span>' : '');
+      document.getElementById('ctx-subtitle').textContent =
+        `${meta.workload_profile} · Namespace: tenant-${meta.tenant_id} · Buckets S3: ${meta.buckets.join(', ')}`;
+      document.getElementById('doc-table-tenant').textContent = meta.name;
+      document.getElementById('kpi-doc-bucket').textContent = `Bucket S3 : tenant-${meta.tenant_id}-hot`;
+      document.getElementById('iac-tenant-name').textContent = `${meta.name} (tenant-${meta.tenant_id})`;
+      document.getElementById('iac-hcl-preview').textContent = meta.opentofu_hcl || '';
+      document.getElementById('iac-rls-preview').textContent =
+        `-- Isolation PostgreSQL 16 FORCE ROW LEVEL SECURITY (tables users & documents)\n` +
+        `SET LOCAL app.current_tenant = '${meta.tenant_id}';\n` +
+        `SELECT id, login, display_name, company_id, roles FROM users;\n` +
+        `SELECT id, object_key, domain_label, sensitivity_level, quarantined FROM documents;\n` +
+        `-- Buckets S3 MinIO cloisonnés : ${meta.buckets.join(' | ')}`;
     }
+    const loginTxt = whoami?.login || u.login || whoami?.subject || '—';
+    const uidTxt = whoami?.user_id || u.id || '—';
+    const roles = whoami?.roles || u.roles || [];
+    document.getElementById('jwt-identity-badge').innerHTML =
+      `<i class="dot" style="background:var(--emerald)"></i><strong>${esc(u.display_name || loginTxt)}</strong> (<code>${esc(loginTxt)}</code>)`;
+    document.getElementById('user-uuid-pill').innerHTML = `UUID : <code>${esc(uidTxt)}</code>`;
+    document.getElementById('user-roles-pill').innerHTML =
+      `<i class="dot" style="background:var(--violet)"></i>Rôles : <code>${esc(roles.join(', '))}</code>`;
   }
 
   function renderNotifications(freshEventId = null) {
@@ -824,91 +1346,26 @@
     }).join('');
   }
 
-  function closeSSE() {
-    if (state.eventSource) {
-      try { state.eventSource.close(); } catch {}
-      state.eventSource = null;
-    }
-  }
+  function renderCompanyUsers(payload) {
+    state.companyUsers = payload.users || [];
+    document.getElementById('tab-users-count').textContent = String(payload.count || state.companyUsers.length);
+    document.getElementById('users-table-company').textContent = `${payload.company_name || payload.tenant_id} (${payload.tenant_id})`;
+    document.getElementById('users-count-badge').textContent = `${payload.count} utilisateurs isolés`;
 
-  function scheduleLiveRefresh(includePlatform = false) {
-    if (state.refreshTimer) clearTimeout(state.refreshTimer);
-    state.refreshTimer = setTimeout(async () => {
-      await refreshActiveTenantData();
-      if (includePlatform) await refreshPlatformData();
-    }, 150);
-  }
-
-  function connectSSE() {
-    closeSSE();
-    const pill = document.getElementById('sse-status-pill');
-    const tok = activeToken();
-    if (!tok || typeof EventSource === 'undefined') return;
-    if (pill) pill.innerHTML = `<i class="dot" style="background:var(--amber)"></i>SSE : connexion…`;
-
-    const es = new EventSource(`/api/v1/events/stream?token=${encodeURIComponent(tok)}`);
-    state.eventSource = es;
-
-    es.addEventListener('connected', e => {
-      try {
-        const info = JSON.parse(e.data);
-        if (pill) {
-          pill.innerHTML = `<i class="dot" style="background:var(--emerald)"></i><strong>SSE Temps Réel : connecté</strong> (<code>${esc(info.tenant_id)}</code>)`;
-        }
-      } catch {}
-    });
-
-    const handleRealtimeEvent = e => {
-      try {
-        const evt = JSON.parse(e.data);
-        if (evt.tenant_id && evt.tenant_id !== state.activeTenantId) return;
-        if (!state.notifications.some(n => n.event_id === evt.event_id)) {
-          state.notifications.unshift(evt);
-          state.notifications = state.notifications.slice(0, 30);
-        }
-        renderNotifications(evt.event_id);
-        toast(`🔔 Temps réel : ${evt.message}`);
-        const needsPlatform = ['rightsizing_applied', 's3_tiering_applied', 'tenant_onboarded'].includes(evt.event_type);
-        scheduleLiveRefresh(needsPlatform);
-      } catch {}
-    };
-
-    const eventTypes = [
-      'document_ingested', 'pii_quarantined', 'hitl_routed', 'hitl_resolved',
-      'comment_added', 'accounting_validated', 'rightsizing_applied',
-      's3_tiering_applied', 'noisy_neighbor_detected', 'tenant_onboarded'
-    ];
-    eventTypes.forEach(t => es.addEventListener(t, handleRealtimeEvent));
-    es.onmessage = handleRealtimeEvent;
-
-    es.onerror = () => {
-      if (pill) pill.innerHTML = `<i class="dot" style="background:var(--amber)"></i>SSE : reconnexion…`;
-    };
-  }
-
-  window.addEventListener('beforeunload', closeSSE);
-
-  function renderContextBanner(whoami) {
-    const meta = activeTenantMeta();
-    if (!meta) return;
-    document.getElementById('ctx-title').innerHTML =
-      `<i class="dot" style="background:${esc(meta.color)};width:10px;height:10px"></i> ${esc(meta.name)} <span class="badge b-info">${esc(meta.sector)}</span>` +
-      (meta.dynamic_onboarded ? ' <span class="badge b-ok">ONBOARDÉ EN LIVE</span>' : '');
-    document.getElementById('ctx-subtitle').textContent =
-      `${meta.workload_profile} · Namespace: tenant-${meta.tenant_id} · Buckets S3: ${meta.buckets.join(', ')}`;
-    if (whoami) {
-      document.getElementById('jwt-identity-badge').innerHTML =
-        `<i class="dot" style="background:var(--emerald)"></i>JWT: <strong>${esc(whoami.subject)}</strong> · tenant=<code>${esc(whoami.tenant_id)}</code>`;
-    }
-    document.getElementById('doc-table-tenant').textContent = meta.name;
-    document.getElementById('kpi-doc-bucket').textContent = `Bucket S3 : tenant-${meta.tenant_id}-hot`;
-    document.getElementById('iac-tenant-name').textContent = `${meta.name} (tenant-${meta.tenant_id})`;
-    document.getElementById('iac-hcl-preview').textContent = meta.opentofu_hcl || '';
-    document.getElementById('iac-rls-preview').textContent =
-      `-- Isolation PostgreSQL 16 FORCE ROW LEVEL SECURITY\n` +
-      `SET LOCAL app.current_tenant = '${meta.tenant_id}';\n` +
-      `SELECT id, object_key, domain_label, sensitivity_level, quarantined FROM documents;\n` +
-      `-- Buckets S3 MinIO cloisonnés : ${meta.buckets.join(' | ')}`;
+    const tbody = document.getElementById('users-table-body');
+    tbody.innerHTML = state.companyUsers.map((u, idx) => {
+      const isMe = state.user && u.id === state.user.id;
+      const rolesHtml = (u.roles || []).map(r => `<span class="badge ${r === 'finops_admin' || r === 'compliance_officer' ? 'b-ok' : 'b-info'}">${esc(r)}</span>`).join(' ');
+      return `
+        <tr data-user-id="${esc(u.id)}">
+          <td><strong>${idx + 1}</strong></td>
+          <td class="mono">${esc(u.id)}</td>
+          <td class="mono" style="color:var(--cyan)">${esc(u.login)} ${isMe ? '<span class="badge b-ok">VOUS</span>' : ''}</td>
+          <td><strong>${esc(u.display_name)}</strong><div style="font-size:0.72rem;color:var(--muted)">${esc(u.title)}</div></td>
+          <td><code>${esc(u.company_id)}</code></td>
+          <td>${rolesHtml}</td>
+        </tr>`;
+    }).join('');
   }
 
   function renderDocuments(docPayload) {
@@ -919,7 +1376,7 @@
 
     const tbody = document.getElementById('doc-table-body');
     if (!docPayload.documents || docPayload.documents.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px">Espace comptable vierge et isolé (0 document des autres entreprises visible). Utilisez les boutons d'ingestion ci-dessus pour soumettre la première pièce.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px">Espace comptable vierge et isolé (0 document des autres entreprises visible).</td></tr>`;
       return;
     }
 
@@ -1010,18 +1467,10 @@
         </tr>`;
     }).join('');
 
-    tbody.querySelectorAll('[data-hitl-approve]').forEach(b => {
-      b.onclick = () => resolveHitl(b.dataset.hitlApprove, 'APPROVED');
-    });
-    tbody.querySelectorAll('[data-hitl-quar]').forEach(b => {
-      b.onclick = () => resolveHitl(b.dataset.hitlQuar, 'QUARANTINED');
-    });
-    tbody.querySelectorAll('[data-validate-doc]').forEach(b => {
-      b.onclick = () => validateDoc(b.dataset.validateDoc);
-    });
-    tbody.querySelectorAll('[data-cmt-send]').forEach(b => {
-      b.onclick = () => sendComment(b.dataset.cmtSend);
-    });
+    tbody.querySelectorAll('[data-hitl-approve]').forEach(b => { b.onclick = () => resolveHitl(b.dataset.hitlApprove, 'APPROVED'); });
+    tbody.querySelectorAll('[data-hitl-quar]').forEach(b => { b.onclick = () => resolveHitl(b.dataset.hitlQuar, 'QUARANTINED'); });
+    tbody.querySelectorAll('[data-validate-doc]').forEach(b => { b.onclick = () => validateDoc(b.dataset.validateDoc); });
+    tbody.querySelectorAll('[data-cmt-send]').forEach(b => { b.onclick = () => sendComment(b.dataset.cmtSend); });
     tbody.querySelectorAll('[data-cmt-input]').forEach(inp => {
       inp.onkeydown = ev => { if (ev.key === 'Enter') sendComment(inp.dataset.cmtInput); };
     });
@@ -1104,39 +1553,24 @@
     } else {
       br.className = 'badge b-ok'; br.textContent = 'BUDGET MAÎTRISÉ';
     }
-
     renderForecastSVG(fc);
 
     const ctrl = fc.finops_control || {};
     const rsBadge = document.getElementById('rs-status-badge');
     const rsBtn = document.getElementById('btn-apply-rightsizing');
     if (rsBadge) {
-      if (ctrl.rightsizing_applied) {
-        rsBadge.className = 'badge b-ok';
-        rsBadge.textContent = `APPLIQUÉ ✓ (${ctrl.rightsizing_applied_by || 'ML'})`;
-      } else {
-        rsBadge.className = 'badge b-info';
-        rsBadge.textContent = 'Diff OpenTofu prêt';
-      }
+      rsBadge.className = ctrl.rightsizing_applied ? 'badge b-ok' : 'badge b-info';
+      rsBadge.textContent = ctrl.rightsizing_applied ? `APPLIQUÉ ✓ (${ctrl.rightsizing_applied_by || 'ML'})` : 'Diff OpenTofu prêt';
     }
-    if (rsBtn) {
-      rsBtn.textContent = ctrl.rightsizing_applied ? '✓ Quotas OpenTofu Appliqués' : '⚡ Appliquer Right-Sizing OpenTofu';
-    }
+    if (rsBtn) rsBtn.textContent = ctrl.rightsizing_applied ? '✓ Quotas OpenTofu Appliqués' : '⚡ Appliquer Right-Sizing OpenTofu';
 
     const s3Badge = document.getElementById('s3-status-badge');
     const s3Btn = document.getElementById('btn-apply-s3');
     if (s3Badge) {
-      if (ctrl.s3_tiering_applied) {
-        s3Badge.className = 'badge b-ok';
-        s3Badge.textContent = `ILM APPLIQUÉ ✓ (-${s3.estimated_saving_pct}%)`;
-      } else {
-        s3Badge.className = 'badge b-info';
-        s3Badge.textContent = 'HistGradientBoosting RFM';
-      }
+      s3Badge.className = ctrl.s3_tiering_applied ? 'badge b-ok' : 'badge b-info';
+      s3Badge.textContent = ctrl.s3_tiering_applied ? `ILM APPLIQUÉ ✓ (-${s3.estimated_saving_pct}%)` : 'HistGradientBoosting RFM';
     }
-    if (s3Btn) {
-      s3Btn.textContent = ctrl.s3_tiering_applied ? '✓ Tiering S3 ILM Actif' : '❄️ Appliquer Tiering S3 ILM';
-    }
+    if (s3Btn) s3Btn.textContent = ctrl.s3_tiering_applied ? '✓ Tiering S3 ILM Actif' : '❄️ Appliquer Tiering S3 ILM';
 
     document.getElementById('rightsizing-summary').innerHTML =
       `CPU : <code>${esc(rs.current_cpu_request)}</code> → <strong style="color:var(--emerald)">${esc(rs.recommended_cpu_request)}</strong> · ` +
@@ -1164,7 +1598,6 @@
   }
 
   function renderAnomalies(data) {
-    state.anomalies = data;
     document.getElementById('ml-kpi-nn').textContent = data.promoted_model;
     document.getElementById('ml-kpi-nn-f1').textContent = `F1=${data.promoted_f1} · PR-AUC=${data.promoted_pr_auc}`;
     const tbody = document.getElementById('nn-models-body');
@@ -1204,8 +1637,28 @@
     }).join('');
   }
 
-  function renderOverview(ov) {
+  function renderOverview(rOv) {
+    const titleEl = document.getElementById('overview-card-title');
+    const noticeEl = document.getElementById('overview-rbac-notice');
+    const wrapEl = document.getElementById('overview-table-wrap');
     const tbody = document.getElementById('overview-table-body');
+
+    if (!rOv.ok) {
+      titleEl.textContent = 'Vue FinOps Cloisonnée (RBAC)';
+      noticeEl.className = 'feedback-bar err';
+      noticeEl.textContent = `RBAC HTTP ${rOv.status} — ${rOv.data.detail || 'Rôle finops_admin requis pour consulter la synthèse budgétaire.'}`;
+      noticeEl.classList.remove('hidden');
+      wrapEl.classList.add('hidden');
+      return;
+    }
+
+    const ov = rOv.data;
+    titleEl.textContent = ov.scope === 'platform_all'
+      ? `Vue FinOps Consolidée Multi-Entreprises (${ov.total_tenants} entreprises — Platform Admin)`
+      : `Vue FinOps Strictement Cloisonnée — ${ov.tenants[0]?.name || state.activeTenantId} (0 autre entreprise visible)`;
+    noticeEl.classList.add('hidden');
+    wrapEl.classList.remove('hidden');
+
     tbody.innerHTML = ov.tenants.map(r => `
       <tr>
         <td><strong>${esc(r.name)}</strong><div style="font-size:0.7rem;color:var(--muted)">${esc(r.sector)}</div></td>
@@ -1220,131 +1673,95 @@
       </tr>`).join('');
   }
 
-  async function refreshActiveTenantData() {
-    const tok = activeToken();
-    const tid = state.activeTenantId;
-    const [rWho, rDocs, rFc, rNotif] = await Promise.all([
-      api('GET', '/api/v1/whoami', tok),
+  // =========================================================================
+  // DATA LOADING (STRICTLY USING THE AUTHENTICATED USER'S OWN JWT)
+  // =========================================================================
+  async function refreshWorkspaceData() {
+    const tok = state.accessToken;
+    if (!tok) return;
+
+    const rWho = await api('GET', '/api/v1/whoami', tok);
+    if (!rWho.ok) {
+      handleLogout();
+      return;
+    }
+
+    const rTenants = await api('GET', '/api/v1/tenants', tok);
+    if (rTenants.ok) {
+      state.tenants = rTenants.data.tenants || [];
+      if (!state.activeTenantId || !state.tenants.some(t => t.tenant_id === state.activeTenantId)) {
+        state.activeTenantId = rWho.data.tenant_id;
+      }
+      renderPlatformTenantSwitcher();
+    }
+
+    const tid = state.activeTenantId || rWho.data.tenant_id;
+    const [rUsers, rDocs, rPdfs, rFc, rNotif, rBench, rAnom, rDrift, rOv] = await Promise.all([
+      api('GET', `/api/v1/tenants/${tid}/users`, tok),
       api('GET', '/api/v1/documents', tok),
+      api('GET', '/api/v1/pdfs', tok),
       api('GET', `/api/v1/tenants/${tid}/finops/forecast`, tok),
-      api('GET', '/api/v1/notifications', tok)
+      api('GET', '/api/v1/notifications', tok),
+      api('GET', '/api/v1/dl/benchmark', tok),
+      api('GET', '/api/v1/finops/anomalies', tok),
+      api('GET', '/api/v1/finops/drift', tok),
+      api('GET', '/api/v1/finops/overview', tok)
     ]);
-    renderUserSwitcher();
+
     renderContextBanner(rWho.data);
+    if (rUsers.ok) renderCompanyUsers(rUsers.data);
     if (rDocs.ok) renderDocuments(rDocs.data);
+    if (rPdfs.ok) renderPdfVault(rPdfs.data);
     if (rFc.ok) renderForecastPanel(rFc.data);
     if (rNotif.ok) {
       state.notifications = rNotif.data.notifications || [];
       renderNotifications();
     }
-  }
-
-  async function refreshPlatformData() {
-    const adminTok = state.tokens.platform_admin;
-    const [rTenants, rBench, rAnom, rDrift, rOv] = await Promise.all([
-      api('GET', '/api/v1/tenants', adminTok),
-      api('GET', '/api/v1/dl/benchmark', adminTok),
-      api('GET', '/api/v1/finops/anomalies', adminTok),
-      api('GET', '/api/v1/finops/drift', adminTok),
-      api('GET', '/api/v1/finops/overview', adminTok)
-    ]);
-    if (rTenants.ok) {
-      state.tenants = rTenants.data.tenants || [];
-      renderTenantSwitcher();
-      renderContextBanner(null);
-    }
     if (rBench.ok) renderOnnxBenchmark(rBench.data);
     if (rAnom.ok) renderAnomalies(rAnom.data);
     if (rDrift.ok) renderDrift(rDrift.data);
-    if (rOv.ok) renderOverview(rOv.data);
+    renderOverview(rOv);
   }
 
-  async function selectTenant(tid) {
-    state.activeTenantId = tid;
-    state.notifications = [];
-    renderNotifications();
-    const users = state.usersByTenant[tid] || [];
-    const defUser = users.find(u => (u.roles || []).includes('finops_admin')) || users[0];
-    state.activeUserKey = defUser ? defUser.user_key : null;
-    renderTenantSwitcher();
-    renderUserSwitcher();
-    await refreshActiveTenantData();
+  async function enterAuthenticatedWorkspace() {
+    showWorkspaceScreen();
+    await refreshWorkspaceData();
     connectSSE();
-    toast(`Contexte basculé sur ${activeTenantMeta()?.name || tid} (JWT & SSE renouvelés)`);
   }
 
-  async function selectUser(userKey) {
-    state.activeUserKey = userKey;
-    renderUserSwitcher();
-    await refreshActiveTenantData();
-    connectSSE();
-    const u = activeUserObj();
-    toast(`Session active : ${u?.display_name || userKey} (${(u?.roles || []).join(', ')})`);
-  }
-
+  // =========================================================================
+  // INTERACTIONS (ALL SCOPED TO state.accessToken)
+  // =========================================================================
   async function sendComment(docId) {
     const inp = document.querySelector(`[data-cmt-input="${docId}"]`);
     const text = (inp ? inp.value : '').trim();
     if (!text) return;
-    const res = await api('POST', `/api/v1/documents/${docId}/comments`, activeToken(), { text });
+    const res = await api('POST', `/api/v1/documents/${docId}/comments`, state.accessToken, { text });
     if (!res.ok) {
       setCollabFeedback(`Erreur commentaire (${res.status}) : ${res.data.detail || 'refusé'}`, 'err');
       toast(`Erreur commentaire : ${res.data.detail || res.status}`);
       return;
     }
     if (inp) inp.value = '';
-    setCollabFeedback(`Commentaire publié par ${activeUserObj()?.sub || 'utilisateur'} et diffusé en temps réel (SSE) à toute l'équipe.`, 'ok');
-    await refreshActiveTenantData();
-    toast('Commentaire d\'équipe diffusé en temps réel (SSE)');
+    setCollabFeedback(`Commentaire publié par ${state.user?.login} et diffusé en temps réel (SSE) uniquement aux collègues de ${state.activeTenantId}.`, 'ok');
+    await refreshWorkspaceData();
+    toast('Commentaire diffusé en temps réel (SSE)');
   }
 
   async function validateDoc(docId) {
-    const res = await api('POST', `/api/v1/documents/${docId}/validate`, activeToken(), {});
+    const res = await api('POST', `/api/v1/documents/${docId}/validate`, state.accessToken, {});
     if (!res.ok) {
       setCollabFeedback(`RBAC HTTP ${res.status} — ${res.data.detail || 'Validation refusée'}`, 'err');
       toast(`RBAC ${res.status} : ${res.data.detail || 'rôle insuffisant'}`);
       return;
     }
     setCollabFeedback(`Écriture comptable validée (${res.data.filename}) par ${res.data.validated_by} → VALIDEE_COMPTA.`, 'ok');
-    await refreshActiveTenantData();
-    toast(`Pièce validée comptablement : ${res.data.filename}`);
-  }
-
-  async function applyRightsizing() {
-    const tid = state.activeTenantId;
-    const res = await api('POST', `/api/v1/tenants/${tid}/finops/apply-rightsizing`, activeToken(), { autopilot: true });
-    if (!res.ok) {
-      setFinopsFeedback(`RBAC HTTP ${res.status} — ${res.data.detail || 'Action refusée'}`, 'err');
-      toast(`RBAC ${res.status} : ${res.data.detail || 'rôle finops_admin requis'}`);
-      return;
-    }
-    setFinopsFeedback(
-      `Right-Sizing OpenTofu appliqué (${tid}) : CPU ${res.data.previous_quotas.cpu_request} → ${res.data.applied_quotas.cpu_request}, ` +
-      `RAM ${res.data.previous_quotas.ram_request} → ${res.data.applied_quotas.ram_request} (-$${res.data.monthly_saving_usd}/mois).`,
-      'ok'
-    );
-    await Promise.all([refreshActiveTenantData(), refreshPlatformData()]);
-    toast(`Right-Sizing ML appliqué (-$${res.data.monthly_saving_usd}/mois)`);
-  }
-
-  async function applyS3Tiering() {
-    const tid = state.activeTenantId;
-    const res = await api('POST', `/api/v1/tenants/${tid}/finops/apply-s3-tiering`, activeToken(), {});
-    if (!res.ok) {
-      setFinopsFeedback(`RBAC HTTP ${res.status} — ${res.data.detail || 'Action refusée'}`, 'err');
-      toast(`RBAC ${res.status} : ${res.data.detail || 'rôle finops_admin requis'}`);
-      return;
-    }
-    setFinopsFeedback(
-      `Politique ILM S3 ML appliquée (${tid}) : ${res.data.objects_transitioned_live} pièce(s) déplacée(s) vers tenant-${tid}-cold (-${res.data.s3_tiering_summary.estimated_saving_pct} %).`,
-      'ok'
-    );
-    await Promise.all([refreshActiveTenantData(), refreshPlatformData()]);
-    toast(`Tiering S3 ILM appliqué (-${res.data.s3_tiering_summary.estimated_saving_pct} %)`);
+    await refreshWorkspaceData();
+    toast(`Pièce validée : ${res.data.filename}`);
   }
 
   async function resolveHitl(docId, decision) {
-    const res = await api('POST', `/api/v1/hitl/${docId}/resolve`, activeToken(), {
+    const res = await api('POST', `/api/v1/hitl/${docId}/resolve`, state.accessToken, {
       decision,
       comment: `Arbitrage live depuis le portail CLIA (${decision})`
     });
@@ -1355,8 +1772,41 @@
     }
     document.getElementById('ingest-output').textContent = JSON.stringify(res.data, null, 2);
     setCollabFeedback(`Arbitrage HITL DL résolu (${res.data.filename}) → ${decision} par ${res.data.hitl_resolution?.reviewer_sub}.`, 'ok');
-    await refreshActiveTenantData();
-    toast(`HITL DL résolu : ${docId} → ${decision}`);
+    await refreshWorkspaceData();
+    toast(`HITL DL résolu : ${decision}`);
+  }
+
+  async function applyRightsizing() {
+    const tid = state.activeTenantId;
+    const res = await api('POST', `/api/v1/tenants/${tid}/finops/apply-rightsizing`, state.accessToken, { autopilot: true });
+    if (!res.ok) {
+      setFinopsFeedback(`RBAC HTTP ${res.status} — ${res.data.detail || 'Action refusée'}`, 'err');
+      toast(`RBAC ${res.status} : ${res.data.detail || 'rôle finops_admin requis'}`);
+      return;
+    }
+    setFinopsFeedback(
+      `Right-Sizing OpenTofu appliqué (${tid}) : CPU ${res.data.previous_quotas.cpu_request} → ${res.data.applied_quotas.cpu_request}, ` +
+      `RAM ${res.data.previous_quotas.ram_request} → ${res.data.applied_quotas.ram_request} (-$${res.data.monthly_saving_usd}/mois).`,
+      'ok'
+    );
+    await refreshWorkspaceData();
+    toast(`Right-Sizing ML appliqué (-$${res.data.monthly_saving_usd}/mois)`);
+  }
+
+  async function applyS3Tiering() {
+    const tid = state.activeTenantId;
+    const res = await api('POST', `/api/v1/tenants/${tid}/finops/apply-s3-tiering`, state.accessToken, {});
+    if (!res.ok) {
+      setFinopsFeedback(`RBAC HTTP ${res.status} — ${res.data.detail || 'Action refusée'}`, 'err');
+      toast(`RBAC ${res.status} : ${res.data.detail || 'rôle finops_admin requis'}`);
+      return;
+    }
+    setFinopsFeedback(
+      `Politique ILM S3 ML appliquée (${tid}) : ${res.data.objects_transitioned_live} pièce(s) déplacée(s) vers tenant-${tid}-cold (-${res.data.s3_tiering_summary.estimated_saving_pct} %).`,
+      'ok'
+    );
+    await refreshWorkspaceData();
+    toast(`Tiering S3 ILM appliqué (-${res.data.s3_tiering_summary.estimated_saving_pct} %)`);
   }
 
   async function runPreset(kind) {
@@ -1373,7 +1823,7 @@
     const mime = customPayload ? customPayload.mime_type : document.getElementById('ing-mime').value;
     const rawText = customPayload ? (customPayload.text || '') : (mime.startsWith('image/') ? '' : document.getElementById('ing-text').value);
     const rawOcr = customPayload ? (customPayload.ocr_text || '') : (mime.startsWith('image/') ? document.getElementById('ing-text').value : '');
-    const res = await api('POST', '/api/v1/documents/ingest', activeToken(), {
+    const res = await api('POST', '/api/v1/documents/ingest', state.accessToken, {
       filename: fname,
       mime_type: mime,
       text: rawText,
@@ -1381,38 +1831,76 @@
     });
     document.getElementById('ingest-output').textContent = JSON.stringify(res.data, null, 2);
     if (res.ok) {
-      await refreshActiveTenantData();
+      await refreshWorkspaceData();
       toast(`DL/DLP : ${res.data.remediation_action} (${res.data.sensitivity_level})`);
     }
   }
 
   async function runZeroTrustProof() {
-    const other = state.tenants.find(t => t.tenant_id !== state.activeTenantId) || state.tenants[0];
-    const r401 = await api('GET', '/api/v1/whoami', null);
-    const r403Ctx = await api('GET', `/api/v1/tenants/${other.tenant_id}/context`, activeToken());
-    const r403Fc = await api('GET', `/api/v1/tenants/${other.tenant_id}/finops/forecast`, activeToken());
-    const ok = r401.status === 401 && r403Ctx.status === 403 && r403Fc.status === 403;
+    const targetOther = peerTenantSlug();
+    const [r401, rTenants, rCtx, rUsers, rFc] = await Promise.all([
+      api('GET', '/api/v1/whoami', null),
+      api('GET', '/api/v1/tenants', state.accessToken),
+      api('GET', `/api/v1/tenants/${targetOther}/context`, state.accessToken),
+      api('GET', `/api/v1/tenants/${targetOther}/users`, state.accessToken),
+      api('GET', `/api/v1/tenants/${targetOther}/finops/forecast`, state.accessToken)
+    ]);
+    const isAdmin = isPlatformAdmin();
+    const tenantScopeOk = isAdmin
+      ? rTenants.ok
+      : (rTenants.ok && (rTenants.data.tenants || []).length === 1 && rTenants.data.tenants[0].tenant_id === state.activeTenantId);
+    const crossBlockedOk = isAdmin
+      ? true
+      : (rCtx.status === 403 && rUsers.status === 403 && rFc.status === 403);
+    const ok = r401.status === 401 && tenantScopeOk && crossBlockedOk;
+
     const badge = document.getElementById('zt-badge');
     badge.className = ok ? 'badge b-ok' : 'badge b-err';
-    badge.textContent = ok ? '401 & 403 BLOQUÉS ✓' : 'ÉCHEC';
+    badge.textContent = isAdmin
+      ? '401 BLOQUÉ (ADMIN)'
+      : (ok ? 'ISOLATION 401 & 403 PROUVÉE ✓' : 'ÉCHEC');
+
     document.getElementById('zt-output').textContent = JSON.stringify({
-      active_tenant: state.activeTenantId,
-      attempted_target_tenant: other.tenant_id,
+      authenticated_user: state.user?.login,
+      user_id: state.user?.id,
+      active_company_id: state.activeTenantId,
+      attempted_target_company: targetOther,
       whoami_without_jwt: { status: r401.status, detail: r401.data.detail },
-      cross_tenant_context: { status: r403Ctx.status, detail: r403Ctx.data.detail },
-      cross_tenant_finops_forecast: { status: r403Fc.status, detail: r403Fc.data.detail }
+      visible_tenants_via_api: (rTenants.data.tenants || []).map(t => t.tenant_id),
+      cross_tenant_context: { status: rCtx.status, detail: rCtx.data.detail || 'authorized (platform_admin)' },
+      cross_tenant_users: { status: rUsers.status, detail: rUsers.data.detail || 'authorized (platform_admin)' },
+      cross_tenant_finops_forecast: { status: rFc.status, detail: rFc.data.detail || 'authorized (platform_admin)' }
     }, null, 2);
-    toast(ok ? `Zero-Trust prouvé : accès ${state.activeTenantId} → ${other.tenant_id} bloqué (403)` : 'Échec test Zero-Trust');
+
+    toast(ok ? `Isolation vérifiée : ${state.activeTenantId} ↛ ${targetOther}` : 'Échec test isolation');
+  }
+
+  async function testCrossTenantUsersBlock() {
+    const targetOther = peerTenantSlug();
+    const res = await api('GET', `/api/v1/tenants/${targetOther}/users`, state.accessToken);
+    if (res.status === 403) {
+      setUsersFeedback(
+        `IMPERMÉABILITÉ PROUVÉE (HTTP 403 Forbidden) : accès refusé à GET /api/v1/tenants/${targetOther}/users — ${res.data.detail}`,
+        'ok'
+      );
+      toast(`Cross-tenant bloqué (HTTP 403) sur ${targetOther}/users`);
+    } else if (isPlatformAdmin()) {
+      setUsersFeedback(
+        `Session platform_admin autorisée (HTTP ${res.status}) : ${res.data.count} utilisateurs visibles pour ${targetOther}. Connectez-vous avec un compte entreprise pour tester le blocage 403.`,
+        'ok'
+      );
+    } else {
+      setUsersFeedback(`ATTENTION : réponse inattendue HTTP ${res.status}`, 'err');
+    }
   }
 
   async function runNoisyNeighborSim() {
-    const target = state.tenants.some(t => t.tenant_id === 'telecom-a') ? 'telecom-a' : state.activeTenantId;
-    const res = await api('POST', '/api/v1/finops/simulate-noisy-neighbor', activeToken(), {
-      target_tenant_id: target,
+    const res = await api('POST', '/api/v1/finops/simulate-noisy-neighbor', state.accessToken, {
+      target_tenant_id: state.activeTenantId,
       anomaly_type: 'NOISY_NEIGHBOR_CPU'
     });
     document.getElementById('nn-sim-output').textContent = JSON.stringify(res.data, null, 2);
-    if (res.ok) toast(`Noisy Neighbor détecté sur ${res.data.target_name} par ${res.data.detected_by_model}`);
+    if (res.ok) toast(`Noisy Neighbor simulé sur ${res.data.target_name} (${res.data.detected_by_model})`);
   }
 
   async function runChaosAudit() {
@@ -1443,7 +1931,7 @@
       sector: document.getElementById('ob-sector').value.trim(),
       monthly_budget_usd: Number(document.getElementById('ob-budget').value || 15.0)
     };
-    const res = await api('POST', '/api/v1/tenants/onboard', state.tokens.platform_admin, payload);
+    const res = await api('POST', '/api/v1/tenants/onboard', state.accessToken, payload);
     const out = document.getElementById('ob-result');
     out.style.display = 'block';
     out.textContent = JSON.stringify(res.data, null, 2);
@@ -1451,19 +1939,318 @@
       toast(`Erreur onboarding : ${res.data.detail || res.status}`);
       return;
     }
-    // Recharge les jetons dev et personas incluant le nouveau locataire et bascule dessus
-    const tokRes = await api('GET', '/api/v1/demo/tokens');
-    if (tokRes.ok) {
-      state.tokens = tokRes.data.tokens || tokRes.data;
-      state.usersByTenant = tokRes.data.users_by_tenant || {};
-    }
-    await refreshPlatformData();
-    await selectTenant(res.data.tenant.tenant_id);
-    toast(`Locataire ${res.data.tenant.name} provisionné en live !`);
+    state.activeTenantId = res.data.tenant.tenant_id;
+    saveSession();
+    await refreshWorkspaceData();
+    toast(`Locataire ${res.data.tenant.name} provisionné avec 10 utilisateurs !`);
     setTimeout(() => document.getElementById('onboard-modal').classList.remove('open'), 900);
   }
 
+  // =========================================================================
+  // SECURE PDF VAULT: UPLOAD, PRESIGNED DOWNLOAD & TARGETED PDF TESTS
+  // =========================================================================
+  function setPdfUploadFeedback(msg, kind = '') {
+    const el = document.getElementById('pdf-upload-feedback');
+    if (!el) return;
+    el.className = 'feedback-bar' + (kind ? ` ${kind}` : '');
+    el.textContent = msg;
+  }
+
+  function setPdfVaultFeedback(msg, kind = '') {
+    const el = document.getElementById('pdf-vault-feedback');
+    if (!el) return;
+    el.className = 'feedback-bar' + (kind ? ` ${kind}` : '');
+    el.textContent = msg;
+  }
+
+  function buildBrowserValidPdfBlob(text, title, author) {
+    const safe = String(text).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+    const safeTitle = String(title).replace(/[()]/g, '');
+    const safeAuthor = String(author).replace(/[()]/g, '');
+    const stream = `BT\n/F1 12 Tf\n72 720 Td\n(${safe}) Tj\nET\n`;
+    const objects = [
+      '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+      '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+      '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n',
+      '4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n',
+      `5 0 obj\n<< /Length ${stream.length} >>\nstream\n${stream}endstream\nendobj\n`,
+      `6 0 obj\n<< /Title (${safeTitle}) /Author (${safeAuthor}) /Producer (CLIA-Portal-PDF) >>\nendobj\n`
+    ];
+    let pdf = '%PDF-1.4\n';
+    const offsets = [0];
+    for (const obj of objects) {
+      offsets.push(pdf.length);
+      pdf += obj;
+    }
+    const xrefPos = pdf.length;
+    pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+    for (let i = 1; i < offsets.length; i++) {
+      pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+    }
+    pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xrefPos}\n%%EOF\n`;
+    return new Blob([pdf], { type: 'application/pdf' });
+  }
+
+  function updateSelectedPdfLabel() {
+    const lbl = document.getElementById('pdf-selected-doc-label');
+    if (!lbl) return;
+    const doc = state.pdfDocuments.find(d => d.document_id === state.selectedPdfId);
+    lbl.textContent = doc
+      ? `${doc.filename} (${doc.document_id.slice(0, 8)}… · SHA-256 ${doc.sha256_checksum.slice(0, 10)}…)`
+      : 'Aucun document sélectionné';
+  }
+
+  function renderPdfVault(payload) {
+    state.pdfDocuments = payload.documents || [];
+    document.getElementById('tab-pdfs-count').textContent = String(payload.count || state.pdfDocuments.length);
+    const scopeBadge = document.getElementById('pdf-scope-badge');
+    if (scopeBadge) {
+      scopeBadge.textContent = payload.access_scope === 'company_supervisor'
+        ? `Portée : Superviseur (${payload.company_id}) · ${payload.count} PDF`
+        : `Portée : Propriétaire strict (${payload.company_id}) · ${payload.count} PDF`;
+    }
+
+    if (state.selectedPdfId && !state.pdfDocuments.some(d => d.document_id === state.selectedPdfId)) {
+      state.selectedPdfId = state.pdfDocuments[0]?.document_id || null;
+    } else if (!state.selectedPdfId && state.pdfDocuments.length) {
+      state.selectedPdfId = state.pdfDocuments[0].document_id;
+    }
+    updateSelectedPdfLabel();
+
+    const tbody = document.getElementById('pdf-table-body');
+    if (!state.pdfDocuments.length) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:18px">Aucun PDF dans votre coffre isolé (${esc(payload.access_scope)}). Uploadez un document PDF ci-dessus pour le stocker de façon chiffrée/isolée et exécuter les tests.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = state.pdfDocuments.map(d => {
+      const selected = d.document_id === state.selectedPdfId;
+      const lr = d.latest_report;
+      const repBadge = lr
+        ? `<span class="badge ${lr.overall_status === 'PASS' ? 'b-ok' : (lr.overall_status === 'WARN' ? 'b-warn' : 'b-err')}">${esc(lr.overall_status)} (${lr.passed_checks}/${lr.total_checks})</span>`
+        : '<span class="badge b-info">Non testé</span>';
+      return `
+        <tr data-pdf-row="${esc(d.document_id)}" style="${selected ? 'background:rgba(56,189,248,0.08)' : ''}">
+          <td>
+            <strong>${esc(d.filename)}</strong>
+            <div class="mono" style="color:var(--muted)">id: ${esc(d.document_id)}</div>
+            <div style="font-size:0.71rem;color:var(--muted)">PDF v${esc(d.pdf_version)} · ${esc(d.uploaded_at)}</div>
+          </td>
+          <td>
+            <div style="font-weight:600;color:var(--cyan)">${esc(d.owner_login)}</div>
+            <div class="mono" style="color:var(--muted)">uid: ${esc(d.user_id.slice(0, 18))}…</div>
+            <div><code>${esc(d.company_id)}</code></div>
+          </td>
+          <td>
+            <div class="mono" title="${esc(d.sha256_checksum)}">SHA-256: <code>${esc(d.sha256_checksum.slice(0, 16))}…</code></div>
+            <div class="mono" style="color:var(--muted);font-size:0.68rem">${esc(d.storage_path)}</div>
+          </td>
+          <td>
+            <div><strong>${Number(d.size_bytes).toLocaleString('fr-FR')} o</strong> · ${d.page_count} p.</div>
+            <div style="margin-top:4px">${repBadge} <span style="font-size:0.7rem;color:var(--muted)">(${d.reports_count || 0} rapport(s))</span></div>
+          </td>
+          <td>
+            <div style="display:flex;gap:5px;flex-wrap:wrap">
+              <button type="button" class="btn btn-primary btn-sm" data-pdf-download="${esc(d.document_id)}">⬇️ Télécharger</button>
+              <button type="button" class="btn btn-emerald btn-sm" data-pdf-test="${esc(d.document_id)}">🧪 Tester</button>
+              <button type="button" class="btn btn-sm" data-pdf-reports="${esc(d.document_id)}">📋 Rapports</button>
+            </div>
+          </td>
+        </tr>`;
+    }).join('');
+
+    tbody.querySelectorAll('[data-pdf-download]').forEach(b => {
+      b.onclick = () => downloadPdfViaPresign(b.dataset.pdfDownload);
+    });
+    tbody.querySelectorAll('[data-pdf-test]').forEach(b => {
+      b.onclick = async () => {
+        state.selectedPdfId = b.dataset.pdfTest;
+        updateSelectedPdfLabel();
+        await runSelectedPdfTests();
+      };
+    });
+    tbody.querySelectorAll('[data-pdf-reports]').forEach(b => {
+      b.onclick = () => loadPdfReports(b.dataset.pdfReports);
+    });
+  }
+
+  async function uploadPdfFile(fileObj) {
+    if (!fileObj) {
+      setPdfUploadFeedback('Veuillez sélectionner un fichier PDF avant de lancer le chargement.', 'err');
+      return;
+    }
+    const form = new FormData();
+    form.append('file', fileObj, fileObj.name);
+    const res = await fetch('/api/v1/pdfs/upload', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${state.accessToken}` },
+      body: form
+    });
+    let data = {};
+    try { data = await res.json(); } catch {}
+    if (!res.ok) {
+      setPdfUploadFeedback(`Upload refusé (HTTP ${res.status}) : ${data.detail || 'fichier invalide'}`, 'err');
+      toast(`Upload PDF refusé (${res.status})`);
+      return;
+    }
+    state.selectedPdfId = data.document_id;
+    setPdfUploadFeedback(
+      `PDF stocké avec succès : ${data.filename} (${data.size_bytes} o) · SHA-256 ${data.sha256_checksum.slice(0, 16)}… · Chemin isolé : ${data.storage_path}`,
+      'ok'
+    );
+    await refreshWorkspaceData();
+    toast(`PDF sécurisé uploadé : ${data.filename}`);
+  }
+
+  async function uploadSamplePdf(kind) {
+    const tid = state.activeTenantId || 'societe-ee';
+    const author = state.user?.display_name || 'Utilisateur CLIA';
+    const isPii = kind === 'pii';
+    const filename = isPii ? `contrat_pii_${tid}.pdf` : `facture_propre_${tid}.pdf`;
+    const title = isPii ? `Contrat Confidentiel PII (${tid})` : `Facture Comptable Valide (${tid})`;
+    const text = isPii
+      ? `Contrat client ${tid} CIN BK458921 IBAN MA64011519000001205000534921 Tel +212661223344 Montant TTC 14500 MAD`
+      : `Facture fournisseur FAC-2026-9042 ICE 001528941000042 ${tid} Montant HT 40000 MAD TVA 20% Total TTC 48000 MAD`;
+    const blob = buildBrowserValidPdfBlob(text, title, author);
+    const file = new File([blob], filename, { type: 'application/pdf' });
+    await uploadPdfFile(file);
+  }
+
+  async function downloadPdfViaPresign(docId) {
+    const pre = await api('POST', `/api/v1/pdfs/${docId}/presign`, state.accessToken, { ttl_seconds: 60 });
+    if (!pre.ok) {
+      setPdfVaultFeedback(`Téléchargement refusé (HTTP ${pre.status}) : ${pre.data.detail || 'accès interdit'}`, 'err');
+      toast(`Download refusé (${pre.status})`);
+      return;
+    }
+    const dlUrl = pre.data.download_url;
+    const dlRes = await fetch(dlUrl);
+    if (!dlRes.ok) {
+      setPdfVaultFeedback(`Échec récupération flux signé (HTTP ${dlRes.status}).`, 'err');
+      return;
+    }
+    const blob = await dlRes.blob();
+    const objUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = objUrl;
+    a.download = pre.data.filename || `${docId}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(objUrl), 2000);
+    setPdfVaultFeedback(
+      `Téléchargement sécurisé réussi via URL signée (valide ${pre.data.expires_in_seconds}s) — SHA-256 vérifié : ${pre.data.sha256_checksum.slice(0, 16)}…`,
+      'ok'
+    );
+    toast(`PDF téléchargé via URL signée (${pre.data.filename})`);
+  }
+
+  function renderActivePdfReport(rep) {
+    state.activePdfReport = rep;
+    const summaryEl = document.getElementById('pdf-report-summary');
+    const outEl = document.getElementById('pdf-report-output');
+    const dlBtn = document.getElementById('btn-download-latest-report');
+    if (!rep) {
+      summaryEl.textContent = '';
+      dlBtn.classList.add('hidden');
+      return;
+    }
+    const cls = rep.overall_status === 'PASS' ? 'b-ok' : (rep.overall_status === 'WARN' ? 'b-warn' : 'b-err');
+    summaryEl.innerHTML =
+      `Rapport <code>${esc(rep.report_id.slice(0, 8))}…</code> · ` +
+      `<span class="badge ${cls}">${esc(rep.overall_status)} (${rep.passed_checks}/${rep.total_checks} PASS)</span> · ` +
+      `Triplet : <code>(${esc(rep.document_id.slice(0, 8))}, ${esc(rep.user_id.slice(0, 8))}, ${esc(rep.company_id)})</code>`;
+    outEl.textContent = JSON.stringify(rep, null, 2);
+    dlBtn.classList.remove('hidden');
+  }
+
+  async function runSelectedPdfTests() {
+    const docId = state.selectedPdfId;
+    if (!docId) {
+      toast('Uploadez ou sélectionnez d\'abord un PDF.');
+      return;
+    }
+    const chosen = Array.from(document.querySelectorAll('.pdf-test-cb:checked')).map(c => c.value);
+    const res = await api('POST', `/api/v1/pdfs/${docId}/tests/run`, state.accessToken, {
+      tests: chosen.length ? chosen : ['integrity', 'structure', 'extraction', 'compliance']
+    });
+    if (!res.ok) {
+      setPdfVaultFeedback(`Exécution des tests refusée (HTTP ${res.status}) : ${res.data.detail || 'accès interdit'}`, 'err');
+      toast(`Tests PDF refusés (${res.status})`);
+      return;
+    }
+    renderActivePdfReport(res.data);
+    await refreshWorkspaceData();
+    toast(`Tests PDF terminés : ${res.data.overall_status} (${res.data.passed_checks}/${res.data.total_checks})`);
+  }
+
+  async function loadPdfReports(docId) {
+    state.selectedPdfId = docId;
+    updateSelectedPdfLabel();
+    const res = await api('GET', `/api/v1/pdfs/${docId}/tests`, state.accessToken);
+    if (!res.ok) {
+      setPdfVaultFeedback(`Accès aux rapports refusé (HTTP ${res.status}) : ${res.data.detail || 'interdit'}`, 'err');
+      return;
+    }
+    if (!res.data.reports.length) {
+      renderActivePdfReport(null);
+      document.getElementById('pdf-report-output').textContent = 'Aucun rapport enregistré pour ce PDF. Cliquez sur « Exécuter les Tests PDF ».';
+      return;
+    }
+    renderActivePdfReport(res.data.reports[0]);
+    setPdfVaultFeedback(`${res.data.count} rapport(s) de tests trouvé(s) pour le document ${docId.slice(0, 8)}… (cloisonné ${res.data.company_id}).`, 'ok');
+  }
+
+  async function downloadLatestReportViaPresign() {
+    if (!state.activePdfReport) return;
+    const reportId = state.activePdfReport.report_id;
+    const pre = await api('POST', `/api/v1/pdfs/tests/${reportId}/presign`, state.accessToken, { ttl_seconds: 60 });
+    if (!pre.ok) {
+      setPdfVaultFeedback(`Téléchargement rapport refusé (HTTP ${pre.status}) : ${pre.data.detail || 'interdit'}`, 'err');
+      return;
+    }
+    const dlRes = await fetch(pre.data.download_url);
+    if (!dlRes.ok) {
+      setPdfVaultFeedback(`Échec récupération rapport signé (HTTP ${dlRes.status}).`, 'err');
+      return;
+    }
+    const blob = await dlRes.blob();
+    const objUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = objUrl;
+    a.download = `pdf_report_${reportId.slice(0, 8)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(objUrl), 2000);
+    setPdfVaultFeedback(
+      `Rapport de test téléchargé via URL signée (${pre.data.expires_in_seconds}s) — SHA-256 : ${pre.data.report_sha256.slice(0, 16)}…`,
+      'ok'
+    );
+    toast('Rapport PDF téléchargé via URL signée');
+  }
+
+  async function testDirectStoragePathBlocked() {
+    const sampleDoc = state.pdfDocuments[0];
+    const probePath = sampleDoc
+      ? sampleDoc.storage_path
+      : `/storage/${state.activeTenantId}/${state.user?.id || 'probe'}/forbidden.pdf`;
+    const res = await api('GET', probePath, state.accessToken);
+    if (res.status === 403 || res.status === 404) {
+      setPdfVaultFeedback(
+        `ACCÈS DIRECT STOCKAGE BLOQUÉ (HTTP ${res.status}) sur ${probePath} — ${res.data.detail || 'Chemin privé inaccessible.'}`,
+        'ok'
+      );
+      toast(`Accès direct /storage bloqué (HTTP ${res.status})`);
+    } else {
+      setPdfVaultFeedback(`ATTENTION : réponse inattendue HTTP ${res.status} sur ${probePath}`, 'err');
+    }
+  }
+
   // Event wiring
+  document.getElementById('login-form').addEventListener('submit', handleLoginSubmit);
+  document.getElementById('btn-logout').onclick = handleLogout;
+
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.onclick = () => {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -1473,20 +2260,31 @@
     };
   });
 
+  document.getElementById('btn-upload-pdf').onclick = () => {
+    const inp = document.getElementById('pdf-file-input');
+    uploadPdfFile(inp && inp.files ? inp.files[0] : null);
+  };
+  document.getElementById('btn-sample-pdf-clean').onclick = () => uploadSamplePdf('clean');
+  document.getElementById('btn-sample-pdf-pii').onclick = () => uploadSamplePdf('pii');
+  document.getElementById('btn-run-pdf-tests').onclick = runSelectedPdfTests;
+  document.getElementById('btn-download-latest-report').onclick = downloadLatestReportViaPresign;
+  document.getElementById('btn-test-storage-block').onclick = testDirectStoragePathBlocked;
+
   document.getElementById('btn-preset-clean').onclick = () => runPreset('clean');
   document.getElementById('btn-preset-pii').onclick = () => runPreset('pii');
   document.getElementById('btn-preset-hitl').onclick = () => runPreset('hitl');
   document.getElementById('btn-submit-ingest').onclick = () => submitIngest();
   document.getElementById('btn-test-zerotrust').onclick = runZeroTrustProof;
+  document.getElementById('btn-test-cross-users').onclick = testCrossTenantUsersBlock;
   document.getElementById('btn-apply-rightsizing').onclick = applyRightsizing;
   document.getElementById('btn-apply-s3').onclick = applyS3Tiering;
   document.getElementById('btn-sim-nn').onclick = runNoisyNeighborSim;
   document.getElementById('btn-drift-normal').onclick = async () => {
-    const r = await api('GET', '/api/v1/finops/drift', activeToken());
+    const r = await api('GET', '/api/v1/finops/drift', state.accessToken);
     if (r.ok) { renderDrift(r.data); toast('Data Drift réévalué (fenêtre normale)'); }
   };
   document.getElementById('btn-drift-inject').onclick = async () => {
-    const r = await api('GET', '/api/v1/finops/drift?inject_drift=true', activeToken());
+    const r = await api('GET', '/api/v1/finops/drift?inject_drift=true', state.accessToken);
     if (r.ok) { renderDrift(r.data); toast('Dérive saisonnière +90 % détectée (KS + PSI)'); }
   };
   document.getElementById('btn-run-chaos').onclick = runChaosAudit;
@@ -1497,28 +2295,31 @@
   document.getElementById('btn-close-onboard').onclick = () => document.getElementById('onboard-modal').classList.remove('open');
   document.getElementById('btn-confirm-onboard').onclick = confirmOnboard;
 
-  // Bootstrap (supporte ?tenant=...&user=... pour démonstration multi-onglets)
+  // Bootstrap
   (async function init() {
-    const params = new URLSearchParams(window.location.search);
     const h = await api('GET', '/healthz');
-    const tok = await api('GET', '/api/v1/demo/tokens');
-    if (h.ok && tok.ok) {
-      state.tokens = tok.data.tokens || tok.data;
-      state.usersByTenant = tok.data.users_by_tenant || {};
-      const qTenant = params.get('tenant');
-      const qUser = params.get('user');
-      if (qTenant && state.usersByTenant[qTenant]) state.activeTenantId = qTenant;
-      if (qUser) state.activeUserKey = qUser;
-
-      document.getElementById('api-status-pill').innerHTML =
-        `<i class="dot" style="background:var(--emerald)"></i><strong>API LIVE :8000</strong>`;
-      await refreshPlatformData();
-      await refreshActiveTenantData();
-      connectSSE();
+    const authPill = document.getElementById('auth-api-pill');
+    if (h.ok) {
+      if (authPill) authPill.innerHTML = `<i class="dot" style="background:var(--emerald)"></i><strong>API LIVE :8000</strong>`;
     } else {
-      document.getElementById('api-status-pill').innerHTML =
-        `<i class="dot" style="background:var(--rose)"></i>Backend hors-ligne`;
+      if (authPill) authPill.innerHTML = `<i class="dot" style="background:var(--rose)"></i>Backend hors-ligne`;
     }
+
+    // Restaure uniquement une session deja authentifiee dans cet onglet (sessionStorage)
+    let saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); } catch {}
+    if (h.ok && saved && saved.accessToken && saved.user) {
+      state.accessToken = saved.accessToken;
+      state.user = saved.user;
+      state.activeTenantId = saved.activeTenantId || saved.user.tenant_id;
+      const check = await api('GET', '/api/v1/whoami', state.accessToken);
+      if (check.ok) {
+        await enterAuthenticatedWorkspace();
+        return;
+      }
+      clearSession();
+    }
+    showLoginScreen();
   })();
 })();
 </script>

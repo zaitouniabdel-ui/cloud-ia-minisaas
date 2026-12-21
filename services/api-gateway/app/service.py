@@ -11,6 +11,8 @@ Relie directement les 2 piliers IA (ML FinOps & DL Multimodal) et la collaborati
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import importlib.util
 import json
 import queue
@@ -26,9 +28,117 @@ from typing import Any
 import jsonschema
 import pandas as pd
 
+if __package__:
+    from .pdf_engine import (
+        SUPERVISOR_ROLES,
+        assert_pdf_access,
+        assert_report_access,
+        execute_pdf_analysis,
+        issue_presigned_token,
+        read_isolated_pdf,
+        read_isolated_report,
+        save_isolated_pdf,
+        validate_pdf_upload,
+    )
+else:
+    _gw_dir = str(Path(__file__).resolve().parents[1])
+    if _gw_dir not in sys.path:
+        sys.path.insert(0, _gw_dir)
+    from app.pdf_engine import (
+        SUPERVISOR_ROLES,
+        assert_pdf_access,
+        assert_report_access,
+        execute_pdf_analysis,
+        issue_presigned_token,
+        read_isolated_pdf,
+        read_isolated_report,
+        save_isolated_pdf,
+        validate_pdf_upload,
+    )
+
 _HERE = Path(__file__).resolve()
 ROOT = _HERE.parents[3] if len(_HERE.parents) > 3 else _HERE.parents[-1]
 TENANT_SLUG_RE = re.compile(r"^[a-z0-9-]+$")
+LOGIN_RE = re.compile(r"^[a-z0-9._-]+@[a-z0-9.-]+\.[a-z]{2,}$")
+CLIA_USER_UUID_NAMESPACE = uuid.UUID("a4b8c2d0-7e1f-4a9b-8c3d-1e2f3a4b5c6d")
+DEFAULT_DEMO_PASSWORD = "1234"
+PBKDF2_ITERATIONS = 10_000
+
+
+def deterministic_user_uuid(tenant_id: str, login: str) -> str:
+    """Genere un UUIDv5 deterministe globalement unique par couple (tenant_id, login)."""
+    return str(uuid.uuid5(CLIA_USER_UUID_NAMESPACE, f"{tenant_id.strip().lower()}:{login.strip().lower()}"))
+
+
+def hash_password(password: str, salt: str) -> str:
+    """Hache un mot de passe via PBKDF2-HMAC-SHA256 avec sel unique."""
+    dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), PBKDF2_ITERATIONS)
+    return f"pbkdf2_sha256${PBKDF2_ITERATIONS}${salt}${dk.hex()}"
+
+
+def verify_password(password: str, stored_hash: str) -> bool:
+    """Verification en temps constant d'un mot de passe hache PBKDF2-HMAC-SHA256."""
+    try:
+        algo, iter_s, salt, expected_hex = stored_hash.split("$", 3)
+        if algo != "pbkdf2_sha256":
+            return False
+        dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), int(iter_s))
+        return hmac.compare_digest(dk.hex(), expected_hex)
+    except Exception:
+        return False
+
+
+SEEDED_COMPANY_USERS: dict[str, list[tuple[str, str, str, list[str]]]] = {
+    "societe-ee": [
+        ("sanae.benali@societe-ee.ma", "Sanae Benali", "Comptable", ["tenant_user"]),
+        ("karim.tazi@societe-ee.ma", "Karim Tazi", "DAF & Conformité", ["tenant_user", "finops_admin", "compliance_officer"]),
+        ("mehdi.alaoui@societe-ee.ma", "Mehdi Alaoui", "Contrôleur de Gestion", ["tenant_user", "finops_admin"]),
+        ("salma.elidrissi@societe-ee.ma", "Salma El Idrissi", "Auditrice Interne", ["tenant_user", "compliance_officer"]),
+        ("rachid.bennani@societe-ee.ma", "Rachid Bennani", "Responsable Achats", ["tenant_user"]),
+        ("imane.chraibi@societe-ee.ma", "Imane Chraibi", "Comptable Fournisseurs", ["tenant_user"]),
+        ("tarik.fassi@societe-ee.ma", "Tarik Fassi", "Trésorier", ["tenant_user", "finops_admin"]),
+        ("houda.berrada@societe-ee.ma", "Houda Berrada", "Juriste RGPD", ["tenant_user", "compliance_officer"]),
+        ("amine.kettani@societe-ee.ma", "Amine Kettani", "Ingénieur Facturation", ["tenant_user"]),
+        ("laila.mansouri@societe-ee.ma", "Laila Mansouri", "Assistante Comptable", ["tenant_user"]),
+    ],
+    "telecom-a": [
+        ("youssef.amrani@telecom-a.ma", "Youssef Amrani", "Chargé Facturation", ["tenant_user"]),
+        ("nadia.idrissi@telecom-a.ma", "Nadia Idrissi", "DPO & FinOps Lead", ["tenant_user", "compliance_officer", "finops_admin"]),
+        ("hamza.lahlou@telecom-a.ma", "Hamza Lahlou", "Analyste FinOps Cloud", ["tenant_user", "finops_admin"]),
+        ("khadija.sqalli@telecom-a.ma", "Khadija Sqalli", "Responsable Conformité 09-08", ["tenant_user", "compliance_officer"]),
+        ("othmane.bennis@telecom-a.ma", "Othmane Bennis", "Facturation B2B Fibre", ["tenant_user"]),
+        ("zainab.tahar@telecom-a.ma", "Zainab Tahar", "Recouvrement Clients", ["tenant_user"]),
+        ("adnane.elalami@telecom-a.ma", "Adnane El Alami", "Contrôleur Revenus", ["tenant_user", "finops_admin"]),
+        ("meriem.ouazzani@telecom-a.ma", "Meriem Ouazzani", "Auditrice DLP & HITL", ["tenant_user", "compliance_officer"]),
+        ("soufiane.raji@telecom-a.ma", "Soufiane Raji", "Gestionnaire Contrats 5G", ["tenant_user"]),
+        ("fatima.zouhair@telecom-a.ma", "Fatima Zouhair", "Assistante Facturation", ["tenant_user"]),
+    ],
+    "restaurant-b": [
+        ("omar.chraibi@restaurant-b.ma", "Omar Chraibi", "Responsable Caisse", ["tenant_user"]),
+        ("salma.berrada@restaurant-b.ma", "Salma Berrada", "Gérante & Compta", ["tenant_user", "compliance_officer", "finops_admin"]),
+        ("yassine.malki@restaurant-b.ma", "Yassine Malki", "Contrôleur Coûts F&B", ["tenant_user", "finops_admin"]),
+        ("ghita.naciri@restaurant-b.ma", "Ghita Naciri", "Référente RGPD & Paie", ["tenant_user", "compliance_officer"]),
+        ("bilal.kabbaj@restaurant-b.ma", "Bilal Kabbaj", "Économe & Achats", ["tenant_user"]),
+        ("sara.filali@restaurant-b.ma", "Sara Filali", "Caissière Soir", ["tenant_user"]),
+        ("nabil.hassani@restaurant-b.ma", "Nabil Hassani", "Assistant de Direction", ["tenant_user", "finops_admin"]),
+        ("asmae.sabraoui@restaurant-b.ma", "Asmae Sabraoui", "Comptable Fournisseurs", ["tenant_user"]),
+        ("driss.elmrini@restaurant-b.ma", "Driss El Mrini", "Superviseur Salle & Z", ["tenant_user"]),
+        ("chaimae.bouzidi@restaurant-b.ma", "Chaimae Bouzidi", "Gestionnaire Stocks", ["tenant_user"]),
+    ],
+}
+
+ONBOARD_USER_PROFILES: list[tuple[str, str, str, list[str]]] = [
+    ("anis.boudali", "Anis Boudali", "Comptable Principal", ["tenant_user"]),
+    ("samira.hakimi", "Samira Hakimi", "Directrice Financière & FinOps", ["tenant_user", "finops_admin", "compliance_officer"]),
+    ("walid.taleb", "Walid Taleb", "Contrôleur FinOps", ["tenant_user", "finops_admin"]),
+    ("ines.cherkaoui", "Ines Cherkaoui", "DPO & Audit 09-08", ["tenant_user", "compliance_officer"]),
+    ("mourad.sekkat", "Mourad Sekkat", "Responsable Facturation", ["tenant_user"]),
+    ("hanae.lazaar", "Hanae Lazaar", "Comptable Clients", ["tenant_user"]),
+    ("khalid.ziani", "Khalid Ziani", "Trésorier Adjoint", ["tenant_user", "finops_admin"]),
+    ("meryem.bahloul", "Meryem Bahloul", "Analyste Conformité", ["tenant_user", "compliance_officer"]),
+    ("reda.tahiri", "Reda Tahiri", "Chargé Achats & BDC", ["tenant_user"]),
+    ("kenza.elmansouri", "Kenza El Mansouri", "Assistante Comptable", ["tenant_user"]),
+]
 
 
 def _load_service_module(rel_path: str, module_name: str):
@@ -61,7 +171,8 @@ def _build_opentofu_hcl(tenant: dict[str, Any]) -> str:
 class CLIAGatewayService:
     """Service applicatif unifie executant en memoire les flux ML FinOps, DL Multimodal & Collaboration."""
 
-    def __init__(self) -> None:
+    def __init__(self, storage_root: Path | None = None) -> None:
+        self.storage_root = (storage_root or (ROOT / "storage")).resolve()
         self.dlp = _load_service_module("services/dl-multimodal/dlp_multimodal.py", "clia_svc_dlp")
         self.onnx = _load_service_module("services/dl-multimodal/onnx_int8_hitl.py", "clia_svc_onnx")
         self.gen = _load_service_module("services/finops-ml/generate_synthetic_data.py", "clia_svc_gen")
@@ -78,6 +189,11 @@ class CLIAGatewayService:
         self._dl_bench_cache: dict[str, Any] | None = None
         self._last_simulated_anomaly: dict[str, Any] | None = None
 
+        # Coffre PDF securise & rapports de tests cloisonnes par (document_id, user_id, company_id)
+        self._pdf_lock = threading.Lock()
+        self._pdf_documents: dict[str, dict[str, Any]] = {}
+        self._pdf_reports: dict[str, dict[str, Any]] = {}
+
         # Bus collaboratif temps reel (SSE + historique notifications cloisonne par tenant)
         self._event_lock = threading.Lock()
         self._subscribers: dict[str, list[queue.Queue[dict[str, Any]]]] = {}
@@ -86,9 +202,15 @@ class CLIAGatewayService:
         # Etat du controle FinOps ML applique par locataire (Right-Sizing & S3 ILM)
         self._finops_controls: dict[str, dict[str, Any]] = {}
 
+        # Registres globaux d'identites garantissant l'unicite stricte des UUID et logins
+        self._users_by_id: dict[str, dict[str, Any]] = {}
+        self._users_by_login: dict[str, dict[str, Any]] = {}
+        self._users_by_tenant: dict[str, list[dict[str, Any]]] = {}
+
         self._tenants: dict[str, dict[str, Any]] = {
             "societe-ee": {
                 "tenant_id": "societe-ee",
+                "company_id": "societe-ee",
                 "name": "Société E&E",
                 "sector": "Énergie, Ingénierie & Équipements (B2B)",
                 "cost_center": "cc-ee-01",
@@ -103,25 +225,11 @@ class CLIAGatewayService:
                 "buckets": ["tenant-societe-ee-hot", "tenant-societe-ee-cold", "tenant-societe-ee-quarantine"],
                 "dynamic_onboarded": False,
                 "created_at": "2026-12-01T08:00:00Z",
-                "team_members": [
-                    {
-                        "user_key": "ee_comptable",
-                        "display_name": "Sanae Benali",
-                        "title": "Comptable",
-                        "sub": "comptable@societe-ee.ma",
-                        "roles": ["tenant_user"],
-                    },
-                    {
-                        "user_key": "ee_daf",
-                        "display_name": "Karim Tazi",
-                        "title": "DAF & Conformité",
-                        "sub": "daf@societe-ee.ma",
-                        "roles": ["tenant_user", "finops_admin", "compliance_officer"],
-                    },
-                ],
+                "team_members": [],
             },
             "telecom-a": {
                 "tenant_id": "telecom-a",
+                "company_id": "telecom-a",
                 "name": "Opérateur Télécom A",
                 "sector": "Télécommunications (B2B/B2C haut volume)",
                 "cost_center": "cc-tel-01",
@@ -136,25 +244,11 @@ class CLIAGatewayService:
                 "buckets": ["tenant-telecom-a-hot", "tenant-telecom-a-cold", "tenant-telecom-a-quarantine"],
                 "dynamic_onboarded": False,
                 "created_at": "2026-12-01T08:00:00Z",
-                "team_members": [
-                    {
-                        "user_key": "tel_facturation",
-                        "display_name": "Youssef Amrani",
-                        "title": "Chargé Facturation",
-                        "sub": "facturation@telecom-a.ma",
-                        "roles": ["tenant_user"],
-                    },
-                    {
-                        "user_key": "tel_dpo",
-                        "display_name": "Nadia Idrissi",
-                        "title": "DPO & FinOps Lead",
-                        "sub": "dpo-finops@telecom-a.ma",
-                        "roles": ["tenant_user", "compliance_officer", "finops_admin"],
-                    },
-                ],
+                "team_members": [],
             },
             "restaurant-b": {
                 "tenant_id": "restaurant-b",
+                "company_id": "restaurant-b",
                 "name": "Restaurant B",
                 "sector": "Restauration & Hôtellerie (PME)",
                 "cost_center": "cc-resto-01",
@@ -169,25 +263,11 @@ class CLIAGatewayService:
                 "buckets": ["tenant-restaurant-b-hot", "tenant-restaurant-b-cold", "tenant-restaurant-b-quarantine"],
                 "dynamic_onboarded": False,
                 "created_at": "2026-12-01T08:00:00Z",
-                "team_members": [
-                    {
-                        "user_key": "resto_caisse",
-                        "display_name": "Omar Chraibi",
-                        "title": "Responsable Caisse",
-                        "sub": "caisse@restaurant-b.ma",
-                        "roles": ["tenant_user"],
-                    },
-                    {
-                        "user_key": "resto_gerant",
-                        "display_name": "Salma Berrada",
-                        "title": "Gérante & Compta",
-                        "sub": "gerant@restaurant-b.ma",
-                        "roles": ["tenant_user", "compliance_officer", "finops_admin"],
-                    },
-                ],
+                "team_members": [],
             },
         }
         for tid in self._tenants:
+            self._users_by_tenant[tid] = []
             self._finops_controls[tid] = {
                 "autopilot_enabled": False,
                 "rightsizing_applied": False,
@@ -201,8 +281,181 @@ class CLIAGatewayService:
             }
             self._notifications[tid] = []
 
+        self._seed_users()
         self._documents: dict[str, list[dict[str, Any]]] = {tid: [] for tid in self._tenants}
         self._seed_demo_documents()
+
+    # -------------------------------------------------------------------------
+    # Annuaire Utilisateurs Multi-Tenant (10 utilisateurs uniques / entreprise)
+    # -------------------------------------------------------------------------
+    @staticmethod
+    def _public_user(user: dict[str, Any]) -> dict[str, Any]:
+        """Retourne une vue securisee d'un utilisateur sans jamais exposer password_hash."""
+        return {k: v for k, v in user.items() if k != "password_hash"}
+
+    def register_user(
+        self,
+        tenant_id: str,
+        login: str,
+        display_name: str,
+        title: str,
+        roles: list[str],
+        password: str = DEFAULT_DEMO_PASSWORD,
+        user_id: str | None = None,
+        is_platform_admin: bool = False,
+        cost_center_override: str | None = None,
+    ) -> dict[str, Any]:
+        """Enregistre un utilisateur avec garantie stricte d'unicite UUID et login multi-entreprise."""
+        norm_tenant = tenant_id.strip().lower()
+        if not is_platform_admin and norm_tenant not in self._tenants:
+            raise KeyError(f"Entreprise inconnue : '{norm_tenant}'.")
+
+        norm_login = login.strip().lower()
+        if not LOGIN_RE.match(norm_login):
+            raise ValueError(f"Format de login invalide : '{login}'.")
+        if norm_login in self._users_by_login:
+            raise ValueError(f"Conflit d'unicite : le login '{norm_login}' existe deja.")
+
+        uid_scope = "platform" if is_platform_admin else norm_tenant
+        uid = user_id.strip() if user_id else deterministic_user_uuid(uid_scope, norm_login)
+        # Validation stricte du format UUID RFC 4122
+        uid = str(uuid.UUID(uid))
+        if uid in self._users_by_id:
+            raise ValueError(f"Conflit d'unicite : l'identifiant UUID '{uid}' existe deja.")
+
+        if is_platform_admin:
+            cc = cost_center_override or "cc-platform-00"
+        else:
+            cc = self._tenants[norm_tenant]["cost_center"]
+
+        user_key = f"{norm_tenant}_{norm_login.split('@')[0].replace('.', '_')}"
+        record = {
+            "id": uid,
+            "user_id": uid,
+            "user_key": user_key,
+            "login": norm_login,
+            "sub": norm_login,
+            "tenant_id": norm_tenant,
+            "company_id": norm_tenant,
+            "cost_center": cc,
+            "display_name": display_name.strip(),
+            "title": title.strip(),
+            "roles": list(dict.fromkeys(roles)),
+            "is_platform_admin": bool(is_platform_admin),
+            "password_hash": hash_password(password, uid),
+            "created_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        }
+        self._users_by_id[uid] = record
+        self._users_by_login[norm_login] = record
+
+        pub = self._public_user(record)
+        if not is_platform_admin:
+            self._users_by_tenant.setdefault(norm_tenant, []).append(record)
+            self._tenants[norm_tenant].setdefault("team_members", []).append(pub)
+        return pub
+
+    def _seed_users(self) -> None:
+        # Compte plateforme dedie (gouvernance globale & onboarding uniquement)
+        self.register_user(
+            tenant_id="societe-ee",
+            login="admin@clia-platform.ma",
+            display_name="Admin Plateforme CLIA",
+            title="Platform Admin Multi-Tenant",
+            roles=["platform_admin", "finops_admin", "compliance_officer"],
+            password=DEFAULT_DEMO_PASSWORD,
+            is_platform_admin=True,
+            cost_center_override="cc-platform-00",
+        )
+        # 10 utilisateurs distincts par entreprise pre-provisionnee
+        for tid, members in SEEDED_COMPANY_USERS.items():
+            for login, display_name, title, roles in members:
+                self.register_user(
+                    tenant_id=tid,
+                    login=login,
+                    display_name=display_name,
+                    title=title,
+                    roles=roles,
+                    password=DEFAULT_DEMO_PASSWORD,
+                )
+
+    def authenticate_user(self, login: str, password: str) -> dict[str, Any]:
+        """Authentifie un utilisateur via login + mot de passe hache PBKDF2-SHA256."""
+        norm_login = (login or "").strip().lower()
+        user = self._users_by_login.get(norm_login)
+        if user is None or not isinstance(password, str) or not verify_password(password, user["password_hash"]):
+            raise PermissionError("Identifiant ou mot de passe invalide.")
+        return self._public_user(user)
+
+    def list_public_auth_directory(self) -> dict[str, Any]:
+        """Annuaire non sensible des comptes de demonstration (sans jeton ni hash)."""
+        companies = []
+        for tid, meta in self._tenants.items():
+            users = [
+                {
+                    "id": u["id"],
+                    "login": u["login"],
+                    "display_name": u["display_name"],
+                    "title": u["title"],
+                    "roles": list(u["roles"]),
+                    "tenant_id": tid,
+                    "company_id": tid,
+                }
+                for u in self._users_by_tenant.get(tid, [])
+            ]
+            companies.append(
+                {
+                    "tenant_id": tid,
+                    "company_id": tid,
+                    "name": meta["name"],
+                    "sector": meta["sector"],
+                    "cost_center": meta["cost_center"],
+                    "color": meta["color"],
+                    "users_count": len(users),
+                    "users": users,
+                }
+            )
+        admin_rec = self._users_by_login.get("admin@clia-platform.ma")
+        admin_pub = (
+            {
+                "id": admin_rec["id"],
+                "login": admin_rec["login"],
+                "display_name": admin_rec["display_name"],
+                "title": admin_rec["title"],
+                "roles": list(admin_rec["roles"]),
+            }
+            if admin_rec
+            else None
+        )
+        return {
+            "default_password_hint": DEFAULT_DEMO_PASSWORD,
+            "total_companies": len(companies),
+            "total_company_users": sum(c["users_count"] for c in companies),
+            "companies": companies,
+            "platform_admin": admin_pub,
+        }
+
+    def list_tenant_users(self, actor_ctx: Any, tenant_id: str | None = None) -> dict[str, Any]:
+        """Retourne uniquement les utilisateurs rattaches a l'entreprise autorisee (isolation stricte)."""
+        target_tid = (tenant_id or actor_ctx.tenant_id).strip().lower()
+        if target_tid != actor_ctx.tenant_id and "platform_admin" not in actor_ctx.roles:
+            raise PermissionError(
+                f"Acces inter-locataire refuse aux utilisateurs : jeton='{actor_ctx.tenant_id}', cible='{target_tid}'."
+            )
+        if target_tid not in self._tenants:
+            raise KeyError(f"Locataire inconnu : '{target_tid}'.")
+        # Filtrage systematique par company_id / tenant_id
+        scoped_users = [
+            self._public_user(u)
+            for u in self._users_by_tenant.get(target_tid, [])
+            if u["tenant_id"] == target_tid and u["company_id"] == target_tid
+        ]
+        return {
+            "tenant_id": target_tid,
+            "company_id": target_tid,
+            "company_name": self._tenants[target_tid]["name"],
+            "count": len(scoped_users),
+            "users": scoped_users,
+        }
 
     # -------------------------------------------------------------------------
     # Temps reel (SSE Pub/Sub strictement cloisonne par tenant_id)
@@ -263,7 +516,7 @@ class CLIAGatewayService:
                 "Montant HT 153750 MAD TVA 20% Total TTC 184500 MAD bon de commande valide.",
                 "",
                 ["facture_b2b"],
-                "comptable@societe-ee.ma",
+                "sanae.benali@societe-ee.ma",
                 "Facture vérifiée avec le bon de commande chantier #42, prête pour rapprochement bancaire.",
             ),
             (
@@ -273,7 +526,7 @@ class CLIAGatewayService:
                 "Grand livre comptable et bilan exercice Q4 Societe E&E rapprochement tresorerie budget finops.",
                 "",
                 ["bilan"],
-                "daf@societe-ee.ma",
+                "karim.tazi@societe-ee.ma",
                 "Clôture trimestrielle en cours de revue par la direction financière.",
             ),
             (
@@ -283,7 +536,7 @@ class CLIAGatewayService:
                 "",
                 "Bon livraison chantier lot 8 montant 8900 MAD",
                 ["scan"],
-                "comptable@societe-ee.ma",
+                "sanae.benali@societe-ee.ma",
                 "@Karim scan terrain peu lisible, merci d'arbitrer en file HITL DL.",
             ),
             (
@@ -294,7 +547,7 @@ class CLIAGatewayService:
                 "Montant HT 344000 MAD TVA 20% Total TTC 412800 MAD redevance telecom.",
                 "",
                 ["facture_telecom"],
-                "facturation@telecom-a.ma",
+                "youssef.amrani@telecom-a.ma",
                 "Lot mensuel entreprises généré avant le pic de fin de mois.",
             ),
             (
@@ -305,7 +558,7 @@ class CLIAGatewayService:
                 "Contrat abonnement Fibre Pro client CIN BK458921 IBAN MA64011519000001205000534921 "
                 "Tel +212661223344 Montant TTC 1490 MAD",
                 ["contrat", "piece_identite"],
-                "facturation@telecom-a.ma",
+                "youssef.amrani@telecom-a.ma",
                 "Confiné automatiquement par DLP 09-08 — attente revue DPO.",
             ),
             (
@@ -315,7 +568,7 @@ class CLIAGatewayService:
                 "Journal comptable et declaration TVA exercice Q4 Operateur Telecom A rapprochement ecriture.",
                 "",
                 ["journal"],
-                "dpo-finops@telecom-a.ma",
+                "nadia.idrissi@telecom-a.ma",
                 None,
             ),
             (
@@ -326,7 +579,7 @@ class CLIAGatewayService:
                 "Ticket Z caisse principale TZ-2026-1214 service samedi soir restauration "
                 "Total TTC 18450 MAD TVA 10% facture journaliere.",
                 ["ticket_caisse"],
-                "caisse@restaurant-b.ma",
+                "omar.chraibi@restaurant-b.ma",
                 "Clôture caisse samedi soir — fort afflux week-end.",
             ),
             (
@@ -337,7 +590,7 @@ class CLIAGatewayService:
                 "Montant HT 10500 MAD TVA 20% Total TTC 12600 MAD bon de commande cuisine.",
                 "",
                 ["facture"],
-                "gerant@restaurant-b.ma",
+                "salma.berrada@restaurant-b.ma",
                 None,
             ),
             (
@@ -347,7 +600,7 @@ class CLIAGatewayService:
                 "",
                 "Scan caisse 2 service soir montant 640 MAD",
                 ["scan_flou"],
-                "caisse@restaurant-b.ma",
+                "omar.chraibi@restaurant-b.ma",
                 "@Salma reçu légèrement froissé, merci de confirmer le montant en HITL.",
             ),
         ]
@@ -385,13 +638,22 @@ class CLIAGatewayService:
             self._tiering_cache = self.tier.run_s3_tiering_pipeline(rfm_csv, seed=42)
             self._anomalies_cache = self.nn.run_noisy_neighbor_benchmark(fin_csv, seed=42)
 
-    def list_tenants(self) -> list[dict[str, Any]]:
+    def list_tenants(self, actor_ctx: Any = None) -> list[dict[str, Any]]:
+        """Liste les entreprises visibles : filtrage strict par tenant_id sauf pour platform_admin."""
+        if actor_ctx is not None and "platform_admin" not in actor_ctx.roles:
+            tenant_items = [
+                (tid, meta) for tid, meta in self._tenants.items() if tid == actor_ctx.tenant_id
+            ]
+        else:
+            tenant_items = list(self._tenants.items())
+
         result = []
-        for tid, meta in self._tenants.items():
+        for tid, meta in tenant_items:
             docs = self._documents.get(tid, [])
             result.append(
                 {
                     **meta,
+                    "users_count": len(self._users_by_tenant.get(tid, [])),
                     "documents_count": len(docs),
                     "quarantined_count": sum(1 for d in docs if d["quarantined"]),
                     "hitl_pending_count": sum(1 for d in docs if d["remediation_action"] == "HITL_REVIEW"),
@@ -427,6 +689,7 @@ class CLIAGatewayService:
         display = name.strip() or slug.title()
         meta = {
             "tenant_id": slug,
+            "company_id": slug,
             "name": display,
             "sector": sector.strip() or "Services & Comptabilité",
             "cost_center": cost_center.strip(),
@@ -441,24 +704,10 @@ class CLIAGatewayService:
             "buckets": [f"tenant-{slug}-hot", f"tenant-{slug}-cold", f"tenant-{slug}-quarantine"],
             "dynamic_onboarded": True,
             "created_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "team_members": [
-                {
-                    "user_key": f"{slug}_assistant",
-                    "display_name": f"Assistant {display}",
-                    "title": "Comptable",
-                    "sub": f"assistant@{slug}.ma",
-                    "roles": ["tenant_user"],
-                },
-                {
-                    "user_key": f"{slug}_associe",
-                    "display_name": f"Responsable {display}",
-                    "title": "Associé & FinOps",
-                    "sub": f"comptable@{slug}.ma",
-                    "roles": ["tenant_user", "compliance_officer", "finops_admin"],
-                },
-            ],
+            "team_members": [],
         }
         self._tenants[slug] = meta
+        self._users_by_tenant[slug] = []
         self._documents[slug] = []
         self._notifications[slug] = []
         self._finops_controls[slug] = {
@@ -472,21 +721,31 @@ class CLIAGatewayService:
             "s3_tiering_applied_by": None,
             "applied_s3_saving_pct": 0.0,
         }
+        # Provisionne 10 utilisateurs uniques avec UUID + login @{slug}.ma + mot de passe 1234
+        for prefix, full_name, title, roles in ONBOARD_USER_PROFILES:
+            self.register_user(
+                tenant_id=slug,
+                login=f"{prefix}@{slug}.ma",
+                display_name=full_name,
+                title=title,
+                roles=roles,
+                password=DEFAULT_DEMO_PASSWORD,
+            )
         self._publish_event(
             slug,
             "tenant_onboarded",
             actor_ctx.subject,
-            f"Espace collaboratif isolé provisionné pour {display} ({meta['cost_center']}).",
-            {"tenant_id": slug},
+            f"Espace collaboratif isolé provisionné pour {display} ({meta['cost_center']}) avec 10 utilisateurs.",
+            {"tenant_id": slug, "users_provisioned": 10},
         )
         return {
             "status": "PROVISIONED",
             "onboarding_duration_sec": 1.2,
-            "tenant": {**meta, "documents_count": 0, "quarantined_count": 0, "hitl_pending_count": 0},
+            "tenant": {**meta, "users_count": 10, "documents_count": 0, "quarantined_count": 0, "hitl_pending_count": 0},
             "opentofu_hcl": _build_opentofu_hcl(meta),
             "keycloak_group": {
                 "name": f"tenant-{slug}",
-                "attributes": {"tenant_id": [slug], "cost_center": [meta["cost_center"]]},
+                "attributes": {"tenant_id": [slug], "company_id": [slug], "cost_center": [meta["cost_center"]]},
                 "realmRoles": ["tenant_user", "compliance_officer"],
             },
             "postgres_rls_sql": (
@@ -888,13 +1147,22 @@ class CLIAGatewayService:
         self._ensure_finops_models()
         assert self._tiering_cache is not None and self._anomalies_cache is not None
 
+        # Cloisonnement strict : un finops_admin d'entreprise ne voit QUE sa propre societe
+        if "platform_admin" in actor_ctx.roles:
+            scoped_tenants = list(self._tenants.items())
+        else:
+            scoped_tenants = [
+                (tid, meta) for tid, meta in self._tenants.items() if tid == actor_ctx.tenant_id
+            ]
+
         rows = []
-        for tid, meta in self._tenants.items():
+        for tid, meta in scoped_tenants:
             fc = self.get_finops_forecast(tid)
             ctrl = self._finops_controls.get(tid, {})
             rows.append(
                 {
                     "tenant_id": tid,
+                    "company_id": tid,
                     "name": meta["name"],
                     "sector": meta["sector"],
                     "cost_center": meta["cost_center"],
@@ -911,6 +1179,7 @@ class CLIAGatewayService:
                 }
             )
         return {
+            "scope": "platform_all" if "platform_admin" in actor_ctx.roles else f"tenant:{actor_ctx.tenant_id}",
             "total_tenants": len(rows),
             "total_budget_usd": round(sum(r["monthly_budget_usd"] for r in rows), 2),
             "total_predicted_30d_usd": round(sum(r["predicted_cost_usd"] for r in rows), 2),
@@ -923,12 +1192,20 @@ class CLIAGatewayService:
             "tenants": rows,
         }
 
-    def get_finops_anomalies(self) -> dict[str, Any]:
+    def get_finops_anomalies(self, actor_ctx: Any = None) -> dict[str, Any]:
         self._ensure_finops_models()
         assert self._anomalies_cache is not None
+        last_evt = self._last_simulated_anomaly
+        if (
+            last_evt is not None
+            and actor_ctx is not None
+            and "platform_admin" not in actor_ctx.roles
+            and last_evt.get("simulated_target") != actor_ctx.tenant_id
+        ):
+            last_evt = None
         return {
             **self._anomalies_cache,
-            "last_simulated_event": self._last_simulated_anomaly,
+            "last_simulated_event": last_evt,
         }
 
     def simulate_noisy_neighbor(
@@ -936,9 +1213,14 @@ class CLIAGatewayService:
         target_tenant_id: str = "telecom-a",
         anomaly_type: str = "NOISY_NEIGHBOR_CPU",
         actor_sub: str = "finops-ml@clia.ma",
+        actor_ctx: Any = None,
     ) -> dict[str, Any]:
         self._ensure_finops_models()
         assert self._anomalies_cache is not None
+        if actor_ctx is not None and actor_ctx.tenant_id != target_tenant_id and "platform_admin" not in actor_ctx.roles:
+            raise PermissionError(
+                f"Simulation Noisy Neighbor inter-locataire refusee : jeton='{actor_ctx.tenant_id}', cible='{target_tenant_id}'."
+            )
         if target_tenant_id not in self._tenants:
             raise ValueError(f"Locataire cible inconnu : '{target_tenant_id}'.")
         if anomaly_type not in {"NOISY_NEIGHBOR_CPU", "NOISY_NEIGHBOR_S3", "RAM_LEAK"}:
@@ -970,18 +1252,33 @@ class CLIAGatewayService:
         schema = json.loads((ROOT / "contracts/cloudevents/finops-anomaly.schema.json").read_text(encoding="utf-8"))
         jsonschema.validate(instance=event, schema=schema)
 
-        neighbors = [
-            {
-                "tenant_id": tid,
-                "name": m["name"],
-                "cpu_throttling_ratio": 0.014,
-                "latency_impact_pct": 0.0,
-                "protection": "ResourceQuota + LimitRange + NetworkPolicy Default-Deny",
-                "status": "ISOLATED_STABLE",
-            }
-            for tid, m in self._tenants.items()
-            if tid != target_tenant_id
-        ]
+        is_platform = actor_ctx is None or "platform_admin" in actor_ctx.roles
+        if is_platform:
+            neighbors = [
+                {
+                    "tenant_id": tid,
+                    "name": m["name"],
+                    "cpu_throttling_ratio": 0.014,
+                    "latency_impact_pct": 0.0,
+                    "protection": "ResourceQuota + LimitRange + NetworkPolicy Default-Deny",
+                    "status": "ISOLATED_STABLE",
+                }
+                for tid, m in self._tenants.items()
+                if tid != target_tenant_id
+            ]
+        else:
+            # Zero-Trust : ne divulgue jamais l'identite des autres entreprises aux utilisateurs d'un locataire
+            other_count = sum(1 for tid in self._tenants if tid != target_tenant_id)
+            neighbors = [
+                {
+                    "neighbor_slot": f"isolated-peer-{idx + 1}",
+                    "cpu_throttling_ratio": 0.014,
+                    "latency_impact_pct": 0.0,
+                    "protection": "ResourceQuota + LimitRange + NetworkPolicy Default-Deny",
+                    "status": "ISOLATED_STABLE",
+                }
+                for idx in range(other_count)
+            ]
         res = {
             "simulated_target": target_tenant_id,
             "target_name": meta["name"],
@@ -1020,3 +1317,218 @@ class CLIAGatewayService:
 
     def run_chaos_audit(self) -> dict[str, Any]:
         return self.chaos.run_all_chaos_scenarios()
+
+    # -------------------------------------------------------------------------
+    # Coffre PDF Securise : Upload, Download (URL signees) & Tests PDF (Option 1)
+    # -------------------------------------------------------------------------
+    def _resolve_owner_uuid(self, actor_ctx: Any) -> str:
+        """Retourne un UUID strict pour le proprietaire a partir du JWT verifie."""
+        raw_uid = getattr(actor_ctx, "user_id", "") or ""
+        try:
+            return str(uuid.UUID(raw_uid))
+        except ValueError:
+            return deterministic_user_uuid(actor_ctx.tenant_id, actor_ctx.subject)
+
+    def upload_pdf(
+        self,
+        actor_ctx: Any,
+        filename: str,
+        mime_type: str,
+        raw_bytes: bytes,
+    ) -> dict[str, Any]:
+        """Valide un PDF entrant, le stocke dans storage/{company_id}/{user_id}/{document_id}.pdf et sauve le SHA-256."""
+        company_id = actor_ctx.tenant_id
+        if company_id not in self._tenants:
+            raise KeyError(f"Entreprise inconnue : '{company_id}'.")
+
+        validated = validate_pdf_upload(filename=filename, mime_type=mime_type, raw_bytes=raw_bytes)
+        owner_uid = self._resolve_owner_uuid(actor_ctx)
+        document_id = str(uuid.uuid4())
+        _, rel_storage_path = save_isolated_pdf(
+            storage_root=self.storage_root,
+            company_id=company_id,
+            user_id=owner_uid,
+            document_id=document_id,
+            raw_bytes=raw_bytes,
+        )
+
+        record = {
+            "document_id": document_id,
+            "user_id": owner_uid,
+            "owner_login": getattr(actor_ctx, "login", "") or actor_ctx.subject,
+            "owner_display_name": getattr(actor_ctx, "display_name", "") or actor_ctx.subject,
+            "company_id": company_id,
+            "tenant_id": company_id,
+            "filename": validated["filename"],
+            "mime_type": validated["mime_type"],
+            "size_bytes": validated["size_bytes"],
+            "sha256_checksum": validated["sha256_checksum"],
+            "pdf_version": validated["pdf_version"],
+            "page_count": validated["page_count"],
+            "object_count": validated["object_count"],
+            "storage_path": rel_storage_path,
+            "uploaded_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        }
+        with self._pdf_lock:
+            self._pdf_documents[document_id] = record
+
+        self._publish_event(
+            company_id,
+            "pdf_uploaded",
+            record["owner_login"],
+            f"{record['owner_login']} a chargé le PDF '{record['filename']}' (SHA-256: {record['sha256_checksum'][:12]}…)",
+            {"document_id": document_id, "user_id": owner_uid, "company_id": company_id},
+        )
+        return {**record, "reports_count": 0, "latest_report": None}
+
+    def list_pdfs(self, actor_ctx: Any) -> dict[str, Any]:
+        """Option 1 : liste uniquement les PDF de son entreprise dont l'utilisateur est proprietaire (ou tous si superviseur)."""
+        company_id = actor_ctx.tenant_id
+        caller_uid = self._resolve_owner_uuid(actor_ctx)
+        is_supervisor = any(r in SUPERVISOR_ROLES for r in actor_ctx.roles)
+
+        with self._pdf_lock:
+            all_docs = list(self._pdf_documents.values())
+            all_reps = list(self._pdf_reports.values())
+
+        visible = []
+        for doc in reversed(all_docs):
+            if doc["company_id"] != company_id:
+                continue
+            if not (is_supervisor or doc["user_id"] == caller_uid):
+                continue
+            doc_reps = [r for r in all_reps if r["document_id"] == doc["document_id"] and r["company_id"] == company_id]
+            latest = doc_reps[-1] if doc_reps else None
+            visible.append(
+                {
+                    **doc,
+                    "reports_count": len(doc_reps),
+                    "latest_report": (
+                        {
+                            "report_id": latest["report_id"],
+                            "overall_status": latest["overall_status"],
+                            "passed_checks": latest["passed_checks"],
+                            "total_checks": latest["total_checks"],
+                            "executed_at": latest["executed_at"],
+                        }
+                        if latest
+                        else None
+                    ),
+                }
+            )
+        return {
+            "company_id": company_id,
+            "tenant_id": company_id,
+            "access_scope": "company_supervisor" if is_supervisor else "owner_only",
+            "count": len(visible),
+            "documents": visible,
+        }
+
+    def _get_pdf_record(self, document_id: str) -> dict[str, Any]:
+        with self._pdf_lock:
+            doc = self._pdf_documents.get(document_id)
+        if doc is None:
+            raise KeyError(f"Document PDF introuvable : '{document_id}'.")
+        return doc
+
+    def get_pdf_bytes_for_download(self, actor_ctx: Any, document_id: str) -> tuple[dict[str, Any], bytes]:
+        doc = self._get_pdf_record(document_id)
+        assert_pdf_access(actor_ctx, doc)
+        raw = read_isolated_pdf(self.storage_root, doc)
+        return doc, raw
+
+    def presign_pdf_download(self, actor_ctx: Any, document_id: str, ttl_seconds: int = 60) -> dict[str, Any]:
+        doc = self._get_pdf_record(document_id)
+        assert_pdf_access(actor_ctx, doc)
+        token, ttl, expires_at = issue_presigned_token("pdf", document_id, actor_ctx, ttl_seconds=ttl_seconds)
+        return {
+            "document_id": document_id,
+            "company_id": doc["company_id"],
+            "user_id": doc["user_id"],
+            "filename": doc["filename"],
+            "sha256_checksum": doc["sha256_checksum"],
+            "download_url": f"/api/v1/pdfs/{document_id}/download?sig={token}",
+            "expires_in_seconds": ttl,
+            "expires_at": expires_at,
+        }
+
+    def run_pdf_tests(
+        self,
+        actor_ctx: Any,
+        document_id: str,
+        requested_tests: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Execute les tests cibles sur un PDF apres verification stricte (user_id, company_id)."""
+        doc = self._get_pdf_record(document_id)
+        assert_pdf_access(actor_ctx, doc)
+        report = execute_pdf_analysis(
+            storage_root=self.storage_root,
+            doc=doc,
+            actor_ctx=actor_ctx,
+            dlp_mod=self.dlp,
+            requested_tests=requested_tests,
+        )
+        with self._pdf_lock:
+            self._pdf_reports[report["report_id"]] = report
+
+        self._publish_event(
+            doc["company_id"],
+            "pdf_tested",
+            report["executed_by_login"],
+            (
+                f"Tests PDF exécutés par {report['executed_by_login']} sur '{doc['filename']}' → "
+                f"{report['overall_status']} ({report['passed_checks']}/{report['total_checks']})"
+            ),
+            {"document_id": document_id, "report_id": report["report_id"], "status": report["overall_status"]},
+        )
+        return report
+
+    def list_pdf_reports(self, actor_ctx: Any, document_id: str) -> dict[str, Any]:
+        doc = self._get_pdf_record(document_id)
+        assert_pdf_access(actor_ctx, doc)
+        with self._pdf_lock:
+            reports = [
+                r
+                for r in reversed(list(self._pdf_reports.values()))
+                if r["document_id"] == document_id and r["company_id"] == doc["company_id"]
+            ]
+        return {
+            "document_id": document_id,
+            "company_id": doc["company_id"],
+            "count": len(reports),
+            "reports": reports,
+        }
+
+    def _get_pdf_report_record(self, report_id: str) -> tuple[dict[str, Any], dict[str, Any] | None]:
+        with self._pdf_lock:
+            rep = self._pdf_reports.get(report_id)
+            doc = self._pdf_documents.get(rep["document_id"]) if rep else None
+        if rep is None:
+            raise KeyError(f"Rapport de test PDF introuvable : '{report_id}'.")
+        return rep, doc
+
+    def get_pdf_report(self, actor_ctx: Any, report_id: str) -> dict[str, Any]:
+        rep, doc = self._get_pdf_report_record(report_id)
+        assert_report_access(actor_ctx, rep, doc)
+        return rep
+
+    def get_pdf_report_bytes_for_download(self, actor_ctx: Any, report_id: str) -> tuple[dict[str, Any], bytes]:
+        rep, doc = self._get_pdf_report_record(report_id)
+        assert_report_access(actor_ctx, rep, doc)
+        raw = read_isolated_report(self.storage_root, rep)
+        return rep, raw
+
+    def presign_pdf_report_download(self, actor_ctx: Any, report_id: str, ttl_seconds: int = 60) -> dict[str, Any]:
+        rep, doc = self._get_pdf_report_record(report_id)
+        assert_report_access(actor_ctx, rep, doc)
+        token, ttl, expires_at = issue_presigned_token("pdf_report", report_id, actor_ctx, ttl_seconds=ttl_seconds)
+        return {
+            "report_id": report_id,
+            "document_id": rep["document_id"],
+            "company_id": rep["company_id"],
+            "user_id": rep["user_id"],
+            "report_sha256": rep["report_sha256"],
+            "download_url": f"/api/v1/pdfs/tests/{report_id}/download?sig={token}",
+            "expires_in_seconds": ttl,
+            "expires_at": expires_at,
+        }

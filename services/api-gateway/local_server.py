@@ -26,24 +26,42 @@ if GW_DIR not in sys.path:
     sys.path.insert(0, GW_DIR)
 
 from app.auth import TenantAuthError, assert_tenant_match, extract_tenant_context  # noqa: E402
+from app.pdf_engine import (  # noqa: E402
+    PayloadTooLargeError,
+    UnsupportedMediaTypeError,
+    parse_multipart_file,
+    verify_presigned_token,
+)
 from app.service import CLIAGatewayService  # noqa: E402
 
 DEV_HMAC_SECRET = b"clia-local-e2e-verification-key"
 
 
-def issue_dev_jwt(tenant_id: str, cost_center: str, sub: str, roles: list[str]) -> str:
-    """Genere un JWT HS256 signe localement pour les tests et la demonstration live."""
+def issue_dev_jwt(
+    tenant_id: str,
+    cost_center: str,
+    sub: str,
+    roles: list[str],
+    *,
+    user_id: str | None = None,
+    login: str | None = None,
+    display_name: str | None = None,
+) -> str:
+    """Genere un JWT HS256 signe localement liant strictement user_id, login et tenant_id/company_id."""
     header = base64.urlsafe_b64encode(json.dumps({"alg": "HS256", "typ": "JWT"}).encode()).rstrip(b"=")
-    payload = base64.urlsafe_b64encode(
-        json.dumps(
-            {
-                "sub": sub,
-                "tenant_id": tenant_id,
-                "cost_center": cost_center,
-                "realm_access": {"roles": roles},
-            }
-        ).encode()
-    ).rstrip(b"=")
+    claims: dict[str, Any] = {
+        "sub": sub,
+        "login": (login or sub).strip().lower(),
+        "tenant_id": tenant_id,
+        "company_id": tenant_id,
+        "cost_center": cost_center,
+        "realm_access": {"roles": roles},
+    }
+    if user_id:
+        claims["user_id"] = user_id
+    if display_name:
+        claims["display_name"] = display_name
+    payload = base64.urlsafe_b64encode(json.dumps(claims).encode()).rstrip(b"=")
     signing_input = header + b"." + payload
     sig = base64.urlsafe_b64encode(hmac.new(DEV_HMAC_SECRET, signing_input, hashlib.sha256).digest()).rstrip(b"=")
     return f"{header.decode()}.{payload.decode()}.{sig.decode()}"
@@ -74,16 +92,24 @@ class CLIAThreadingHTTPServer(ThreadingHTTPServer):
         super().shutdown()
 
 
-def create_server(host: str = "127.0.0.1", port: int = 8000) -> CLIAThreadingHTTPServer:
-    service = CLIAGatewayService()
+def create_server(
+    host: str = "127.0.0.1",
+    port: int = 8000,
+    storage_root: Path | None = None,
+) -> CLIAThreadingHTTPServer:
+    service = CLIAGatewayService(storage_root=storage_root)
 
     def build_demo_tokens() -> dict[str, Any]:
+        admin_user = service.authenticate_user("admin@clia-platform.ma", "1234")
         tokens: dict[str, str] = {
             "platform_admin": issue_dev_jwt(
-                "societe-ee",
-                "cc-platform-00",
-                "admin@clia-platform.ma",
-                ["platform_admin", "finops_admin", "compliance_officer"],
+                admin_user["tenant_id"],
+                admin_user["cost_center"],
+                admin_user["login"],
+                list(admin_user["roles"]),
+                user_id=admin_user["id"],
+                login=admin_user["login"],
+                display_name=admin_user["display_name"],
             ),
         }
         users_by_tenant: dict[str, list[dict[str, Any]]] = {}
@@ -94,10 +120,18 @@ def create_server(host: str = "127.0.0.1", port: int = 8000) -> CLIAThreadingHTT
             members = t.get("team_members", [])
             enriched = []
             for m in members:
-                tok = issue_dev_jwt(tid, cc, m["sub"], list(m["roles"]))
-                enriched.append({**m, "tenant_id": tid, "cost_center": cc, "token": tok})
+                tok = issue_dev_jwt(
+                    tid,
+                    cc,
+                    m["sub"],
+                    list(m["roles"]),
+                    user_id=m.get("id"),
+                    login=m.get("login"),
+                    display_name=m.get("display_name"),
+                )
+                enriched.append({**m, "tenant_id": tid, "company_id": tid, "cost_center": cc, "token": tok})
             users_by_tenant[tid] = enriched
-            # Jeton par defaut du locataire = le membre disposant des roles admin/conformite (ou le dernier)
+            # Jeton par defaut du locataire = le membre disposant des roles admin/conformite (ou le premier)
             default_member = next(
                 (m for m in enriched if "finops_admin" in m["roles"] or "compliance_officer" in m["roles"]),
                 enriched[0] if enriched else None,
@@ -136,11 +170,37 @@ def create_server(host: str = "127.0.0.1", port: int = 8000) -> CLIAThreadingHTT
             self.end_headers()
             self.wfile.write(raw)
 
-        def _read_json(self) -> dict[str, Any]:
+        def _send_binary(
+            self,
+            code: int,
+            raw: bytes,
+            content_type: str,
+            filename: str,
+            extra_headers: dict[str, str] | None = None,
+        ) -> None:
+            self.send_response(code)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Cache-Control", "no-store")
+            for k, v in (extra_headers or {}).items():
+                self.send_header(k, v)
+            self.send_header("Content-Length", str(len(raw)))
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def _read_raw_body(self) -> bytes:
             length = int(self.headers.get("Content-Length", "0"))
             if length <= 0:
+                return b""
+            return self.rfile.read(length)
+
+        def _read_json(self) -> dict[str, Any]:
+            raw = self._read_raw_body()
+            if not raw:
                 return {}
-            return json.loads(self.rfile.read(length).decode("utf-8"))
+            return json.loads(raw.decode("utf-8"))
 
         def _auth(self, query_token: str | None = None):
             auth_header = self.headers.get("Authorization", "")
@@ -234,8 +294,20 @@ def create_server(host: str = "127.0.0.1", port: int = 8000) -> CLIAThreadingHTT
                 self._send_json(200, build_demo_tokens())
                 return
 
+            if path == "/api/v1/auth/directory":
+                self._send_json(200, service.list_public_auth_directory())
+                return
+
             if path == "/api/v1/chaos/audit":
                 self._send_json(200, service.run_chaos_audit())
+                return
+
+            # Interdiction absolue de tout acces direct au repertoire de stockage prive
+            if path == "/storage" or path.startswith("/storage/"):
+                self._send_json(
+                    403,
+                    {"detail": "Acces direct au stockage prive interdit. Utilisez les endpoints securises /api/v1/pdfs/..."},
+                )
                 return
 
             if path == "/api/v1/events/stream":
@@ -249,6 +321,74 @@ def create_server(host: str = "127.0.0.1", port: int = 8000) -> CLIAThreadingHTT
                 self._handle_sse_stream(ctx, once=once)
                 return
 
+            parts_pre = [p for p in path.split("/") if p]
+            # Telechargement PDF securise (Bearer JWT OU URL signee ?sig=...)
+            if len(parts_pre) == 5 and parts_pre[:3] == ["api", "v1", "pdfs"] and parts_pre[4] == "download":
+                doc_id = parts_pre[3]
+                sig = qs.get("sig", [None])[0]
+                try:
+                    ctx_dl = (
+                        verify_presigned_token(sig, "pdf", doc_id)
+                        if sig
+                        else self._auth()
+                    )
+                    doc, raw_pdf = service.get_pdf_bytes_for_download(ctx_dl, doc_id)
+                except TenantAuthError as exc:
+                    self._send_json(401, {"detail": str(exc)})
+                    return
+                except PermissionError as exc:
+                    self._send_json(403, {"detail": str(exc)})
+                    return
+                except (KeyError, FileNotFoundError) as exc:
+                    self._send_json(404, {"detail": str(exc)})
+                    return
+                self._send_binary(
+                    200,
+                    raw_pdf,
+                    "application/pdf",
+                    doc["filename"],
+                    extra_headers={
+                        "X-Document-Id": doc["document_id"],
+                        "X-Document-SHA256": doc["sha256_checksum"],
+                        "X-Company-Id": doc["company_id"],
+                    },
+                )
+                return
+
+            # Telechargement rapport de tests PDF securise (Bearer JWT OU URL signee ?sig=...)
+            if len(parts_pre) == 6 and parts_pre[:4] == ["api", "v1", "pdfs", "tests"] and parts_pre[5] == "download":
+                report_id = parts_pre[4]
+                sig = qs.get("sig", [None])[0]
+                try:
+                    ctx_dl = (
+                        verify_presigned_token(sig, "pdf_report", report_id)
+                        if sig
+                        else self._auth()
+                    )
+                    rep, raw_rep = service.get_pdf_report_bytes_for_download(ctx_dl, report_id)
+                except TenantAuthError as exc:
+                    self._send_json(401, {"detail": str(exc)})
+                    return
+                except PermissionError as exc:
+                    self._send_json(403, {"detail": str(exc)})
+                    return
+                except (KeyError, FileNotFoundError) as exc:
+                    self._send_json(404, {"detail": str(exc)})
+                    return
+                rep_fname = f"pdf_report_{rep['document_id'][:8]}_{rep['report_id'][:8]}.json"
+                self._send_binary(
+                    200,
+                    raw_rep,
+                    "application/json; charset=utf-8",
+                    rep_fname,
+                    extra_headers={
+                        "X-Report-Id": rep["report_id"],
+                        "X-Report-SHA256": rep["report_sha256"],
+                        "X-Company-Id": rep["company_id"],
+                    },
+                )
+                return
+
             try:
                 ctx = self._auth()
             except TenantAuthError as exc:
@@ -259,7 +399,11 @@ def create_server(host: str = "127.0.0.1", port: int = 8000) -> CLIAThreadingHTT
                 self._send_json(
                     200,
                     {
+                        "user_id": ctx.user_id,
+                        "login": ctx.login,
+                        "display_name": ctx.display_name,
                         "tenant_id": ctx.tenant_id,
+                        "company_id": ctx.company_id,
                         "cost_center": ctx.cost_center,
                         "subject": ctx.subject,
                         "roles": list(ctx.roles),
@@ -268,7 +412,15 @@ def create_server(host: str = "127.0.0.1", port: int = 8000) -> CLIAThreadingHTT
                 return
 
             if path == "/api/v1/tenants":
-                self._send_json(200, {"tenants": service.list_tenants()})
+                self._send_json(200, {"tenants": service.list_tenants(actor_ctx=ctx)})
+                return
+
+            if path == "/api/v1/users":
+                self._send_json(200, service.list_tenant_users(ctx))
+                return
+
+            if path == "/api/v1/pdfs":
+                self._send_json(200, service.list_pdfs(ctx))
                 return
 
             if path == "/api/v1/documents":
@@ -291,7 +443,7 @@ def create_server(host: str = "127.0.0.1", port: int = 8000) -> CLIAThreadingHTT
                 return
 
             if path == "/api/v1/finops/anomalies":
-                self._send_json(200, service.get_finops_anomalies())
+                self._send_json(200, service.get_finops_anomalies(actor_ctx=ctx))
                 return
 
             if path == "/api/v1/finops/drift":
@@ -300,6 +452,36 @@ def create_server(host: str = "127.0.0.1", port: int = 8000) -> CLIAThreadingHTT
                 return
 
             parts = [p for p in path.split("/") if p]
+            if len(parts) == 5 and parts[:4] == ["api", "v1", "pdfs", "tests"]:
+                report_id = parts[4]
+                try:
+                    self._send_json(200, service.get_pdf_report(ctx, report_id))
+                except PermissionError as exc:
+                    self._send_json(403, {"detail": str(exc)})
+                except KeyError as exc:
+                    self._send_json(404, {"detail": str(exc)})
+                return
+
+            if len(parts) == 5 and parts[:3] == ["api", "v1", "pdfs"] and parts[4] == "tests":
+                doc_id = parts[3]
+                try:
+                    self._send_json(200, service.list_pdf_reports(ctx, doc_id))
+                except PermissionError as exc:
+                    self._send_json(403, {"detail": str(exc)})
+                except KeyError as exc:
+                    self._send_json(404, {"detail": str(exc)})
+                return
+
+            if len(parts) == 5 and parts[:3] == ["api", "v1", "tenants"] and parts[4] == "users":
+                req_tenant = parts[3]
+                try:
+                    self._send_json(200, service.list_tenant_users(ctx, tenant_id=req_tenant))
+                except PermissionError as exc:
+                    self._send_json(403, {"detail": str(exc)})
+                except KeyError as exc:
+                    self._send_json(404, {"detail": str(exc)})
+                return
+
             if len(parts) == 5 and parts[:3] == ["api", "v1", "tenants"] and parts[4] == "context":
                 req_tenant = parts[3]
                 try:
@@ -327,14 +509,117 @@ def create_server(host: str = "127.0.0.1", port: int = 8000) -> CLIAThreadingHTT
 
         def do_POST(self) -> None:
             path = urlparse(self.path).path
+
+            # Route publique d'authentification stricte par login + mot de passe
+            if path == "/api/v1/auth/login":
+                body = self._read_json()
+                try:
+                    user = service.authenticate_user(
+                        login=str(body.get("login", "")),
+                        password=str(body.get("password", "")),
+                    )
+                except PermissionError as exc:
+                    self._send_json(401, {"detail": str(exc)})
+                    return
+
+                tok = issue_dev_jwt(
+                    user["tenant_id"],
+                    user["cost_center"],
+                    user["login"],
+                    list(user["roles"]),
+                    user_id=user["id"],
+                    login=user["login"],
+                    display_name=user["display_name"],
+                )
+                ctx_new = extract_tenant_context(verify_dev_jwt(tok))
+                visible_tenants = service.list_tenants(actor_ctx=ctx_new)
+                own_tenant = next(
+                    (t for t in visible_tenants if t["tenant_id"] == user["tenant_id"]),
+                    visible_tenants[0] if visible_tenants else None,
+                )
+                self._send_json(
+                    200,
+                    {
+                        "access_token": tok,
+                        "token_type": "Bearer",
+                        "user": user,
+                        "tenant": own_tenant,
+                    },
+                )
+                return
+
             try:
                 ctx = self._auth()
             except TenantAuthError as exc:
                 self._send_json(401, {"detail": str(exc)})
                 return
 
+            # Upload PDF securise (supporte multipart/form-data et JSON content_base64)
+            if path == "/api/v1/pdfs/upload":
+                ctype = self.headers.get("Content-Type", "")
+                raw_body = self._read_raw_body()
+                try:
+                    if "multipart/form-data" in ctype.lower():
+                        fname, part_mime, pdf_bytes = parse_multipart_file(ctype, raw_body)
+                    else:
+                        payload = json.loads(raw_body.decode("utf-8")) if raw_body else {}
+                        fname = str(payload.get("filename", "document.pdf"))
+                        part_mime = str(payload.get("mime_type", "application/pdf"))
+                        b64_data = str(payload.get("content_base64", ""))
+                        if not b64_data:
+                            raise ValueError("Champ 'content_base64' requis pour upload JSON.")
+                        pdf_bytes = base64.b64decode(b64_data, validate=True)
+                    created = service.upload_pdf(
+                        actor_ctx=ctx,
+                        filename=fname,
+                        mime_type=part_mime,
+                        raw_bytes=pdf_bytes,
+                    )
+                except UnsupportedMediaTypeError as exc:
+                    self._send_json(415, {"detail": str(exc)})
+                    return
+                except PayloadTooLargeError as exc:
+                    self._send_json(413, {"detail": str(exc)})
+                    return
+                except PermissionError as exc:
+                    self._send_json(403, {"detail": str(exc)})
+                    return
+                except (KeyError, ValueError, json.JSONDecodeError) as exc:
+                    self._send_json(400, {"detail": str(exc)})
+                    return
+                self._send_json(201, created)
+                return
+
             body = self._read_json()
             try:
+                parts_post = [p for p in path.split("/") if p]
+                if len(parts_post) == 5 and parts_post[:3] == ["api", "v1", "pdfs"] and parts_post[4] == "presign":
+                    doc_id = parts_post[3]
+                    res = service.presign_pdf_download(
+                        ctx,
+                        document_id=doc_id,
+                        ttl_seconds=int(body.get("ttl_seconds", 60)),
+                    )
+                    self._send_json(200, res)
+                    return
+
+                if len(parts_post) == 6 and parts_post[:3] == ["api", "v1", "pdfs"] and parts_post[4:] == ["tests", "run"]:
+                    doc_id = parts_post[3]
+                    tests = body.get("tests")
+                    res = service.run_pdf_tests(ctx, document_id=doc_id, requested_tests=tests)
+                    self._send_json(200, res)
+                    return
+
+                if len(parts_post) == 6 and parts_post[:4] == ["api", "v1", "pdfs", "tests"] and parts_post[5] == "presign":
+                    report_id = parts_post[4]
+                    res = service.presign_pdf_report_download(
+                        ctx,
+                        report_id=report_id,
+                        ttl_seconds=int(body.get("ttl_seconds", 60)),
+                    )
+                    self._send_json(200, res)
+                    return
+
                 if path == "/api/v1/documents/ingest":
                     res = service.ingest_document(
                         tenant_id=ctx.tenant_id,
@@ -362,20 +647,29 @@ def create_server(host: str = "127.0.0.1", port: int = 8000) -> CLIAThreadingHTT
                         ram_limit=str(body.get("ram_limit", "1Gi")),
                     )
                     tid = res["tenant"]["tenant_id"]
+                    members = res["tenant"].get("team_members", [])
+                    lead = next(
+                        (m for m in members if "finops_admin" in m["roles"] and "compliance_officer" in m["roles"]),
+                        members[0],
+                    )
                     res["demo_jwt"] = issue_dev_jwt(
                         tid,
                         res["tenant"]["cost_center"],
-                        f"comptable@{tid}.ma",
-                        ["tenant_user", "compliance_officer", "finops_admin"],
+                        lead["login"],
+                        list(lead["roles"]),
+                        user_id=lead["id"],
+                        login=lead["login"],
+                        display_name=lead["display_name"],
                     )
                     self._send_json(200, res)
                     return
 
                 if path == "/api/v1/finops/simulate-noisy-neighbor":
                     res = service.simulate_noisy_neighbor(
-                        target_tenant_id=str(body.get("target_tenant_id", "telecom-a")),
+                        target_tenant_id=str(body.get("target_tenant_id", ctx.tenant_id)),
                         anomaly_type=str(body.get("anomaly_type", "NOISY_NEIGHBOR_CPU")),
                         actor_sub=ctx.subject,
+                        actor_ctx=ctx,
                     )
                     self._send_json(200, res)
                     return

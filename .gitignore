@@ -25,6 +25,7 @@ kubeconfig*.yaml
 # Data / MLflow / Synthetic artifacts
 mlruns/
 data/generated/
+storage/
 *.parquet
 
 # OS & Editors

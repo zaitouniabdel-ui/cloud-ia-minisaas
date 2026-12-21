@@ -7,44 +7,83 @@
   "loginWithEmailAllowed": true,
   "roles": {
     "realm": [
-      { "name": "tenant_user", "description": "Utilisateur comptable/facturation standard scope au locataire" },
-      { "name": "finops_admin", "description": "Administrateur FinOps autorise a gerer les budgets et recommandations ML" },
-      { "name": "compliance_officer", "description": "Officier RGPD/Loi 09-08 autorise sur file HITL DL et quarantaine" },
-      { "name": "platform_admin", "description": "Administrateur plateforme multi-locataires (onboarding & vue consolidee)" }
+      {
+        "name": "tenant_user",
+        "description": "Utilisateur comptable/facturation standard scope au locataire"
+      },
+      {
+        "name": "finops_admin",
+        "description": "Administrateur FinOps autorise a gerer les budgets et recommandations ML"
+      },
+      {
+        "name": "compliance_officer",
+        "description": "Officier RGPD/Loi 09-08 autorise sur file HITL DL et quarantaine"
+      },
+      {
+        "name": "platform_admin",
+        "description": "Administrateur plateforme multi-locataires (onboarding & vue consolidee)"
+      }
     ]
   },
   "groups": [
     {
       "name": "tenant-societe-ee",
       "attributes": {
-        "tenant_id": ["societe-ee"],
-        "cost_center": ["cc-ee-01"]
+        "tenant_id": [
+          "societe-ee"
+        ],
+        "cost_center": [
+          "cc-ee-01"
+        ]
       },
-      "realmRoles": ["tenant_user", "finops_admin"]
+      "realmRoles": [
+        "tenant_user",
+        "finops_admin"
+      ]
     },
     {
       "name": "tenant-telecom-a",
       "attributes": {
-        "tenant_id": ["telecom-a"],
-        "cost_center": ["cc-tel-01"]
+        "tenant_id": [
+          "telecom-a"
+        ],
+        "cost_center": [
+          "cc-tel-01"
+        ]
       },
-      "realmRoles": ["tenant_user", "compliance_officer"]
+      "realmRoles": [
+        "tenant_user",
+        "compliance_officer"
+      ]
     },
     {
       "name": "tenant-restaurant-b",
       "attributes": {
-        "tenant_id": ["restaurant-b"],
-        "cost_center": ["cc-resto-01"]
+        "tenant_id": [
+          "restaurant-b"
+        ],
+        "cost_center": [
+          "cc-resto-01"
+        ]
       },
-      "realmRoles": ["tenant_user"]
+      "realmRoles": [
+        "tenant_user"
+      ]
     },
     {
       "name": "tenant-cabinet-audit-c",
       "attributes": {
-        "tenant_id": ["cabinet-audit-c"],
-        "cost_center": ["cc-audit-01"]
+        "tenant_id": [
+          "cabinet-audit-c"
+        ],
+        "cost_center": [
+          "cc-audit-01"
+        ]
       },
-      "realmRoles": ["tenant_user", "compliance_officer"]
+      "realmRoles": [
+        "tenant_user",
+        "compliance_officer"
+      ]
     }
   ],
   "clients": [
@@ -84,6 +123,1506 @@
             "access.token.claim": "true"
           }
         }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "5d0c8b84-c1ac-5547-a0b0-19a1ec2157a8",
+      "username": "admin@clia-platform.ma",
+      "email": "admin@clia-platform.ma",
+      "firstName": "Admin",
+      "lastName": "Plateforme CLIA",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "platform"
+        ],
+        "company_id": [
+          "platform"
+        ],
+        "cost_center": [
+          "cc-platform-00"
+        ],
+        "title": [
+          "Platform Admin Multi-Tenant"
+        ]
+      },
+      "realmRoles": [
+        "platform_admin",
+        "finops_admin",
+        "compliance_officer"
+      ]
+    },
+    {
+      "id": "a19ae9ca-ea29-5cac-8bba-b684b256d7b7",
+      "username": "sanae.benali@societe-ee.ma",
+      "email": "sanae.benali@societe-ee.ma",
+      "firstName": "Sanae",
+      "lastName": "Benali",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "societe-ee"
+        ],
+        "company_id": [
+          "societe-ee"
+        ],
+        "cost_center": [
+          "cc-ee-01"
+        ],
+        "title": [
+          "Comptable"
+        ]
+      },
+      "groups": [
+        "/tenant-societe-ee"
+      ],
+      "realmRoles": [
+        "tenant_user"
+      ]
+    },
+    {
+      "id": "17828e17-00a2-5b8e-ad1a-45636a543f80",
+      "username": "karim.tazi@societe-ee.ma",
+      "email": "karim.tazi@societe-ee.ma",
+      "firstName": "Karim",
+      "lastName": "Tazi",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "societe-ee"
+        ],
+        "company_id": [
+          "societe-ee"
+        ],
+        "cost_center": [
+          "cc-ee-01"
+        ],
+        "title": [
+          "DAF & Conformité"
+        ]
+      },
+      "groups": [
+        "/tenant-societe-ee"
+      ],
+      "realmRoles": [
+        "tenant_user",
+        "finops_admin",
+        "compliance_officer"
+      ]
+    },
+    {
+      "id": "6ff5173b-9712-58bf-a981-7703db1d4bd8",
+      "username": "mehdi.alaoui@societe-ee.ma",
+      "email": "mehdi.alaoui@societe-ee.ma",
+      "firstName": "Mehdi",
+      "lastName": "Alaoui",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "societe-ee"
+        ],
+        "company_id": [
+          "societe-ee"
+        ],
+        "cost_center": [
+          "cc-ee-01"
+        ],
+        "title": [
+          "Contrôleur de Gestion"
+        ]
+      },
+      "groups": [
+        "/tenant-societe-ee"
+      ],
+      "realmRoles": [
+        "tenant_user",
+        "finops_admin"
+      ]
+    },
+    {
+      "id": "f9fcfbbc-6470-5089-8878-f972634d869c",
+      "username": "salma.elidrissi@societe-ee.ma",
+      "email": "salma.elidrissi@societe-ee.ma",
+      "firstName": "Salma",
+      "lastName": "El Idrissi",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "societe-ee"
+        ],
+        "company_id": [
+          "societe-ee"
+        ],
+        "cost_center": [
+          "cc-ee-01"
+        ],
+        "title": [
+          "Auditrice Interne"
+        ]
+      },
+      "groups": [
+        "/tenant-societe-ee"
+      ],
+      "realmRoles": [
+        "tenant_user",
+        "compliance_officer"
+      ]
+    },
+    {
+      "id": "cc8c3894-dee5-51f0-a1db-ccc64461c2af",
+      "username": "rachid.bennani@societe-ee.ma",
+      "email": "rachid.bennani@societe-ee.ma",
+      "firstName": "Rachid",
+      "lastName": "Bennani",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "societe-ee"
+        ],
+        "company_id": [
+          "societe-ee"
+        ],
+        "cost_center": [
+          "cc-ee-01"
+        ],
+        "title": [
+          "Responsable Achats"
+        ]
+      },
+      "groups": [
+        "/tenant-societe-ee"
+      ],
+      "realmRoles": [
+        "tenant_user"
+      ]
+    },
+    {
+      "id": "cc6bfde9-a839-50af-9fff-d4c07792cfa7",
+      "username": "imane.chraibi@societe-ee.ma",
+      "email": "imane.chraibi@societe-ee.ma",
+      "firstName": "Imane",
+      "lastName": "Chraibi",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "societe-ee"
+        ],
+        "company_id": [
+          "societe-ee"
+        ],
+        "cost_center": [
+          "cc-ee-01"
+        ],
+        "title": [
+          "Comptable Fournisseurs"
+        ]
+      },
+      "groups": [
+        "/tenant-societe-ee"
+      ],
+      "realmRoles": [
+        "tenant_user"
+      ]
+    },
+    {
+      "id": "43a63894-b92c-597c-acb9-11b32794a88d",
+      "username": "tarik.fassi@societe-ee.ma",
+      "email": "tarik.fassi@societe-ee.ma",
+      "firstName": "Tarik",
+      "lastName": "Fassi",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "societe-ee"
+        ],
+        "company_id": [
+          "societe-ee"
+        ],
+        "cost_center": [
+          "cc-ee-01"
+        ],
+        "title": [
+          "Trésorier"
+        ]
+      },
+      "groups": [
+        "/tenant-societe-ee"
+      ],
+      "realmRoles": [
+        "tenant_user",
+        "finops_admin"
+      ]
+    },
+    {
+      "id": "3b1a63d5-962d-5369-a7d2-adb9ec84e784",
+      "username": "houda.berrada@societe-ee.ma",
+      "email": "houda.berrada@societe-ee.ma",
+      "firstName": "Houda",
+      "lastName": "Berrada",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "societe-ee"
+        ],
+        "company_id": [
+          "societe-ee"
+        ],
+        "cost_center": [
+          "cc-ee-01"
+        ],
+        "title": [
+          "Juriste RGPD"
+        ]
+      },
+      "groups": [
+        "/tenant-societe-ee"
+      ],
+      "realmRoles": [
+        "tenant_user",
+        "compliance_officer"
+      ]
+    },
+    {
+      "id": "52cc5e40-06ff-581d-b64d-d319d22a8d89",
+      "username": "amine.kettani@societe-ee.ma",
+      "email": "amine.kettani@societe-ee.ma",
+      "firstName": "Amine",
+      "lastName": "Kettani",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "societe-ee"
+        ],
+        "company_id": [
+          "societe-ee"
+        ],
+        "cost_center": [
+          "cc-ee-01"
+        ],
+        "title": [
+          "Ingénieur Facturation"
+        ]
+      },
+      "groups": [
+        "/tenant-societe-ee"
+      ],
+      "realmRoles": [
+        "tenant_user"
+      ]
+    },
+    {
+      "id": "40a56d26-3a80-5539-ae71-5d023320fa93",
+      "username": "laila.mansouri@societe-ee.ma",
+      "email": "laila.mansouri@societe-ee.ma",
+      "firstName": "Laila",
+      "lastName": "Mansouri",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "societe-ee"
+        ],
+        "company_id": [
+          "societe-ee"
+        ],
+        "cost_center": [
+          "cc-ee-01"
+        ],
+        "title": [
+          "Assistante Comptable"
+        ]
+      },
+      "groups": [
+        "/tenant-societe-ee"
+      ],
+      "realmRoles": [
+        "tenant_user"
+      ]
+    },
+    {
+      "id": "c39993c0-3c93-5aac-a102-2a0f353aa0bf",
+      "username": "youssef.amrani@telecom-a.ma",
+      "email": "youssef.amrani@telecom-a.ma",
+      "firstName": "Youssef",
+      "lastName": "Amrani",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "telecom-a"
+        ],
+        "company_id": [
+          "telecom-a"
+        ],
+        "cost_center": [
+          "cc-tel-01"
+        ],
+        "title": [
+          "Chargé Facturation"
+        ]
+      },
+      "groups": [
+        "/tenant-telecom-a"
+      ],
+      "realmRoles": [
+        "tenant_user"
+      ]
+    },
+    {
+      "id": "8dc90983-ef5e-5fbf-9474-c400b9d4a16a",
+      "username": "nadia.idrissi@telecom-a.ma",
+      "email": "nadia.idrissi@telecom-a.ma",
+      "firstName": "Nadia",
+      "lastName": "Idrissi",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "telecom-a"
+        ],
+        "company_id": [
+          "telecom-a"
+        ],
+        "cost_center": [
+          "cc-tel-01"
+        ],
+        "title": [
+          "DPO & FinOps Lead"
+        ]
+      },
+      "groups": [
+        "/tenant-telecom-a"
+      ],
+      "realmRoles": [
+        "tenant_user",
+        "compliance_officer",
+        "finops_admin"
+      ]
+    },
+    {
+      "id": "d3d0fd94-5036-5b79-9212-25fea10bb1b7",
+      "username": "hamza.lahlou@telecom-a.ma",
+      "email": "hamza.lahlou@telecom-a.ma",
+      "firstName": "Hamza",
+      "lastName": "Lahlou",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "telecom-a"
+        ],
+        "company_id": [
+          "telecom-a"
+        ],
+        "cost_center": [
+          "cc-tel-01"
+        ],
+        "title": [
+          "Analyste FinOps Cloud"
+        ]
+      },
+      "groups": [
+        "/tenant-telecom-a"
+      ],
+      "realmRoles": [
+        "tenant_user",
+        "finops_admin"
+      ]
+    },
+    {
+      "id": "1b2a2e25-cc76-5860-8bcb-a031196569da",
+      "username": "khadija.sqalli@telecom-a.ma",
+      "email": "khadija.sqalli@telecom-a.ma",
+      "firstName": "Khadija",
+      "lastName": "Sqalli",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "telecom-a"
+        ],
+        "company_id": [
+          "telecom-a"
+        ],
+        "cost_center": [
+          "cc-tel-01"
+        ],
+        "title": [
+          "Responsable Conformité 09-08"
+        ]
+      },
+      "groups": [
+        "/tenant-telecom-a"
+      ],
+      "realmRoles": [
+        "tenant_user",
+        "compliance_officer"
+      ]
+    },
+    {
+      "id": "b22bd466-0b05-536b-8d86-dcd61cb8437b",
+      "username": "othmane.bennis@telecom-a.ma",
+      "email": "othmane.bennis@telecom-a.ma",
+      "firstName": "Othmane",
+      "lastName": "Bennis",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "telecom-a"
+        ],
+        "company_id": [
+          "telecom-a"
+        ],
+        "cost_center": [
+          "cc-tel-01"
+        ],
+        "title": [
+          "Facturation B2B Fibre"
+        ]
+      },
+      "groups": [
+        "/tenant-telecom-a"
+      ],
+      "realmRoles": [
+        "tenant_user"
+      ]
+    },
+    {
+      "id": "185717c2-d1bd-5552-baef-78e092d4e2ce",
+      "username": "zainab.tahar@telecom-a.ma",
+      "email": "zainab.tahar@telecom-a.ma",
+      "firstName": "Zainab",
+      "lastName": "Tahar",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "telecom-a"
+        ],
+        "company_id": [
+          "telecom-a"
+        ],
+        "cost_center": [
+          "cc-tel-01"
+        ],
+        "title": [
+          "Recouvrement Clients"
+        ]
+      },
+      "groups": [
+        "/tenant-telecom-a"
+      ],
+      "realmRoles": [
+        "tenant_user"
+      ]
+    },
+    {
+      "id": "f4f4dec3-7d97-5441-b4ba-f1be75c6b3bf",
+      "username": "adnane.elalami@telecom-a.ma",
+      "email": "adnane.elalami@telecom-a.ma",
+      "firstName": "Adnane",
+      "lastName": "El Alami",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "telecom-a"
+        ],
+        "company_id": [
+          "telecom-a"
+        ],
+        "cost_center": [
+          "cc-tel-01"
+        ],
+        "title": [
+          "Contrôleur Revenus"
+        ]
+      },
+      "groups": [
+        "/tenant-telecom-a"
+      ],
+      "realmRoles": [
+        "tenant_user",
+        "finops_admin"
+      ]
+    },
+    {
+      "id": "f8cd8d91-cef4-5f05-a320-d782c36832f9",
+      "username": "meriem.ouazzani@telecom-a.ma",
+      "email": "meriem.ouazzani@telecom-a.ma",
+      "firstName": "Meriem",
+      "lastName": "Ouazzani",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "telecom-a"
+        ],
+        "company_id": [
+          "telecom-a"
+        ],
+        "cost_center": [
+          "cc-tel-01"
+        ],
+        "title": [
+          "Auditrice DLP & HITL"
+        ]
+      },
+      "groups": [
+        "/tenant-telecom-a"
+      ],
+      "realmRoles": [
+        "tenant_user",
+        "compliance_officer"
+      ]
+    },
+    {
+      "id": "eb05118c-ec5d-5df6-9111-f5afe5b24d9e",
+      "username": "soufiane.raji@telecom-a.ma",
+      "email": "soufiane.raji@telecom-a.ma",
+      "firstName": "Soufiane",
+      "lastName": "Raji",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "telecom-a"
+        ],
+        "company_id": [
+          "telecom-a"
+        ],
+        "cost_center": [
+          "cc-tel-01"
+        ],
+        "title": [
+          "Gestionnaire Contrats 5G"
+        ]
+      },
+      "groups": [
+        "/tenant-telecom-a"
+      ],
+      "realmRoles": [
+        "tenant_user"
+      ]
+    },
+    {
+      "id": "a68482bc-76fe-5829-8b3a-e1217ef2c124",
+      "username": "fatima.zouhair@telecom-a.ma",
+      "email": "fatima.zouhair@telecom-a.ma",
+      "firstName": "Fatima",
+      "lastName": "Zouhair",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "telecom-a"
+        ],
+        "company_id": [
+          "telecom-a"
+        ],
+        "cost_center": [
+          "cc-tel-01"
+        ],
+        "title": [
+          "Assistante Facturation"
+        ]
+      },
+      "groups": [
+        "/tenant-telecom-a"
+      ],
+      "realmRoles": [
+        "tenant_user"
+      ]
+    },
+    {
+      "id": "3141af35-da47-5361-9917-9c4a8249a6b5",
+      "username": "omar.chraibi@restaurant-b.ma",
+      "email": "omar.chraibi@restaurant-b.ma",
+      "firstName": "Omar",
+      "lastName": "Chraibi",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "restaurant-b"
+        ],
+        "company_id": [
+          "restaurant-b"
+        ],
+        "cost_center": [
+          "cc-resto-01"
+        ],
+        "title": [
+          "Responsable Caisse"
+        ]
+      },
+      "groups": [
+        "/tenant-restaurant-b"
+      ],
+      "realmRoles": [
+        "tenant_user"
+      ]
+    },
+    {
+      "id": "76fff7c5-dc2e-56b5-b35a-f5ebc949c23a",
+      "username": "salma.berrada@restaurant-b.ma",
+      "email": "salma.berrada@restaurant-b.ma",
+      "firstName": "Salma",
+      "lastName": "Berrada",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "restaurant-b"
+        ],
+        "company_id": [
+          "restaurant-b"
+        ],
+        "cost_center": [
+          "cc-resto-01"
+        ],
+        "title": [
+          "Gérante & Compta"
+        ]
+      },
+      "groups": [
+        "/tenant-restaurant-b"
+      ],
+      "realmRoles": [
+        "tenant_user",
+        "compliance_officer",
+        "finops_admin"
+      ]
+    },
+    {
+      "id": "7c474149-237a-5aa3-8f0c-2185baac6ad8",
+      "username": "yassine.malki@restaurant-b.ma",
+      "email": "yassine.malki@restaurant-b.ma",
+      "firstName": "Yassine",
+      "lastName": "Malki",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "restaurant-b"
+        ],
+        "company_id": [
+          "restaurant-b"
+        ],
+        "cost_center": [
+          "cc-resto-01"
+        ],
+        "title": [
+          "Contrôleur Coûts F&B"
+        ]
+      },
+      "groups": [
+        "/tenant-restaurant-b"
+      ],
+      "realmRoles": [
+        "tenant_user",
+        "finops_admin"
+      ]
+    },
+    {
+      "id": "d5abeb21-fc9b-54d9-a151-1f5f7d106f3d",
+      "username": "ghita.naciri@restaurant-b.ma",
+      "email": "ghita.naciri@restaurant-b.ma",
+      "firstName": "Ghita",
+      "lastName": "Naciri",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "restaurant-b"
+        ],
+        "company_id": [
+          "restaurant-b"
+        ],
+        "cost_center": [
+          "cc-resto-01"
+        ],
+        "title": [
+          "Référente RGPD & Paie"
+        ]
+      },
+      "groups": [
+        "/tenant-restaurant-b"
+      ],
+      "realmRoles": [
+        "tenant_user",
+        "compliance_officer"
+      ]
+    },
+    {
+      "id": "5b644755-6c49-5eb8-a674-ac216c3cab0f",
+      "username": "bilal.kabbaj@restaurant-b.ma",
+      "email": "bilal.kabbaj@restaurant-b.ma",
+      "firstName": "Bilal",
+      "lastName": "Kabbaj",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "restaurant-b"
+        ],
+        "company_id": [
+          "restaurant-b"
+        ],
+        "cost_center": [
+          "cc-resto-01"
+        ],
+        "title": [
+          "Économe & Achats"
+        ]
+      },
+      "groups": [
+        "/tenant-restaurant-b"
+      ],
+      "realmRoles": [
+        "tenant_user"
+      ]
+    },
+    {
+      "id": "f8b09e27-9eb9-5d9a-98ff-a31e6e880c4d",
+      "username": "sara.filali@restaurant-b.ma",
+      "email": "sara.filali@restaurant-b.ma",
+      "firstName": "Sara",
+      "lastName": "Filali",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "restaurant-b"
+        ],
+        "company_id": [
+          "restaurant-b"
+        ],
+        "cost_center": [
+          "cc-resto-01"
+        ],
+        "title": [
+          "Caissière Soir"
+        ]
+      },
+      "groups": [
+        "/tenant-restaurant-b"
+      ],
+      "realmRoles": [
+        "tenant_user"
+      ]
+    },
+    {
+      "id": "f349c5e2-f78a-54ae-968f-dd200ba4319b",
+      "username": "nabil.hassani@restaurant-b.ma",
+      "email": "nabil.hassani@restaurant-b.ma",
+      "firstName": "Nabil",
+      "lastName": "Hassani",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "restaurant-b"
+        ],
+        "company_id": [
+          "restaurant-b"
+        ],
+        "cost_center": [
+          "cc-resto-01"
+        ],
+        "title": [
+          "Assistant de Direction"
+        ]
+      },
+      "groups": [
+        "/tenant-restaurant-b"
+      ],
+      "realmRoles": [
+        "tenant_user",
+        "finops_admin"
+      ]
+    },
+    {
+      "id": "ec2b9e5f-6e9d-5a97-b4d4-cd0a8db1277f",
+      "username": "asmae.sabraoui@restaurant-b.ma",
+      "email": "asmae.sabraoui@restaurant-b.ma",
+      "firstName": "Asmae",
+      "lastName": "Sabraoui",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "restaurant-b"
+        ],
+        "company_id": [
+          "restaurant-b"
+        ],
+        "cost_center": [
+          "cc-resto-01"
+        ],
+        "title": [
+          "Comptable Fournisseurs"
+        ]
+      },
+      "groups": [
+        "/tenant-restaurant-b"
+      ],
+      "realmRoles": [
+        "tenant_user"
+      ]
+    },
+    {
+      "id": "dc6dd152-4c03-53c6-bc8d-00efa3568cca",
+      "username": "driss.elmrini@restaurant-b.ma",
+      "email": "driss.elmrini@restaurant-b.ma",
+      "firstName": "Driss",
+      "lastName": "El Mrini",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "restaurant-b"
+        ],
+        "company_id": [
+          "restaurant-b"
+        ],
+        "cost_center": [
+          "cc-resto-01"
+        ],
+        "title": [
+          "Superviseur Salle & Z"
+        ]
+      },
+      "groups": [
+        "/tenant-restaurant-b"
+      ],
+      "realmRoles": [
+        "tenant_user"
+      ]
+    },
+    {
+      "id": "2422ee76-2639-56ad-893e-442bf146ecd8",
+      "username": "chaimae.bouzidi@restaurant-b.ma",
+      "email": "chaimae.bouzidi@restaurant-b.ma",
+      "firstName": "Chaimae",
+      "lastName": "Bouzidi",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "restaurant-b"
+        ],
+        "company_id": [
+          "restaurant-b"
+        ],
+        "cost_center": [
+          "cc-resto-01"
+        ],
+        "title": [
+          "Gestionnaire Stocks"
+        ]
+      },
+      "groups": [
+        "/tenant-restaurant-b"
+      ],
+      "realmRoles": [
+        "tenant_user"
+      ]
+    },
+    {
+      "id": "7fb93306-009a-5b36-ae43-23af4c50c9cc",
+      "username": "anis.boudali@cabinet-audit-c.ma",
+      "email": "anis.boudali@cabinet-audit-c.ma",
+      "firstName": "Anis",
+      "lastName": "Boudali",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "cabinet-audit-c"
+        ],
+        "company_id": [
+          "cabinet-audit-c"
+        ],
+        "cost_center": [
+          "cc-audit-01"
+        ],
+        "title": [
+          "Comptable Principal"
+        ]
+      },
+      "groups": [
+        "/tenant-cabinet-audit-c"
+      ],
+      "realmRoles": [
+        "tenant_user"
+      ]
+    },
+    {
+      "id": "04be43ce-625e-58a4-bf6c-0cfbb5f46418",
+      "username": "samira.hakimi@cabinet-audit-c.ma",
+      "email": "samira.hakimi@cabinet-audit-c.ma",
+      "firstName": "Samira",
+      "lastName": "Hakimi",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "cabinet-audit-c"
+        ],
+        "company_id": [
+          "cabinet-audit-c"
+        ],
+        "cost_center": [
+          "cc-audit-01"
+        ],
+        "title": [
+          "Directrice Financière & FinOps"
+        ]
+      },
+      "groups": [
+        "/tenant-cabinet-audit-c"
+      ],
+      "realmRoles": [
+        "tenant_user",
+        "finops_admin",
+        "compliance_officer"
+      ]
+    },
+    {
+      "id": "47a45064-5f65-5d84-ac14-88126b7f7f44",
+      "username": "walid.taleb@cabinet-audit-c.ma",
+      "email": "walid.taleb@cabinet-audit-c.ma",
+      "firstName": "Walid",
+      "lastName": "Taleb",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "cabinet-audit-c"
+        ],
+        "company_id": [
+          "cabinet-audit-c"
+        ],
+        "cost_center": [
+          "cc-audit-01"
+        ],
+        "title": [
+          "Contrôleur FinOps"
+        ]
+      },
+      "groups": [
+        "/tenant-cabinet-audit-c"
+      ],
+      "realmRoles": [
+        "tenant_user",
+        "finops_admin"
+      ]
+    },
+    {
+      "id": "b5a4317f-e907-535f-8181-b2011d6da948",
+      "username": "ines.cherkaoui@cabinet-audit-c.ma",
+      "email": "ines.cherkaoui@cabinet-audit-c.ma",
+      "firstName": "Ines",
+      "lastName": "Cherkaoui",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "cabinet-audit-c"
+        ],
+        "company_id": [
+          "cabinet-audit-c"
+        ],
+        "cost_center": [
+          "cc-audit-01"
+        ],
+        "title": [
+          "DPO & Audit 09-08"
+        ]
+      },
+      "groups": [
+        "/tenant-cabinet-audit-c"
+      ],
+      "realmRoles": [
+        "tenant_user",
+        "compliance_officer"
+      ]
+    },
+    {
+      "id": "cfd6bd58-fd02-5025-ba50-2dc32110ed1b",
+      "username": "mourad.sekkat@cabinet-audit-c.ma",
+      "email": "mourad.sekkat@cabinet-audit-c.ma",
+      "firstName": "Mourad",
+      "lastName": "Sekkat",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "cabinet-audit-c"
+        ],
+        "company_id": [
+          "cabinet-audit-c"
+        ],
+        "cost_center": [
+          "cc-audit-01"
+        ],
+        "title": [
+          "Responsable Facturation"
+        ]
+      },
+      "groups": [
+        "/tenant-cabinet-audit-c"
+      ],
+      "realmRoles": [
+        "tenant_user"
+      ]
+    },
+    {
+      "id": "fc1c4d0c-3aea-5347-a027-54d7fc7a5b60",
+      "username": "hanae.lazaar@cabinet-audit-c.ma",
+      "email": "hanae.lazaar@cabinet-audit-c.ma",
+      "firstName": "Hanae",
+      "lastName": "Lazaar",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "cabinet-audit-c"
+        ],
+        "company_id": [
+          "cabinet-audit-c"
+        ],
+        "cost_center": [
+          "cc-audit-01"
+        ],
+        "title": [
+          "Comptable Clients"
+        ]
+      },
+      "groups": [
+        "/tenant-cabinet-audit-c"
+      ],
+      "realmRoles": [
+        "tenant_user"
+      ]
+    },
+    {
+      "id": "184c8a54-e419-5e35-96b0-9f28a4d85dcc",
+      "username": "khalid.ziani@cabinet-audit-c.ma",
+      "email": "khalid.ziani@cabinet-audit-c.ma",
+      "firstName": "Khalid",
+      "lastName": "Ziani",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "cabinet-audit-c"
+        ],
+        "company_id": [
+          "cabinet-audit-c"
+        ],
+        "cost_center": [
+          "cc-audit-01"
+        ],
+        "title": [
+          "Trésorier Adjoint"
+        ]
+      },
+      "groups": [
+        "/tenant-cabinet-audit-c"
+      ],
+      "realmRoles": [
+        "tenant_user",
+        "finops_admin"
+      ]
+    },
+    {
+      "id": "b6414480-7fe0-54bf-a072-412a2463138b",
+      "username": "meryem.bahloul@cabinet-audit-c.ma",
+      "email": "meryem.bahloul@cabinet-audit-c.ma",
+      "firstName": "Meryem",
+      "lastName": "Bahloul",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "cabinet-audit-c"
+        ],
+        "company_id": [
+          "cabinet-audit-c"
+        ],
+        "cost_center": [
+          "cc-audit-01"
+        ],
+        "title": [
+          "Analyste Conformité"
+        ]
+      },
+      "groups": [
+        "/tenant-cabinet-audit-c"
+      ],
+      "realmRoles": [
+        "tenant_user",
+        "compliance_officer"
+      ]
+    },
+    {
+      "id": "86784d7d-91ae-509f-8057-336ce13121d2",
+      "username": "reda.tahiri@cabinet-audit-c.ma",
+      "email": "reda.tahiri@cabinet-audit-c.ma",
+      "firstName": "Reda",
+      "lastName": "Tahiri",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "cabinet-audit-c"
+        ],
+        "company_id": [
+          "cabinet-audit-c"
+        ],
+        "cost_center": [
+          "cc-audit-01"
+        ],
+        "title": [
+          "Chargé Achats & BDC"
+        ]
+      },
+      "groups": [
+        "/tenant-cabinet-audit-c"
+      ],
+      "realmRoles": [
+        "tenant_user"
+      ]
+    },
+    {
+      "id": "6965429f-6b2d-5e9e-9769-5d3dfd37c3ec",
+      "username": "kenza.elmansouri@cabinet-audit-c.ma",
+      "email": "kenza.elmansouri@cabinet-audit-c.ma",
+      "firstName": "Kenza",
+      "lastName": "El Mansouri",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "cabinet-audit-c"
+        ],
+        "company_id": [
+          "cabinet-audit-c"
+        ],
+        "cost_center": [
+          "cc-audit-01"
+        ],
+        "title": [
+          "Assistante Comptable"
+        ]
+      },
+      "groups": [
+        "/tenant-cabinet-audit-c"
+      ],
+      "realmRoles": [
+        "tenant_user"
       ]
     }
   ]

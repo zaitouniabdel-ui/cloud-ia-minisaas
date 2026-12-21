@@ -2,16 +2,23 @@
 
 from __future__ import annotations
 
+import base64
 import os
 from pathlib import Path
 from typing import Any
 
 import jwt
-from fastapi import Depends, FastAPI, Header, HTTPException, Query, status
-from fastapi.responses import HTMLResponse
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, status
+from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel, Field
 
 from .auth import TenantAuthError, TenantContext, assert_tenant_match, extract_tenant_context
+from .pdf_engine import (
+    PayloadTooLargeError,
+    UnsupportedMediaTypeError,
+    parse_multipart_file,
+    verify_presigned_token,
+)
 
 _HERE = Path(__file__).resolve()
 ROOT = _HERE.parents[3] if len(_HERE.parents) > 3 else _HERE.parents[-1]
@@ -75,8 +82,21 @@ class ApplyRightsizingRequest(BaseModel):
 
 
 class SimulateNoisyNeighborRequest(BaseModel):
-    target_tenant_id: str = "telecom-a"
+    target_tenant_id: str | None = None
     anomaly_type: str = "NOISY_NEIGHBOR_CPU"
+
+
+class LoginRequest(BaseModel):
+    login: str
+    password: str
+
+
+class PdfPresignRequest(BaseModel):
+    ttl_seconds: int = Field(default=60, ge=1, le=300)
+
+
+class PdfRunTestsRequest(BaseModel):
+    tests: list[str] | None = None
 
 
 def get_tenant_context(authorization: str | None = Header(default=None)) -> TenantContext:
@@ -120,10 +140,44 @@ def healthz() -> dict[str, str]:
     return {"status": "ok", "service": "clia-api-gateway", "version": "2.0.0-demo"}
 
 
+@app.get("/api/v1/auth/directory")
+def auth_directory() -> dict[str, Any]:
+    return _get_service().list_public_auth_directory()
+
+
+@app.post("/api/v1/auth/login")
+def login(payload: LoginRequest) -> dict[str, Any]:
+    try:
+        user = _get_service().authenticate_user(login=payload.login, password=payload.password)
+    except PermissionError as exc:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=str(exc)) from exc
+    secret = os.getenv("JWT_DEV_SECRET", "clia-local-e2e-verification-key")
+    token = jwt.encode(
+        {
+            "sub": user["login"],
+            "login": user["login"],
+            "user_id": user["id"],
+            "display_name": user["display_name"],
+            "tenant_id": user["tenant_id"],
+            "company_id": user["company_id"],
+            "cost_center": user["cost_center"],
+            "aud": OIDC_AUDIENCE,
+            "realm_access": {"roles": list(user["roles"])},
+        },
+        secret,
+        algorithm="HS256",
+    )
+    return {"access_token": token, "token_type": "Bearer", "user": user}
+
+
 @app.get("/api/v1/whoami")
 def whoami(ctx: TenantContext = Depends(get_tenant_context)) -> dict[str, Any]:
     return {
+        "user_id": ctx.user_id,
+        "login": ctx.login,
+        "display_name": ctx.display_name,
         "tenant_id": ctx.tenant_id,
+        "company_id": ctx.company_id,
         "cost_center": ctx.cost_center,
         "subject": ctx.subject,
         "roles": list(ctx.roles),
@@ -131,8 +185,26 @@ def whoami(ctx: TenantContext = Depends(get_tenant_context)) -> dict[str, Any]:
 
 
 @app.get("/api/v1/tenants")
-def list_tenants(_ctx: TenantContext = Depends(get_tenant_context)) -> dict[str, Any]:
-    return {"tenants": _get_service().list_tenants()}
+def list_tenants(ctx: TenantContext = Depends(get_tenant_context)) -> dict[str, Any]:
+    return {"tenants": _get_service().list_tenants(actor_ctx=ctx)}
+
+
+@app.get("/api/v1/users")
+def list_own_users(ctx: TenantContext = Depends(get_tenant_context)) -> dict[str, Any]:
+    return _get_service().list_tenant_users(ctx)
+
+
+@app.get("/api/v1/tenants/{tenant_id}/users")
+def list_tenant_users(
+    tenant_id: str,
+    ctx: TenantContext = Depends(get_tenant_context),
+) -> dict[str, Any]:
+    try:
+        return _get_service().list_tenant_users(ctx, tenant_id=tenant_id)
+    except PermissionError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
+    except KeyError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 
 
 @app.post("/api/v1/tenants/onboard")
@@ -297,20 +369,24 @@ def finops_overview(ctx: TenantContext = Depends(get_tenant_context)) -> dict[st
 
 
 @app.get("/api/v1/finops/anomalies")
-def finops_anomalies(_ctx: TenantContext = Depends(get_tenant_context)) -> dict[str, Any]:
-    return _get_service().get_finops_anomalies()
+def finops_anomalies(ctx: TenantContext = Depends(get_tenant_context)) -> dict[str, Any]:
+    return _get_service().get_finops_anomalies(actor_ctx=ctx)
 
 
 @app.post("/api/v1/finops/simulate-noisy-neighbor")
 def simulate_noisy_neighbor(
     payload: SimulateNoisyNeighborRequest,
-    _ctx: TenantContext = Depends(get_tenant_context),
+    ctx: TenantContext = Depends(get_tenant_context),
 ) -> dict[str, Any]:
     try:
         return _get_service().simulate_noisy_neighbor(
-            target_tenant_id=payload.target_tenant_id,
+            target_tenant_id=payload.target_tenant_id or ctx.tenant_id,
             anomaly_type=payload.anomaly_type,
+            actor_sub=ctx.subject,
+            actor_ctx=ctx,
         )
+    except PermissionError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
@@ -326,3 +402,160 @@ def finops_drift(
 @app.get("/api/v1/chaos/audit")
 def chaos_audit() -> dict[str, Any]:
     return _get_service().run_chaos_audit()
+
+
+@app.post("/api/v1/pdfs/upload", status_code=status.HTTP_201_CREATED)
+async def upload_pdf(
+    request: Request,
+    ctx: TenantContext = Depends(get_tenant_context),
+) -> dict[str, Any]:
+    ctype = request.headers.get("content-type", "")
+    raw_body = await request.body()
+    try:
+        if "multipart/form-data" in ctype.lower():
+            fname, part_mime, pdf_bytes = parse_multipart_file(ctype, raw_body)
+        else:
+            payload = await request.json()
+            fname = str(payload.get("filename", "document.pdf"))
+            part_mime = str(payload.get("mime_type", "application/pdf"))
+            b64_data = str(payload.get("content_base64", ""))
+            if not b64_data:
+                raise ValueError("Champ 'content_base64' requis.")
+            pdf_bytes = base64.b64decode(b64_data, validate=True)
+        return _get_service().upload_pdf(ctx, filename=fname, mime_type=part_mime, raw_bytes=pdf_bytes)
+    except UnsupportedMediaTypeError as exc:
+        raise HTTPException(status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, detail=str(exc)) from exc
+    except PayloadTooLargeError as exc:
+        raise HTTPException(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail=str(exc)) from exc
+    except PermissionError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
+    except (KeyError, ValueError) as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+
+@app.get("/api/v1/pdfs")
+def list_pdfs(ctx: TenantContext = Depends(get_tenant_context)) -> dict[str, Any]:
+    return _get_service().list_pdfs(ctx)
+
+
+@app.post("/api/v1/pdfs/{document_id}/presign")
+def presign_pdf(
+    document_id: str,
+    payload: PdfPresignRequest,
+    ctx: TenantContext = Depends(get_tenant_context),
+) -> dict[str, Any]:
+    try:
+        return _get_service().presign_pdf_download(ctx, document_id=document_id, ttl_seconds=payload.ttl_seconds)
+    except PermissionError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
+    except KeyError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+@app.get("/api/v1/pdfs/{document_id}/download")
+def download_pdf(
+    document_id: str,
+    sig: str | None = Query(default=None),
+    authorization: str | None = Header(default=None),
+) -> Response:
+    try:
+        ctx = verify_presigned_token(sig, "pdf", document_id) if sig else get_tenant_context(authorization)
+        doc, raw_pdf = _get_service().get_pdf_bytes_for_download(ctx, document_id)
+    except PermissionError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
+    except (KeyError, FileNotFoundError) as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    return Response(
+        content=raw_pdf,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="{doc["filename"]}"',
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "no-store",
+            "X-Document-SHA256": doc["sha256_checksum"],
+            "X-Company-Id": doc["company_id"],
+        },
+    )
+
+
+@app.post("/api/v1/pdfs/{document_id}/tests/run")
+def run_pdf_tests(
+    document_id: str,
+    payload: PdfRunTestsRequest,
+    ctx: TenantContext = Depends(get_tenant_context),
+) -> dict[str, Any]:
+    try:
+        return _get_service().run_pdf_tests(ctx, document_id=document_id, requested_tests=payload.tests)
+    except PermissionError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
+    except KeyError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+
+@app.get("/api/v1/pdfs/{document_id}/tests")
+def list_pdf_reports(
+    document_id: str,
+    ctx: TenantContext = Depends(get_tenant_context),
+) -> dict[str, Any]:
+    try:
+        return _get_service().list_pdf_reports(ctx, document_id=document_id)
+    except PermissionError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
+    except KeyError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+@app.get("/api/v1/pdfs/tests/{report_id}")
+def get_pdf_report(
+    report_id: str,
+    ctx: TenantContext = Depends(get_tenant_context),
+) -> dict[str, Any]:
+    try:
+        return _get_service().get_pdf_report(ctx, report_id=report_id)
+    except PermissionError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
+    except KeyError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+@app.post("/api/v1/pdfs/tests/{report_id}/presign")
+def presign_pdf_report(
+    report_id: str,
+    payload: PdfPresignRequest,
+    ctx: TenantContext = Depends(get_tenant_context),
+) -> dict[str, Any]:
+    try:
+        return _get_service().presign_pdf_report_download(ctx, report_id=report_id, ttl_seconds=payload.ttl_seconds)
+    except PermissionError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
+    except KeyError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+@app.get("/api/v1/pdfs/tests/{report_id}/download")
+def download_pdf_report(
+    report_id: str,
+    sig: str | None = Query(default=None),
+    authorization: str | None = Header(default=None),
+) -> Response:
+    try:
+        ctx = verify_presigned_token(sig, "pdf_report", report_id) if sig else get_tenant_context(authorization)
+        rep, raw_rep = _get_service().get_pdf_report_bytes_for_download(ctx, report_id)
+    except PermissionError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
+    except (KeyError, FileNotFoundError) as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    rep_fname = f"pdf_report_{rep['document_id'][:8]}_{rep['report_id'][:8]}.json"
+    return Response(
+        content=raw_rep,
+        media_type="application/json; charset=utf-8",
+        headers={
+            "Content-Disposition": f'attachment; filename="{rep_fname}"',
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "no-store",
+            "X-Report-SHA256": rep["report_sha256"],
+            "X-Company-Id": rep["company_id"],
+        },
+    )
