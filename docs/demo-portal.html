@@ -393,7 +393,7 @@
       </div>
     </div>
     <div class="top-actions">
-      <span id="api-status-pill" class="pill"><i class="dot" style="background:var(--emerald)"></i><strong>API LIVE :8000</strong></span>
+      <span id="api-status-pill" class="pill"><i class="dot" style="background:var(--emerald)"></i><strong>API LIVE</strong></span>
       <span id="sse-status-pill" class="pill"><i class="dot" style="background:var(--amber)"></i>SSE Temps Réel : init…</span>
       <a class="btn btn-violet" href="workflow-3d-e2e.html">🌐 Studio 3D (/3d)</a>
       <button id="btn-open-onboard" class="btn btn-emerald hidden">＋ Onboarder un nouveau client</button>
@@ -1055,12 +1055,15 @@
     tabsWrap.innerHTML = '';
 
     const entries = [...(d.companies || [])];
-    if (d.platform_admin) {
+    const adminsList = (d.platform_admins && d.platform_admins.length)
+      ? d.platform_admins
+      : (d.platform_admin ? [d.platform_admin] : []);
+    if (adminsList.length) {
       entries.push({
         tenant_id: '__platform_admin__',
-        name: 'Platform Admin',
+        name: 'Équipe CLIA / Admins',
         color: '#a78bfa',
-        users: [d.platform_admin]
+        users: adminsList
       });
     }
     if (!entries.some(e => e.tenant_id === state.selectedDirTab) && entries.length) {
@@ -2300,7 +2303,8 @@
     const h = await api('GET', '/healthz');
     const authPill = document.getElementById('auth-api-pill');
     if (h.ok) {
-      if (authPill) authPill.innerHTML = `<i class="dot" style="background:var(--emerald)"></i><strong>API LIVE :8000</strong>`;
+      const hostLabel = window.location.host ? ` (${window.location.host})` : '';
+      if (authPill) authPill.innerHTML = `<i class="dot" style="background:var(--emerald)"></i><strong>API LIVE${esc(hostLabel)}</strong>`;
     } else {
       if (authPill) authPill.innerHTML = `<i class="dot" style="background:var(--rose)"></i>Backend hors-ligne`;
     }

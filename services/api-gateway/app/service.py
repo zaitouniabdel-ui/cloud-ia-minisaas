@@ -88,6 +88,40 @@ def verify_password(password: str, stored_hash: str) -> bool:
         return False
 
 
+SEEDED_PLATFORM_ADMINS: list[tuple[str, str, str, list[str]]] = [
+    (
+        "admin@clia-platform.ma",
+        "Admin Plateforme CLIA",
+        "Platform Admin Multi-Tenant",
+        ["platform_admin", "finops_admin", "compliance_officer", "tenant_user"],
+    ),
+    (
+        "zaitouniabdel@gmail.com",
+        "Abdelilah Zaitouni",
+        "Étudiant M1 · Cloud & Plateforme",
+        ["platform_admin", "finops_admin", "compliance_officer", "tenant_user"],
+    ),
+    (
+        "aissati689@gmail.com",
+        "Équipe CLIA (M2)",
+        "Étudiant M2 · SecOps & Zero-Trust",
+        ["platform_admin", "finops_admin", "compliance_officer", "tenant_user"],
+    ),
+    (
+        "afraklaabdelaziz@gmail.com",
+        "Abdelaziz Afrakla",
+        "Étudiant M3 · Deep Learning & DLP",
+        ["platform_admin", "finops_admin", "compliance_officer", "tenant_user"],
+    ),
+    (
+        "nouhaila.salami99@gmail.com",
+        "Nouhaila Salami",
+        "Étudiante M4 · ML & FinOps",
+        ["platform_admin", "finops_admin", "compliance_officer", "tenant_user"],
+    ),
+]
+
+
 SEEDED_COMPANY_USERS: dict[str, list[tuple[str, str, str, list[str]]]] = {
     "societe-ee": [
         ("sanae.benali@societe-ee.ma", "Sanae Benali", "Comptable", ["tenant_user"]),
@@ -355,17 +389,18 @@ class CLIAGatewayService:
         return pub
 
     def _seed_users(self) -> None:
-        # Compte plateforme dedie (gouvernance globale & onboarding uniquement)
-        self.register_user(
-            tenant_id="societe-ee",
-            login="admin@clia-platform.ma",
-            display_name="Admin Plateforme CLIA",
-            title="Platform Admin Multi-Tenant",
-            roles=["platform_admin", "finops_admin", "compliance_officer"],
-            password=DEFAULT_DEMO_PASSWORD,
-            is_platform_admin=True,
-            cost_center_override="cc-platform-00",
-        )
+        # Comptes plateforme & equipe etudiante (gouvernance multi-tenant & onboarding)
+        for login, display_name, title, roles in SEEDED_PLATFORM_ADMINS:
+            self.register_user(
+                tenant_id="societe-ee",
+                login=login,
+                display_name=display_name,
+                title=title,
+                roles=roles,
+                password=DEFAULT_DEMO_PASSWORD,
+                is_platform_admin=True,
+                cost_center_override="cc-platform-00",
+            )
         # 10 utilisateurs distincts par entreprise pre-provisionnee
         for tid, members in SEEDED_COMPANY_USERS.items():
             for login, display_name, title, roles in members:
@@ -414,24 +449,27 @@ class CLIAGatewayService:
                     "users": users,
                 }
             )
-        admin_rec = self._users_by_login.get("admin@clia-platform.ma")
-        admin_pub = (
-            {
-                "id": admin_rec["id"],
-                "login": admin_rec["login"],
-                "display_name": admin_rec["display_name"],
-                "title": admin_rec["title"],
-                "roles": list(admin_rec["roles"]),
-            }
-            if admin_rec
-            else None
-        )
+        platform_admins = []
+        for login, _, _, _ in SEEDED_PLATFORM_ADMINS:
+            rec = self._users_by_login.get(login.lower())
+            if rec:
+                platform_admins.append(
+                    {
+                        "id": rec["id"],
+                        "login": rec["login"],
+                        "display_name": rec["display_name"],
+                        "title": rec["title"],
+                        "roles": list(rec["roles"]),
+                    }
+                )
+        admin_pub = platform_admins[0] if platform_admins else None
         return {
             "default_password_hint": DEFAULT_DEMO_PASSWORD,
             "total_companies": len(companies),
             "total_company_users": sum(c["users_count"] for c in companies),
             "companies": companies,
             "platform_admin": admin_pub,
+            "platform_admins": platform_admins,
         }
 
     def list_tenant_users(self, actor_ctx: Any, tenant_id: str | None = None) -> dict[str, Any]:
@@ -1314,6 +1352,16 @@ class CLIAGatewayService:
             "injected_drift_scenario": inject_drift,
             **report,
         }
+
+    def render_drift_report_html(self, inject_drift: bool = False) -> str:
+        """Genere a la volee le rapport HTML Data Drift (compatible deploiement cloud sans data/generated/)."""
+        report = self.get_finops_drift(inject_drift=inject_drift)
+        return self.drift.render_drift_html(report)
+
+    def warmup_ai_caches(self) -> None:
+        """Pre-chauffe les modeles ML FinOps et le benchmark DL ONNX INT8 en arriere-plan."""
+        self.get_dl_benchmark()
+        self._ensure_finops_models()
 
     def run_chaos_audit(self) -> dict[str, Any]:
         return self.chaos.run_all_chaos_scenarios()

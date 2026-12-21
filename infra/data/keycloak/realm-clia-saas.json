@@ -163,6 +163,150 @@
       ]
     },
     {
+      "id": "a63d5a53-9790-5896-9dfc-bd048ee7b204",
+      "username": "nouhaila.salami99@gmail.com",
+      "email": "nouhaila.salami99@gmail.com",
+      "firstName": "Nouhaila",
+      "lastName": "Salami",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "platform"
+        ],
+        "company_id": [
+          "platform"
+        ],
+        "cost_center": [
+          "cc-platform-00"
+        ],
+        "title": [
+          "Étudiante M4 · ML & FinOps"
+        ]
+      },
+      "realmRoles": [
+        "platform_admin",
+        "finops_admin",
+        "compliance_officer",
+        "tenant_user"
+      ]
+    },
+    {
+      "id": "a12b232b-09c7-51af-97ae-bc3a5901f206",
+      "username": "afraklaabdelaziz@gmail.com",
+      "email": "afraklaabdelaziz@gmail.com",
+      "firstName": "Abdelaziz",
+      "lastName": "Afrakla",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "platform"
+        ],
+        "company_id": [
+          "platform"
+        ],
+        "cost_center": [
+          "cc-platform-00"
+        ],
+        "title": [
+          "Étudiant M3 · Deep Learning & DLP"
+        ]
+      },
+      "realmRoles": [
+        "platform_admin",
+        "finops_admin",
+        "compliance_officer",
+        "tenant_user"
+      ]
+    },
+    {
+      "id": "d614e8ca-f326-5273-ba03-39e048792ea4",
+      "username": "aissati689@gmail.com",
+      "email": "aissati689@gmail.com",
+      "firstName": "Équipe",
+      "lastName": "CLIA (M2)",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "platform"
+        ],
+        "company_id": [
+          "platform"
+        ],
+        "cost_center": [
+          "cc-platform-00"
+        ],
+        "title": [
+          "Étudiant M2 · SecOps & Zero-Trust"
+        ]
+      },
+      "realmRoles": [
+        "platform_admin",
+        "finops_admin",
+        "compliance_officer",
+        "tenant_user"
+      ]
+    },
+    {
+      "id": "ca73e011-35d3-5a26-b44d-2b1b759d7cef",
+      "username": "zaitouniabdel@gmail.com",
+      "email": "zaitouniabdel@gmail.com",
+      "firstName": "Abdelilah",
+      "lastName": "Zaitouni",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "platform"
+        ],
+        "company_id": [
+          "platform"
+        ],
+        "cost_center": [
+          "cc-platform-00"
+        ],
+        "title": [
+          "Étudiant M1 · Cloud & Plateforme"
+        ]
+      },
+      "realmRoles": [
+        "platform_admin",
+        "finops_admin",
+        "compliance_officer",
+        "tenant_user"
+      ]
+    },
+    {
       "id": "a19ae9ca-ea29-5cac-8bba-b684b256d7b7",
       "username": "sanae.benali@societe-ee.ma",
       "email": "sanae.benali@societe-ee.ma",

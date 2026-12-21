@@ -1,0 +1,77 @@
+name: Deploy CLIA to Hugging Face Spaces (Docker)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: clia-hf-space-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy-huggingface-space:
+    name: Sync Runtime Bundle to Hugging Face Space
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check Hugging Face Space credentials
+        id: check_secrets
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE_ID: ${{ secrets.HF_SPACE_ID }}
+        run: |
+          if [ -n "$HF_TOKEN" ] && [ -n "$HF_SPACE_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "HF_TOKEN ou HF_SPACE_ID absent dans les secrets GitHub : deploiement HF Spaces ignore proprement."
+          fi
+
+      - name: Set up Python 3.11
+        if: steps.check_secrets.outputs.ready == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install huggingface_hub CLI
+        if: steps.check_secrets.outputs.ready == 'true'
+        run: pip install --no-cache-dir "huggingface_hub>=0.29.0"
+
+      - name: Assemble clean Space bundle and upload via HF Hub API
+        if: steps.check_secrets.outputs.ready == 'true'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE_ID: ${{ secrets.HF_SPACE_ID }}
+        run: |
+          rm -rf /tmp/hf-space-bundle
+          mkdir -p /tmp/hf-space-bundle/tests /tmp/hf-space-bundle/data
+          cp Dockerfile requirements.txt /tmp/hf-space-bundle/
+          cp deploy/hf-space/README.md /tmp/hf-space-bundle/README.md
+          cp -r services docs contracts observability infra /tmp/hf-space-bundle/
+          cp -r tests/chaos /tmp/hf-space-bundle/tests/chaos
+          cp -r data/sample_pdfs /tmp/hf-space-bundle/data/sample_pdfs
+          rm -rf /tmp/hf-space-bundle/docs/assets /tmp/hf-space-bundle/docs/*.pdf /tmp/hf-space-bundle/docs/*.docx
+          find /tmp/hf-space-bundle -name "__pycache__" -type d -exec rm -rf {} +
+
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          space_id = os.environ["HF_SPACE_ID"].strip()
+          api.upload_folder(
+              folder_path="/tmp/hf-space-bundle",
+              repo_id=space_id,
+              repo_type="space",
+              commit_message="CLIA auto-deploy from GitHub main",
+              delete_patterns=["*"],
+          )
+          print(f"[CLIA] Space Hugging Face synchronise avec succes : https://huggingface.co/spaces/{space_id}")
+          PY

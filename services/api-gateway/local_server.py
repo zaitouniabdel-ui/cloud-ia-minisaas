@@ -12,6 +12,7 @@ import base64
 import hashlib
 import hmac
 import json
+import os
 import queue
 import sys
 import threading
@@ -34,7 +35,7 @@ from app.pdf_engine import (  # noqa: E402
 )
 from app.service import CLIAGatewayService  # noqa: E402
 
-DEV_HMAC_SECRET = b"clia-local-e2e-verification-key"
+DEV_HMAC_SECRET = os.getenv("CLIA_JWT_SECRET", "clia-local-e2e-verification-key").encode("utf-8")
 
 
 def issue_dev_jwt(
@@ -96,8 +97,11 @@ def create_server(
     host: str = "127.0.0.1",
     port: int = 8000,
     storage_root: Path | None = None,
+    warmup: bool = False,
 ) -> CLIAThreadingHTTPServer:
     service = CLIAGatewayService(storage_root=storage_root)
+    if warmup:
+        threading.Thread(target=service.warmup_ai_caches, daemon=True).start()
 
     def build_demo_tokens() -> dict[str, Any]:
         admin_user = service.authenticate_user("admin@clia-platform.ma", "1234")
@@ -253,6 +257,27 @@ def create_server(
             finally:
                 service.unsubscribe_events(ctx.tenant_id, sub_q)
 
+        def _send_head_only(self, code: int, content_type: str, content_length: int = 0) -> None:
+            self.send_response(code)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(content_length))
+            self.send_header("Connection", "close")
+            self.end_headers()
+
+        def do_HEAD(self) -> None:
+            """Supporte les pings HTTP HEAD (UptimeRobot / moniteurs anti-veille Hugging Face & Render)."""
+            path = urlparse(self.path).path
+            if path == "/storage" or path.startswith("/storage/"):
+                self._send_head_only(403, "application/json; charset=utf-8")
+                return
+            if path in ("/", "/demo", "/demo-portal.html", "/3d", "/workflow-3d-e2e.html", "/drift"):
+                self._send_head_only(200, "text/html; charset=utf-8")
+                return
+            if path == "/healthz":
+                self._send_head_only(200, "application/json; charset=utf-8")
+                return
+            self._send_head_only(404, "application/json; charset=utf-8")
+
         def do_GET(self) -> None:
             parsed = urlparse(self.path)
             path = parsed.path
@@ -283,7 +308,8 @@ def create_server(
                 if drift_html.exists():
                     self._send_html(200, drift_html.read_text(encoding="utf-8"))
                 else:
-                    self._send_json(404, {"detail": "Rapport HTML Data Drift introuvable."})
+                    inject = qs.get("inject_drift", ["false"])[0].lower() in {"1", "true", "yes"}
+                    self._send_html(200, service.render_drift_report_html(inject_drift=inject))
                 return
 
             if path == "/healthz":
@@ -727,12 +753,18 @@ def create_server(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Serveur live local CLIA Mini-SaaS API Gateway.")
-    parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument("--port", type=int, default=8000)
+    parser = argparse.ArgumentParser(description="Serveur live CLIA Mini-SaaS API Gateway (Local, Docker & HF Spaces).")
+    parser.add_argument("--host", default=os.getenv("HOST", "127.0.0.1"))
+    parser.add_argument("--port", type=int, default=int(os.getenv("PORT", "8000")))
+    parser.add_argument(
+        "--warmup",
+        action="store_true",
+        default=os.getenv("CLIA_WARMUP", "0").lower() in {"1", "true", "yes"},
+        help="Pre-chauffe les modeles ML FinOps et le benchmark DL ONNX INT8 en tache de fond.",
+    )
     args = parser.parse_args()
-    srv = create_server(args.host, args.port)
-    print(f"[CLIA] Portail Collaboratif & API Gateway live demarres sur http://{args.host}:{args.port}/demo (et /3d)")
+    srv = create_server(args.host, args.port, warmup=args.warmup)
+    print(f"[CLIA] Portail Collaboratif & API Gateway live demarres sur http://{args.host}:{args.port}/demo (et /3d, /drift)")
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
