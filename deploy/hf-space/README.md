@@ -37,5 +37,5 @@ Ouvrez directement l'URL `.hf.space` pour profiter des téléchargements PDF et 
 Configurer un moniteur gratuit envoyant une requête `GET` ou `HEAD` toutes les **12 heures** vers :
 
 ```text
-https://<TON_USER>-<NOM_DU_SPACE>.hf.space/demo
+https://abdeligov-clia-minisaas.hf.space/demo
 ```
