@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: clia-minisaas
+    runtime: python
+    plan: free
+    branch: main
+    autoDeploy: true
+    healthCheckPath: /healthz
+    buildCommand: >-
+      pip install --upgrade pip && pip install -r requirements.txt
+      && python services/finops-ml/generate_synthetic_data.py --output-dir data/generated --days 60 --objects 600
+      && python observability/evidently/drift_report.py --input-csv data/generated/finops_metrics_60d.csv --output-json data/generated/drift_report.json --output-html data/generated/evidently_drift_report.html
+    startCommand: python services/api-gateway/local_server.py --host 0.0.0.0 --port $PORT --warmup
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: CLIA_WARMUP
+        value: "1"
+      - key: CLIA_JWT_SECRET
+        generateValue: true
+      - key: CLIA_PRESIGN_SECRET
+        generateValue: true
