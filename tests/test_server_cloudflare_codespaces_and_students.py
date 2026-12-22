@@ -104,11 +104,18 @@ class TestCloudflareCodespacesAndStudents(unittest.TestCase):
             self.assertIn(email, kc_emails, f"Etudiant absent de realm-clia-saas.json : {email}")
 
     def test_head_requests_and_dynamic_drift_html(self) -> None:
-        for route in ("/", "/demo", "/3d", "/drift", "/healthz"):
+        for route in ("/", "/demo", "/3d", "/3d-cloud", "/cloud-3d", "/drift", "/healthz"):
             code, hdrs, raw = self._raw("HEAD", route)
             self.assertEqual(code, 200, f"HEAD {route} doit repondre 200")
             self.assertEqual(raw, b"")
             self.assertIn("content-type", hdrs)
+
+        code_c3d, hdrs_c3d, raw_c3d = self._raw("GET", "/3d-cloud")
+        self.assertEqual(code_c3d, 200)
+        self.assertIn("text/html", hdrs_c3d.get("content-type", ""))
+        c3d_txt = raw_c3d.decode("utf-8")
+        for marker in ("Studio 3D Cloud Computing", "CL-1", "CL-4", "CL-8", "/api/v1/auth/login", "/api/v1/pdfs/upload"):
+            self.assertIn(marker, c3d_txt)
 
         code_forb, _, _ = self._raw("HEAD", "/storage/societe-ee/secret.pdf")
         self.assertEqual(code_forb, 403)

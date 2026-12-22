@@ -270,7 +270,17 @@ def create_server(
             if path == "/storage" or path.startswith("/storage/"):
                 self._send_head_only(403, "application/json; charset=utf-8")
                 return
-            if path in ("/", "/demo", "/demo-portal.html", "/3d", "/workflow-3d-e2e.html", "/drift"):
+            if path in (
+                "/",
+                "/demo",
+                "/demo-portal.html",
+                "/3d",
+                "/workflow-3d-e2e.html",
+                "/3d-cloud",
+                "/cloud-3d",
+                "/cloud-3d-e2e.html",
+                "/drift",
+            ):
                 self._send_head_only(200, "text/html; charset=utf-8")
                 return
             if path == "/healthz":
@@ -301,6 +311,14 @@ def create_server(
                     self._send_html(200, html_path.read_text(encoding="utf-8"))
                 else:
                     self._send_json(404, {"detail": "Studio 3D introuvable."})
+                return
+
+            if path in ("/3d-cloud", "/cloud-3d", "/cloud-3d-e2e.html"):
+                cloud_3d_path = ROOT / "docs/cloud-3d-e2e.html"
+                if cloud_3d_path.exists():
+                    self._send_html(200, cloud_3d_path.read_text(encoding="utf-8"))
+                else:
+                    self._send_json(404, {"detail": "Studio 3D Cloud Computing introuvable."})
                 return
 
             if path == "/drift":

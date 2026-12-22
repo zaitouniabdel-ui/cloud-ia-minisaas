@@ -205,6 +205,7 @@
     .btn-rose { background: rgba(251, 113, 133, 0.16); border-color: rgba(251, 113, 133, 0.45); color: #fda4af; }
     .btn-amber { background: rgba(251, 191, 36, 0.16); border-color: rgba(251, 191, 36, 0.45); color: #fde68a; }
     .btn-violet { background: rgba(167, 139, 250, 0.16); border-color: rgba(167, 139, 250, 0.45); color: #ddd6fe; }
+    .btn-cyan { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.45); color: #bae6fd; }
     .btn-sm { padding: 5px 9px; font-size: 0.74rem; border-radius: 7px; }
 
     /* Tabs */
@@ -361,7 +362,10 @@
 
       <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:0.74rem;color:var(--muted)">
         <span id="auth-api-pill" class="pill"><i class="dot" style="background:var(--amber)"></i>Vérification API…</span>
-        <a href="workflow-3d-e2e.html">🌐 Studio 3D End-to-End (/3d) →</a>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <a href="/3d">🌐 Studio 3D IA (/3d) →</a>
+          <a href="/3d-cloud">☁️ Studio 3D Cloud (/3d-cloud) →</a>
+        </div>
       </div>
     </section>
 
@@ -395,7 +399,8 @@
     <div class="top-actions">
       <span id="api-status-pill" class="pill"><i class="dot" style="background:var(--emerald)"></i><strong>API LIVE</strong></span>
       <span id="sse-status-pill" class="pill"><i class="dot" style="background:var(--amber)"></i>SSE Temps Réel : init…</span>
-      <a class="btn btn-violet" href="workflow-3d-e2e.html">🌐 Studio 3D (/3d)</a>
+      <a class="btn btn-violet" href="/3d">🌐 Studio 3D IA (/3d)</a>
+      <a class="btn btn-cyan" href="/3d-cloud">☁️ 3D Cloud (/3d-cloud)</a>
       <button id="btn-open-onboard" class="btn btn-emerald hidden">＋ Onboarder un nouveau client</button>
       <button id="btn-logout" class="btn btn-rose">🚪 Déconnexion</button>
     </div>

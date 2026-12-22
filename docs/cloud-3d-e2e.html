@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLIA Mini-SaaS — Studio 3D Cloud Computing (k3d · Zero-Trust · S3 · FinOps · 8 Tests Live)</title>
+  <style>
+    :root {
+      --bg: #050b18;
+      --surface: rgba(11, 20, 38, 0.93);
+      --border: rgba(56, 189, 248, 0.25);
+      --text: #e6f1ff;
+      --muted: #8fa6c9;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --violet: #a78bfa;
+      --rose: #fb7185;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 18%, #0d2142 0%, #050b18 75%);
+      color: var(--text);
+      font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    #app {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      width: 100vw;
+      height: 100vh;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 15px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo-badge {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #10b981);
+      display: grid; place-items: center; font-weight: 800; font-size: 11px;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.48);
+    }
+    .brand h1 { font-size: 14px; font-weight: 700; }
+    .brand p { font-size: 11px; color: var(--muted); }
+    .kpi-strip { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .kpi {
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(15, 28, 52, 0.92); border: 1px solid var(--border);
+      font-size: 11px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    }
+    .kpi.pass { border-color: rgba(52, 211, 153, 0.65); background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+    .kpi.sec-kpi { border-color: rgba(167, 139, 250, 0.5); }
+    .kpi.infra-kpi { border-color: rgba(251, 191, 36, 0.5); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+    main {
+      position: relative;
+      display: grid;
+      grid-template-columns: 312px 1fr 322px;
+      width: 100%; height: 100%; overflow: hidden; min-height: 0;
+    }
+    main.cinema { grid-template-columns: 1fr !important; }
+    main.cinema .panel { display: none !important; }
+    .canvas-stage {
+      position: relative; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden;
+    }
+    canvas#scene3d { display: block; width: 100%; height: 100%; cursor: grab; }
+    canvas#scene3d:active { cursor: grabbing; }
+
+    .live-banner {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: calc(100% - 24px);
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(6, 13, 28, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.48);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
+      font-size: 11.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 16;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .http-pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .panel {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      padding: 10px 11px;
+      min-width: 0;
+      min-height: 0;
+      z-index: 15;
+    }
+    .left-panel {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .right-panel {
+      border-right: none;
+      border-left: 1px solid var(--border);
+      overflow-y: auto;
+    }
+    .panel-title {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.85px;
+      color: var(--muted); font-weight: 700; margin-bottom: 6px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .run-all-btn {
+      width: 100%;
+      padding: 8px 10px;
+      margin-bottom: 7px;
+      border: none;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0284c7, #059669);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 0 16px rgba(14, 165, 233, 0.34);
+      transition: transform 0.15s, opacity 0.15s;
+      flex-shrink: 0;
+    }
+    .run-all-btn:hover { transform: translateY(-1px); }
+    .run-all-btn:disabled { opacity: 0.6; cursor: wait; }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+    }
+    .suite-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      margin-bottom: 7px;
+      flex-shrink: 0;
+    }
+    .pill-btn {
+      padding: 4px 6px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.82);
+      color: var(--muted);
+      font-size: 10.3px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .pill-btn:hover { color: var(--text); border-color: var(--cyan); }
+    .pill-btn.active { background: rgba(56, 189, 248, 0.2); color: #fff; border-color: var(--cyan); }
+    .pill-btn.sec-btn { border-color: rgba(167, 139, 250, 0.48); color: #ddd6fe; background: rgba(139, 92, 246, 0.14); }
+    .pill-btn.sec-btn:hover, .pill-btn.sec-btn.active { background: rgba(139, 92, 246, 0.28); color: #fff; border-color: #a78bfa; }
+    .pill-btn.infra-btn { border-color: rgba(52, 211, 153, 0.48); color: #a7f3d0; background: rgba(16, 185, 129, 0.13); }
+    .pill-btn.infra-btn:hover, .pill-btn.infra-btn.active { background: rgba(16, 185, 129, 0.26); color: #fff; border-color: #34d399; }
+    .pill-btn:disabled { opacity: 0.55; cursor: wait; }
+
+    .scenario-scroll {
+      flex: 1 1 auto;
+      min-height: 150px;
+      overflow-y: auto;
+      padding-right: 3px;
+    }
+    .scenario-card {
+      width: 100%;
+      padding: 7px 9px;
+      margin-bottom: 6px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(15, 23, 42, 0.74);
+      color: var(--text);
+      transition: border-color 0.16s, background 0.16s;
+      cursor: pointer;
+    }
+    .scenario-card:hover { border-color: rgba(56, 189, 248, 0.55); }
+    .scenario-card.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(16, 185, 129, 0.18));
+      border-color: var(--cyan);
+    }
+    .s-head { display: flex; align-items: center; justify-content: space-between; gap: 5px; font-size: 11.4px; font-weight: 700; margin-bottom: 3px; }
+    .s-sub { font-size: 10.4px; color: var(--muted); line-height: 1.3; margin-bottom: 5px; }
+    .s-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .tag {
+      font-size: 9.4px; font-weight: 700; padding: 2px 6px; border-radius: 999px; text-transform: uppercase;
+      font-family: ui-monospace, Consolas, monospace; white-space: nowrap;
+    }
+    .mini-run {
+      padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(52, 211, 153, 0.52);
+      background: rgba(16, 185, 129, 0.16); color: #6ee7b7; font-size: 10px; font-weight: 700; cursor: pointer;
+    }
+    .mini-run:hover { background: rgba(16, 185, 129, 0.3); }
+
+    .step-list {
+      flex: 0 0 auto;
+      max-height: 190px;
+      overflow-y: auto;
+      margin-top: 7px;
+      border-top: 1px solid var(--border);
+      padding-top: 7px;
+    }
+    .step-item {
+      display: flex; gap: 7px; padding: 4px 6px; border-radius: 7px; margin-bottom: 3px;
+      font-size: 10.7px; color: var(--muted); cursor: pointer; align-items: flex-start;
+    }
+    .step-item.active {
+      background: rgba(56, 189, 248, 0.16); color: var(--text); font-weight: 600;
+      border-left: 3px solid var(--cyan);
+    }
+    .step-num {
+      min-width: 17px; height: 17px; border-radius: 50%; background: rgba(148, 163, 184, 0.18);
+      display: grid; place-items: center; font-size: 10px; font-weight: 700; flex-shrink: 0;
+    }
+    .step-item.active .step-num { background: var(--cyan); color: #04101f; }
+
+    .role-callout {
+      padding: 8px 10px; border-radius: 9px; margin-bottom: 8px;
+      font-size: 11px; line-height: 1.38;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(15, 23, 42, 0.8);
+    }
+    .role-callout.sec { border-color: rgba(167, 139, 250, 0.5); background: rgba(139, 92, 246, 0.1); }
+    .role-callout.infra { border-color: rgba(52, 211, 153, 0.5); background: rgba(16, 185, 129, 0.09); }
+    .role-callout strong { display: block; margin-bottom: 2px; font-size: 11.2px; }
+
+    .inspector-box {
+      padding: 9px 10px; border-radius: 9px;
+      background: rgba(9, 15, 29, 0.78); border: 1px solid rgba(148, 163, 184, 0.18);
+      margin-bottom: 8px;
+    }
+    .inspector-box h3 { font-size: 12.2px; font-weight: 700; margin-bottom: 4px; overflow-wrap: anywhere; }
+    .layer-pill { display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 999px; margin-bottom: 5px; font-weight: 600; }
+    .inspector-box p { font-size: 11px; color: #cbd5e1; line-height: 1.38; margin-bottom: 6px; }
+    .kv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .kv { background: rgba(30, 41, 59, 0.55); border-radius: 6px; padding: 4px 6px; }
+    .kv .k { font-size: 9.5px; color: var(--muted); display: block; }
+    .kv .v { font-size: 10.4px; font-weight: 700; font-family: ui-monospace, Consolas, monospace; color: var(--text); overflow-wrap: anywhere; }
+
+    .assertions-box {
+      padding: 8px 9px; border-radius: 9px; margin-bottom: 8px;
+      background: rgba(6, 12, 26, 0.85); border: 1px solid rgba(56, 189, 248, 0.24);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .assert-row {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 6px;
+      font-size: 10.4px; padding: 3px 6px; border-radius: 6px;
+      background: rgba(15, 23, 42, 0.7); font-family: ui-monospace, Consolas, monospace;
+    }
+    .assert-row.pass { background: rgba(16, 185, 129, 0.14); color: #a7f3d0; border-left: 2.5px solid #34d399; }
+    .assert-row.fail { background: rgba(244, 63, 94, 0.16); color: #fecdd3; border-left: 2.5px solid #fb7185; }
+    .assert-row.pending { color: var(--muted); border-left: 2.5px solid #475569; }
+    .assert-val { font-weight: 700; white-space: nowrap; }
+
+    .json-pre {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 10px;
+      line-height: 1.34;
+      max-height: 118px;
+      overflow: auto;
+      background: rgba(2, 6, 23, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 8px;
+      padding: 6px 8px;
+      color: #a5f3fc;
+      margin-bottom: 8px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .event-log {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 10.1px; line-height: 1.38; max-height: 120px; overflow-y: auto;
+      background: rgba(3, 7, 18, 0.78); border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 8px; padding: 7px 8px;
+    }
+    .log-line { margin-bottom: 3px; word-break: break-word; }
+    .log-ts { color: #64748b; }
+
+    footer {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 7px; padding: 8px 15px; background: var(--surface); border-top: 1px solid var(--border);
+      z-index: 20; font-size: 11px;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+    button.ctrl {
+      padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: rgba(15, 28, 52, 0.92); color: var(--text); font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    button.ctrl:hover { border-color: var(--cyan); background: rgba(14, 165, 233, 0.18); }
+    button.ctrl.primary { background: linear-gradient(135deg, #0284c7, #6366f1); border-color: transparent; color: #fff; }
+    button.ctrl.live-cta { background: linear-gradient(135deg, #0284c7, #059669); border-color: transparent; color: #fff; }
+    button.ctrl.active { border-color: var(--emerald); color: var(--emerald); background: rgba(16, 185, 129, 0.14); }
+    button.ctrl.sec-focus { border-color: rgba(167, 139, 250, 0.55); color: #ddd6fe; }
+    button.ctrl.sec-focus.active { background: rgba(139, 92, 246, 0.25); color: #fff; border-color: #a78bfa; }
+    button.ctrl.infra-focus { border-color: rgba(52, 211, 153, 0.55); color: #a7f3d0; }
+    button.ctrl.infra-focus.active { background: rgba(16, 185, 129, 0.25); color: #fff; border-color: #34d399; }
+    .legend { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .hint {
+      position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+      padding: 4px 12px; border-radius: 999px; background: rgba(6, 11, 22, 0.84);
+      border: 1px solid var(--border); font-size: 11px; color: var(--muted);
+      pointer-events: none; z-index: 12; white-space: nowrap;
+    }
+    @media (max-width: 1120px) {
+      main { grid-template-columns: 275px 1fr; }
+      .right-panel { display: none; }
+    }
+    @media (max-width: 720px) {
+      main { grid-template-columns: 1fr; }
+      .left-panel, .right-panel { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <div class="logo-badge">CLOUD</div>
+      <div>
+        <h1>CLIA Mini-SaaS — Studio 3D Cloud Computing (k3d · Zero-Trust · S3 · FinOps · 8 Tests Live)</h1>
+        <p>Architecture Bridge-Silo 4 Couches · Multi-Tenancy (30+5 Users) · OpenTofu &amp; Kyverno · Coffre PDF HMAC · Collaboration SSE · Chaos 4/4</p>
+      </div>
+    </div>
+    <div class="kpi-strip">
+      <a href="/demo" class="kpi" style="color:#38bdf8;text-decoration:none;border-color:rgba(56,189,248,0.45)">← Portail (/demo)</a>
+      <a href="/3d" class="kpi" style="color:#c4b5fd;text-decoration:none;border-color:rgba(167,139,250,0.45)">Studio 3D IA (/3d)</a>
+      <a href="/drift" class="kpi" style="color:#fde68a;text-decoration:none;border-color:rgba(251,191,36,0.45)">Drift (/drift)</a>
+      <div id="kpi-backend" class="kpi"><span class="dot" style="background:var(--amber)"></span>Connexion…</div>
+      <div id="kpi-score" class="kpi"><span class="dot" style="background:var(--cyan)"></span>Tests Cloud : <strong>0 / 8</strong></div>
+      <div id="kpi-sec-score" class="kpi sec-kpi"><span class="dot" style="background:#a78bfa"></span>Zero-Trust : <strong>0/4</strong></div>
+      <div id="kpi-infra-score" class="kpi infra-kpi"><span class="dot" style="background:#34d399"></span>Infra/FinOps : <strong>0/4</strong></div>
+      <div class="kpi"><span class="dot" style="background:var(--emerald)"></span>Budget : <strong>0,00 € · &lt; 3.5 Go</strong></div>
+    </div>
+  </header>
+
+  <main id="main-layout">
+    <!-- Left Panel: Cloud Pillars, 8 Live Cloud Tests & Pinned Stepper -->
+    <aside class="panel left-panel">
+      <div class="panel-title">
+        <span>Tests Live Cloud Computing</span>
+        <span id="scenario-badge" style="color:var(--emerald)">4 SecOps · 4 Infra</span>
+      </div>
+      <button id="btn-run-all" class="run-all-btn">⚡ Lancer TOUS les Tests Cloud (8/8)</button>
+      <div class="filter-row">
+        <button id="flt-all" class="pill-btn active" data-filter="all">Tous (8)</button>
+        <button id="flt-sec" class="pill-btn sec-btn" data-filter="sec">Zero-Trust (4)</button>
+        <button id="flt-infra" class="pill-btn infra-btn" data-filter="infra">Infra &amp; Ops (4)</button>
+      </div>
+      <div class="suite-row">
+        <button id="btn-run-sec" class="pill-btn sec-btn">▶ Suite Zero-Trust (4)</button>
+        <button id="btn-run-infra" class="pill-btn infra-btn">▶ Suite Infra/FinOps (4)</button>
+      </div>
+      <div id="scenario-buttons" class="scenario-scroll"></div>
+      <div class="step-list">
+        <div class="panel-title" style="margin-bottom:4px">
+          <span>Étapes du Flux Cloud Actif</span>
+          <span id="step-progress" style="color:var(--emerald)">1 / 4</span>
+        </div>
+        <div id="step-items"></div>
+      </div>
+    </aside>
+
+    <!-- Center 3D Cloud-Native Amphitheater Stage -->
+    <div class="canvas-stage">
+      <div id="live-banner" class="live-banner">
+        <span id="banner-pill" class="http-pill" style="background:rgba(56,189,248,0.2);color:#38bdf8">PRÊT</span>
+        <span id="banner-text">Cliquez sur « Lancer TOUS les Tests Cloud (8/8) » pour exécuter en direct la preuve Cloud Computing (Zero-Trust, PDF S3, SSE, OpenTofu, FinOps &amp; Chaos)</span>
+      </div>
+      <canvas id="scene3d"></canvas>
+      <div class="hint">Glissez pour pivoter en 3D · Molette pour zoomer · Cliquez un bloc Cloud 3D pour l'inspecter</div>
+    </div>
+
+    <!-- Right Panel: Cloud Pillar Role + Expected vs Observed + Live JSON -->
+    <aside class="panel right-panel">
+      <div class="panel-title">
+        <span>Pilier Cloud &amp; Inspecteur Temps Réel</span>
+        <span id="inspect-mode" style="color:var(--amber)">FLUX ACTIF</span>
+      </div>
+      <div id="cloud-role-callout" class="role-callout sec"></div>
+      <div id="inspector-content" class="inspector-box"></div>
+      <div class="panel-title" style="margin-bottom:4px">
+        <span>Vérification Attendu vs Observé</span>
+        <span id="assert-summary" style="color:var(--muted)">En attente</span>
+      </div>
+      <div id="assertions-box" class="assertions-box"></div>
+      <div class="panel-title" style="margin-bottom:4px">
+        <span>Réponse JSON Live du Backend</span>
+        <span id="latency-badge" style="color:var(--cyan)">—</span>
+      </div>
+      <pre id="live-json" class="json-pre">En attente d'exécution d'un test Cloud live…</pre>
+      <div class="panel-title" style="margin-bottom:4px">
+        <span>Journal Live HTTP, SSE &amp; IaC</span>
+        <span style="color:var(--emerald)">STREAM</span>
+      </div>
+      <div id="event-log" class="event-log"></div>
+    </aside>
+  </main>
+
+  <footer>
+    <div class="btn-group">
+      <button id="btn-run-footer" class="ctrl live-cta">⚡ Tests Cloud (8/8)</button>
+      <button id="btn-play" class="ctrl primary">⏸ Pause</button>
+      <button id="btn-next" class="ctrl">⏭ Étape</button>
+      <button id="btn-speed" class="ctrl">⚡ 1.0×</button>
+      <button id="btn-orbit" class="ctrl active">🌐 Orbite 3D : ON</button>
+      <button id="btn-cinema" class="ctrl">🎬 Plein écran</button>
+      <button id="btn-cam-iso" class="ctrl active">Iso 3D</button>
+      <button id="btn-cam-top" class="ctrl">Plan</button>
+      <button id="btn-cam-sec" class="ctrl sec-focus">🔐 Focus Zero-Trust</button>
+      <button id="btn-cam-infra" class="ctrl infra-focus">☁️ Focus Infra &amp; FinOps</button>
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:#38bdf8"></i>SaaS / IAM / SSE</span>
+      <span><i class="dot" style="background:#34d399"></i>k3d / OpenTofu / Kyverno</span>
+      <span><i class="dot" style="background:#a78bfa"></i>S3 PDF / RLS / RabbitMQ</span>
+      <span><i class="dot" style="background:#fbbf24"></i>FinOps / Grafana / CI/CD</span>
+      <span><i class="dot" style="background:#fb7185"></i>Blocage 401 / 403</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('scene3d');
+  const ctx = canvas.getContext('2d');
+
+  // =========================================================================
+  // 1. 4-LAYER CLOUD-NATIVE BRIDGE-SILO 3D ARCHITECTURE (ZERO OVERLAP)
+  // =========================================================================
+  const LAYERS = [
+    { id: 'saas', label: 'COUCHE 4 · SAAS MULTI-TENANTS (30+5 USERS), IAM OIDC, API GATEWAY SSE & CODESPACES', y: 154, color: '#38bdf8', bounds: [-430, -280, 860, 142], pillar: 'sec' },
+    { id: 'caas', label: 'COUCHE 3 · CAAS KUBERNETES K3D (6 CHARTS < 3.5 Go), OPENTOFU IAC & KYVERNO ENFORCE', y: 44,  color: '#34d399', bounds: [-430, -98,  860, 150], pillar: 'infra' },
+    { id: 'paas', label: 'COUCHE 2 · PAAS DONNÉES CLOISONNÉES : MINIO S3 / COFFRE PDF HMAC, POSTGRESQL FORCE RLS & RABBITMQ DLQ', y: -66, color: '#a78bfa', bounds: [-430, 98,   860, 158], pillar: 'both' },
+    { id: 'ops',  label: 'COUCHE 1 · GOUVERNANCE FINOPS FOCUS, GRAFANA / DRIFT, CHAOS 4/4 & DEVSECOPS CI/CD (TRIVY SHA)', y: -178, color: '#fbbf24', bounds: [-430, 278,  860, 128], pillar: 'infra' }
+  ];
+
+  const NODES = {
+    tenants:   { id:'tenants',  title:'Multi-Tenants (30+5)', short:'10 users/soc · UUIDv5', layer:'Couche 4 · SaaS Isolé', pillar:'sec',   x:-325, y:154, z:-208, w:118, h:38, d:62, color:'#38bdf8', ns:'tenant-ee / tel / resto', ram:'3x 64Mi req', url:'30 comptes + 4 étudiants (1234)', desc:'10 utilisateurs uniques (UUIDv5) par entreprise (Société E&E, Télécom A, Restaurant B) + 4 comptes admins équipe CLIA + onboarding dynamique.' },
+    keycloak:  { id:'keycloak', title:'Keycloak 26 IAM',      short:'OIDC · JWT · PBKDF2',  layer:'Couche 4 · Identité Zero-Trust', pillar:'sec', x:-110, y:154, z:-208, w:108, h:38, d:62, color:'#60a5fa', ns:'platform-core', ram:'384-640 MiB', url:'POST /api/v1/auth/login', desc:'Authentification obligatoire PBKDF2-HMAC-SHA256 délivrant des JWT signés liant user_id, tenant_id, company_id et rôles RBAC.' },
+    gateway:   { id:'gateway',  title:'API Gateway + SSE',    short:'Zero-Trust · /demo',   layer:'Couche 4 · Edge & Temps Réel', pillar:'both', x:110, y:154, z:-208, w:114, h:40, d:62, color:'#0ea5e9', ns:'platform-edge', ram:'196 Mo (live)', url:'GET /api/v1/events/stream', desc:'Filtre chaque requête par company_id issu du JWT, diffuse les flux collaboratifs SSE cloisonnés et bloque tout /storage/... en HTTP 403.' },
+    hosting:   { id:'hosting',  title:'Codespaces + PC LAN',  short:'0 € · Port 8000',      layer:'Couche 4 · Double Hébergement', pillar:'infra', x:325, y:154, z:-208, w:114, h:38, d:62, color:'#2dd4bf', ns:'Europe West + Local', ram:'2 vCPU / 8 Go', url:'Port 8000 Public HTTPS', desc:'Double hébergement live sans carte bancaire : GitHub Codespaces (60 h/mois, 240 min timeout) + serveur PC local 0.0.0.0:8000 en plan B.' },
+
+    k3d:       { id:'k3d',      title:'Kubernetes k3d (k3s)', short:'6 Charts · <= 3.5 Go', layer:'Couche 3 · Orchestration CaaS', pillar:'infra', x:-275, y:44, z:-22, w:122, h:42, d:66, color:'#10b981', ns:'k3s v1.31.4 (3 nœuds)', ram:'1.81 / 3.50 GiB', url:'infra/k3d/cluster-config.yaml', desc:'Cluster Kubernetes CNCF (1 server + 2 agents workers) hébergeant 6 charts Helm durcis non-root sous un budget strict < 3,5 Go.' },
+    opentofu:  { id:'opentofu', title:'OpenTofu IaC',         short:'Namespace + Quotas',   layer:'Couche 3 · Infrastructure as Code', pillar:'infra', x:0, y:44, z:-22, w:116, h:42, d:66, color:'#34d399', ns:'infra/opentofu/', ram:'Idempotent HCL', url:'ResourceQuota + NetPol Deny', desc:'Provisionne atomiquement par entreprise : Namespace, ResourceQuota anti-Noisy Neighbor, LimitRange, NetworkPolicy Default-Deny et labels FinOps.' },
+    kyverno:   { id:'kyverno',  title:'Kyverno Enforce',      short:'3 ClusterPolicies',    layer:'Couche 3 · Policy-as-Code', pillar:'sec', x:275, y:44, z:-22, w:114, h:40, d:66, color:'#fb7185', ns:'kyverno', ram:'144 MiB (4 pods)', url:'No :latest · Non-Root 10001', desc:'3 politiques d\'admission Enforce bloquant tout pod root (USER 0), tag :latest, automountServiceAccountToken ou absence d\'étiquettes FinOps.' },
+
+    minio_pdf: { id:'minio_pdf',title:'MinIO S3 + Coffre PDF',short:'ILM · R2 · HMAC 5m',   layer:'Couche 2 · Stockage Objet S3', pillar:'both', x:-280, y:-66, z:178, w:126, h:44, d:68, color:'#a78bfa', ns:'platform-data', ram:'256-512 MiB', url:'/storage/{co}/{u}/{doc}.pdf', desc:'Buckets S3 isolés (-hot, -cold, -quarantine) + DR Cloudflare R2 (0 $ egress). Coffre PDF SHA-256, URL signées HMAC, blocage /storage/ 403 et Option 1.' },
+    postgres:  { id:'postgres', title:'PostgreSQL 16 RLS',    short:'ENABLE + FORCE RLS',   layer:'Couche 2 · Base Relationnelle', pillar:'sec', x:0, y:-66, z:178, w:120, h:42, d:66, color:'#c084fc', ns:'platform-core', ram:'256-512 MiB', url:'app.current_tenant = JWT', desc:'Isolation moteur SQL prouvée par ENABLE + FORCE ROW LEVEL SECURITY sur users, documents, pdf_documents et pdf_test_reports : 0 ligne croisée.' },
+    rabbitmq:  { id:'rabbitmq', title:'RabbitMQ + Bus SSE',   short:'Quorum DLX / DLQ',     layer:'Couche 2 · Messagerie & Events', pillar:'both', x:280, y:-66, z:178, w:120, h:42, d:66, color:'#818cf8', ns:'platform-data', ram:'147 MiB réel', url:'clia.dlq (0.0 % perte)', desc:'Broker AMQP persistant (delivery_mode=2) avec Dead-Letter Queue quorum clia.dlq (0 % perte Chaos S3) et canaux SSE isolés par entreprise.' },
+
+    finops_obs:{ id:'finops_obs',title:'FinOps & Grafana',    short:'FOCUS · /drift',       layer:'Couche 1 · FinOps & Observabilité', pillar:'infra', x:-200, y:-178, z:342, w:128, h:40, d:66, color:'#fbbf24', ns:'monitoring', ram:'3 Dashboards', url:'Right-Sizing + ILM -32.7%', desc:'Standard FinOps FOCUS via OpenCost/Prometheus, application live Right-Sizing OpenTofu (375m/398Mi), Tiering S3 ILM et rapport HTML /drift.' },
+    cicd_chaos:{ id:'cicd_chaos',title:'CI/CD & Chaos 4/4',   short:'Trivy SHA · 0 CVE',    layer:'Couche 1 · DevSecOps & Résilience', pillar:'infra', x:200, y:-178, z:342, w:126, h:40, d:66, color:'#f59e0b', ns:'GitHub Actions + Jira', ram:'41/41 Tests PASS', url:'Chaos 4/4 · Jira 32/32', desc:'Pipeline CI/CD 5 jobs verts, Trivy épinglé par commit SHA (0 CVE), 4 scénarios Chaos Engineering PASS et pilotage Agile Jira CLIA 32/32 Done.' }
+  };
+
+  // =========================================================================
+  // 2. EIGHT LIVE CLOUD COMPUTING TESTS (4 ZERO-TRUST/COLLAB + 4 INFRA/OPS)
+  // =========================================================================
+  const SCENARIOS = [
+    {
+      id: 'cl-1',
+      pillar: 'sec',
+      name: 'CL-1 · Auth Zero-Trust (401/200) & Annuaire 30+5 Users',
+      badge: 'IAM · 401/200',
+      color: '#38bdf8',
+      cloudRole: 'Sécurité Identitaire Zero-Trust (NIST SP 800-207) : aucun accès API sans JWT signé (HTTP 401), authentification PBKDF2 par login unique, 10 utilisateurs UUIDv5 par entreprise et 4 comptes étudiants.',
+      summary: 'GET /whoami sans JWT (401) → Annuaire 30+5 comptes → Login salma.berrada@restaurant-b.ma (1234) → 10 users isolés.',
+      expectedPreview: [
+        'GET /api/v1/whoami sans JWT → HTTP 401',
+        'Annuaire : 3 entreprises (30 users) + 5 Admins (4 étudiants)',
+        'POST /api/v1/auth/login (1234) → HTTP 200 + UUIDv5',
+        'GET /tenants/restaurant-b/users → exactement 10 users'
+      ],
+      steps: [
+        { from: 'tenants',  to: 'gateway',  color: '#fb7185', label: 'GET /api/v1/whoami sans JWT → rejet HTTP 401', event: 'zero_trust.no_jwt -> 401' },
+        { from: 'tenants',  to: 'keycloak', color: '#38bdf8', label: 'GET /api/v1/auth/directory → 30 users + 4 étudiants M1–M4', event: 'iam.directory.30_plus_5' },
+        { from: 'keycloak', to: 'gateway',  color: '#60a5fa', label: 'POST /api/v1/auth/login (salma.berrada@restaurant-b.ma)', event: 'oidc.jwt.issued {uuid, company_id}' },
+        { from: 'gateway',  to: 'postgres', color: '#34d399', label: 'GET /tenants/restaurant-b/users → 10 comptes isolés RLS', event: 'rls.users.count == 10' }
+      ]
+    },
+    {
+      id: 'cl-2',
+      pillar: 'sec',
+      name: 'CL-2 · Imperméabilité Multi-Tenant (403) & FORCE RLS',
+      badge: 'RLS · 403',
+      color: '#fb7185',
+      cloudRole: 'Cloisonnement Multi-Locataires Bridge-Silo : le company_id est extrait uniquement de la signature JWT (jamais du client), bloquant toute tentative cross-tenant sur les annuaires, contextes et FinOps en HTTP 403.',
+      summary: 'Resto B → societe-ee/users (403) + Resto B → societe-ee/context (403) + Télécom A → societe-ee/forecast (403).',
+      expectedPreview: [
+        'GET /tenants/societe-ee/users (jeton restaurant-b) → 403',
+        'GET /tenants/societe-ee/context (jeton restaurant-b) → 403',
+        'GET /tenants/societe-ee/finops/forecast (telecom-a) → 403',
+        'GET /tenants/restaurant-b/context (propre jeton) → 200'
+      ],
+      steps: [
+        { from: 'tenants',  to: 'gateway',  color: '#fb7185', label: 'Attaque cross-tenant : restaurant-b → societe-ee/users (403)', event: 'isolation.users -> HTTP 403' },
+        { from: 'gateway',  to: 'postgres', color: '#fb7185', label: 'Blocage contexte inter-entreprises : restaurant-b → E&E (403)', event: 'isolation.context -> HTTP 403' },
+        { from: 'tenants',  to: 'finops_obs', color: '#fb7185', label: 'Blocage FinOps croisé : telecom-a → societe-ee/forecast (403)', event: 'isolation.finops -> HTTP 403' },
+        { from: 'gateway',  to: 'postgres', color: '#34d399', label: 'Accès légitime restaurant-b sur son propre espace → 200', event: 'isolation.own_tenant -> 200' }
+      ]
+    },
+    {
+      id: 'cl-3',
+      pillar: 'sec',
+      name: 'CL-3 · Coffre PDF S3 : Upload, SHA-256, 4 Tests & /storage/ 403',
+      badge: 'S3 · HMAC',
+      color: '#a78bfa',
+      cloudRole: 'Stockage Objet Sécurisé : validation binaire stricte (%PDF-/%%EOF), empreinte SHA-256, chemin privé /storage/{company_id}/{user_id}/{doc_id}.pdf interdit en accès public (403), tests PDF liés au triplet et URLs présignées HMAC.',
+      summary: 'Upload PDF (201, SHA-256) → 4 tests PDF (200) → URL signée HMAC (200) → Blocage GET /storage/... (403).',
+      expectedPreview: [
+        'POST /api/v1/pdfs/upload → HTTP 201 + SHA-256 (64 hex)',
+        'Chemin privé /storage/societe-ee/{uid}/{doc_id}.pdf',
+        'POST /pdfs/{id}/tests/run (4 tests) → HTTP 200 PASS',
+        'POST /presign + GET /download?sig=... → 200 application/pdf',
+        'Accès direct GET /storage/societe-ee/secret.pdf → HTTP 403'
+      ],
+      steps: [
+        { from: 'tenants',   to: 'gateway',   color: '#38bdf8', label: 'POST /api/v1/pdfs/upload par sanae.benali@societe-ee.ma', event: 'pdf.upload -> 201 + SHA-256' },
+        { from: 'gateway',   to: 'minio_pdf', color: '#a78bfa', label: 'Stockage isolé /storage/societe-ee/{uid}/{doc_id}.pdf', event: 's3.vault.stored' },
+        { from: 'minio_pdf', to: 'postgres',  color: '#c084fc', label: 'Exécution 4 tests PDF → rapport lié (doc, user, company)', event: 'pdf.tests.run -> 4/4 PASS' },
+        { from: 'gateway',   to: 'minio_pdf', color: '#34d399', label: 'URL signée HMAC temporaire → download PDF vérifié (200)', event: 'pdf.presigned.download -> 200' },
+        { from: 'tenants',   to: 'minio_pdf', color: '#fb7185', label: 'Tentative accès direct GET /storage/... → HTTP 403', event: 'storage.direct_path -> 403' }
+      ]
+    },
+    {
+      id: 'cl-4',
+      pillar: 'sec',
+      name: 'CL-4 · Travail Collaboratif Live : SSE + RBAC + PDF Option 1',
+      badge: 'COLLAB · SSE',
+      color: '#c084fc',
+      cloudRole: 'Collaboration Multi-Utilisateurs Temps Réel & Option 1 : flux SSE cloisonné par entreprise, séparation RBAC (comptable 403 vs DAF 200), et visibilité PDF réservée au propriétaire + superviseur même société (collègue 403, autre société 403).',
+      summary: 'SSE connecté (200) + Commentaire Sanae (200) + RBAC 403 vs DAF 200 + PDF Option 1 (Karim 200 vs Rachid 403 vs Télécom A 403).',
+      expectedPreview: [
+        'GET /api/v1/events/stream?once=1 → HTTP 200 (event: connected)',
+        'Commentaire Sanae (200) + validation compta Sanae → RBAC 403',
+        'Option 1 Superviseur (karim.tazi@societe-ee.ma) → 200',
+        'Option 1 Autre collègue (rachid.bennani@societe-ee.ma) → 403',
+        'Cross-tenant PDF (youssef.amrani@telecom-a.ma) → 403'
+      ],
+      steps: [
+        { from: 'tenants',   to: 'rabbitmq',  color: '#38bdf8', label: 'Connexion canal SSE isolé societe-ee + commentaire Sanae', event: 'sse.connected + comment.200' },
+        { from: 'tenants',   to: 'keycloak',  color: '#fb7185', label: 'Validation compta par tenant_user (Sanae) → RBAC 403', event: 'rbac.validate_junior -> 403' },
+        { from: 'keycloak',  to: 'minio_pdf', color: '#34d399', label: 'Option 1 : Superviseur Karim (societe-ee) audite PDF → 200', event: 'option1.supervisor -> 200' },
+        { from: 'tenants',   to: 'minio_pdf', color: '#fb7185', label: 'Option 1 : Autre collègue Rachid & Télécom A bloqués → 403', event: 'option1.peer_and_cross -> 403' }
+      ]
+    },
+    {
+      id: 'cl-5',
+      pillar: 'infra',
+      name: 'CL-5 · Onboarding Cloud Dynamique (OpenTofu + 10 UUIDs)',
+      badge: 'IAC · LIVE',
+      color: '#34d399',
+      cloudRole: 'Élasticité Multi-Tenant à Chaud : un Platform Admin provisionne une nouvelle entreprise sans redémarrage — création du Namespace OpenTofu, des buckets S3 dédiés et de 10 nouveaux utilisateurs isolés prêts immédiatement.',
+      summary: 'Login zaitouniabdel@gmail.com (1234) → POST /tenants/onboard → 10 nouveaux UUIDs + HCL OpenTofu + blocage cross-tenant 403.',
+      expectedPreview: [
+        'Login étudiant M1 (zaitouniabdel@gmail.com) → platform_admin',
+        'POST /api/v1/tenants/onboard → HTTP 200 (nouveau locataire)',
+        '10 nouveaux utilisateurs UUID générés & bloc OpenTofu HCL',
+        'Nouveau locataire bloqué en 403 vers societe-ee'
+      ],
+      steps: [
+        { from: 'hosting',  to: 'keycloak', color: '#38bdf8', label: 'Login Platform Admin (zaitouniabdel@gmail.com / 1234)', event: 'admin.login -> platform_admin' },
+        { from: 'gateway',  to: 'opentofu', color: '#34d399', label: 'POST /api/v1/tenants/onboard → Namespace + S3 + 10 users', event: 'opentofu.tenant.provisioned' },
+        { from: 'opentofu', to: 'k3d',      color: '#10b981', label: 'Quotas K8s, LimitRange & NetworkPolicy Default-Deny générés', event: 'k8s.namespace.isolated' },
+        { from: 'tenants',  to: 'gateway',  color: '#fb7185', label: 'Vérification nouveau tenant → societe-ee : HTTP 403', event: 'new_tenant.cross -> 403' }
+      ]
+    },
+    {
+      id: 'cl-6',
+      pillar: 'infra',
+      name: 'CL-6 · FinOps Cloud (FOCUS) & Right-Sizing OpenTofu Live',
+      badge: 'FINOPS · IAC',
+      color: '#fbbf24',
+      cloudRole: 'Gouvernance FinOps Cloud (FOCUS) : étiquetage finops.cloud/cost-center, contrôle RBAC strict sur l\'application des quotas Kubernetes et génération en direct du patch HCL OpenTofu (500m→375m, 512Mi→398Mi).',
+      summary: 'Forecast J+30 E&E + RBAC Sanae (403) + POST /apply-rightsizing DAF (APPLIED 375m/398Mi) + diff HCL OpenTofu.',
+      expectedPreview: [
+        'GET /tenants/societe-ee/finops/forecast → HTTP 200 (30j)',
+        'POST /apply-rightsizing par tenant_user (Sanae) → HTTP 403',
+        'POST /apply-rightsizing par DAF (Karim) → APPLIED (375m/398Mi)',
+        'updated_opentofu_hcl généré & économie mensuelle > $0'
+      ],
+      steps: [
+        { from: 'finops_obs', to: 'gateway',  color: '#fbbf24', label: 'GET /tenants/societe-ee/finops/forecast (standard FOCUS)', event: 'finops.focus.forecast' },
+        { from: 'tenants',    to: 'kyverno',  color: '#fb7185', label: 'Tentative apply-rightsizing par Sanae (tenant_user) → 403', event: 'finops.rbac -> 403' },
+        { from: 'gateway',    to: 'opentofu', color: '#34d399', label: 'POST /apply-rightsizing (DAF) → CPU 375m / RAM 398Mi', event: 'opentofu.rightsizing -> APPLIED' },
+        { from: 'opentofu',   to: 'finops_obs', color: '#f59e0b', label: 'Patch HCL OpenTofu & budget J+30 abaissé en direct', event: 'finops.budget.optimized' }
+      ]
+    },
+    {
+      id: 'cl-7',
+      pillar: 'infra',
+      name: 'CL-7 · Stockage S3 ILM & Isolation Noisy Neighbor (Quotas)',
+      badge: 'S3 · QUOTAS',
+      color: '#10b981',
+      cloudRole: 'Élasticité Stockage & Protection Voisins : politiques ILM automatiques MinIO S3 (Hot→Warm→Cold, -23,9 % à -32,7 %) et confinement des pics CPU Noisy Neighbor via ResourceQuota + NetworkPolicy Default-Deny.',
+      summary: 'POST /apply-s3-tiering (ILM_APPLIED -23,91 %) + Simulation pic Télécom A → CloudEvent valide + voisins ISOLATED_STABLE.',
+      expectedPreview: [
+        'POST /apply-s3-tiering (E&E) → ILM_APPLIED (-23.91 %)',
+        'Simulation pic Noisy Neighbor Télécom A → HTTP 200',
+        'CloudEvent clia.finops.anomaly.v1 valide',
+        '100 % locataires voisins (E&E, Resto B) : ISOLATED_STABLE'
+      ],
+      steps: [
+        { from: 'finops_obs', to: 'minio_pdf', color: '#10b981', label: 'POST /apply-s3-tiering (E&E) → bascule -cold (-23,91 %)', event: 's3.ilm -> ILM_APPLIED' },
+        { from: 'tenants',    to: 'k3d',       color: '#f59e0b', label: 'Simulation pic CPU fin de mois sur Télécom A', event: 'noisy_neighbor.cpu_burst' },
+        { from: 'k3d',        to: 'rabbitmq',  color: '#fbbf24', label: 'Émission CloudEvent clia.finops.anomaly.v1', event: 'cloudevent.finops.anomaly' },
+        { from: 'k3d',        to: 'kyverno',   color: '#34d399', label: 'Voisins E&E & Resto B maintenus ISOLATED_STABLE (0 % impact)', event: 'quotas.neighbors -> STABLE' }
+      ]
+    },
+    {
+      id: 'cl-8',
+      pillar: 'infra',
+      name: 'CL-8 · Résilience Chaos 4/4, RabbitMQ DLQ & Health /drift',
+      badge: 'CHAOS · 4/4',
+      color: '#f59e0b',
+      cloudRole: 'Résilience Cloud-Native & Observabilité : validation live des 4 scénarios Chaos (Zero-Trust, Quarantaine, panne worker RabbitMQ quorum DLQ à 0,0 % perte, Noisy Neighbor), probes HEAD/GET /healthz et rapport /drift.',
+      summary: 'GET /chaos/audit (4/4 PASS, 0 % perte DLQ) + HEAD /healthz & /3d-cloud (200) + GET /finops/drift (STABLE).',
+      expectedPreview: [
+        'GET /api/v1/chaos/audit → 4 / 4 PASS (all_passed == true)',
+        'Chaos S3 RabbitMQ DLQ : message_loss_pct == 0.0 %',
+        'Probes HEAD /healthz & /3d-cloud → HTTP 200 OK',
+        'Télémétrie Cloud GET /api/v1/finops/drift → STABLE'
+      ],
+      steps: [
+        { from: 'cicd_chaos', to: 'kyverno',    color: '#34d399', label: 'Chaos S1–S2 : Onboarding Zero-Trust & Quarantaine S3 PASS', event: 'chaos.S1_S2 -> PASS' },
+        { from: 'cicd_chaos', to: 'rabbitmq',   color: '#818cf8', label: 'Chaos S3 : Panne worker → 5/5 messages rejoués DLQ (0 % perte)', event: 'chaos.S3.dlq -> 0% loss' },
+        { from: 'hosting',    to: 'gateway',    color: '#38bdf8', label: 'Probes HTTP HEAD /healthz & /3d-cloud → HTTP 200', event: 'health.probes -> 200 OK' },
+        { from: 'finops_obs', to: 'cicd_chaos', color: '#fbbf24', label: 'Télémétrie /drift STABLE & Audit Chaos complet 4/4 PASS', event: 'chaos.4_of_4 -> PASS' }
+      ]
+    }
+  ];
+
+  const BACKBONE = [
+    ['tenants','keycloak'],['keycloak','gateway'],['gateway','hosting'],
+    ['gateway','k3d'],['gateway','opentofu'],['gateway','kyverno'],
+    ['k3d','opentofu'],['opentofu','kyverno'],
+    ['k3d','minio_pdf'],['k3d','postgres'],['gateway','rabbitmq'],
+    ['minio_pdf','rabbitmq'],['minio_pdf','postgres'],['rabbitmq','postgres'],
+    ['minio_pdf','finops_obs'],['k3d','finops_obs'],['opentofu','cicd_chaos'],
+    ['finops_obs','cicd_chaos'],['rabbitmq','cicd_chaos']
+  ];
+
+  // =========================================================================
+  // 3. STATE, REAL AUTH LOGIN & LIVE CLOUD VERIFICATION ENGINE
+  // =========================================================================
+  const cam = { yaw:-0.42, pitch:0.46, targetYaw:-0.42, targetPitch:0.46, zoom:0.93, targetZoom:0.93, autoOrbit:true, dragging:false, lastX:0, lastY:0 };
+  const state = {
+    scenarioIdx: 0,
+    stepIdx: 0,
+    stepT: 0,
+    playing: true,
+    speed: 1.0,
+    selectedNodeId: null,
+    hoveredNodeId: null,
+    activeFilter: 'all',  // 'all' | 'sec' | 'infra'
+    pillarFocus: 'all',   // 'all' | 'sec' | 'infra'
+    time: 0,
+    backendOnline: false,
+    authCache: {},        // login -> {token, user}
+    lastUploadedPdfId: null,
+    runningLive: false,
+    scenarioResults: {},
+    livePulses: []
+  };
+
+  let projectedHitboxes = [];
+
+  const kpiBackendEl = document.getElementById('kpi-backend');
+  const kpiScoreEl = document.getElementById('kpi-score');
+  const kpiSecScoreEl = document.getElementById('kpi-sec-score');
+  const kpiInfraScoreEl = document.getElementById('kpi-infra-score');
+  const scenarioButtonsEl = document.getElementById('scenario-buttons');
+  const stepItemsEl = document.getElementById('step-items');
+  const stepProgressEl = document.getElementById('step-progress');
+  const cloudRoleEl = document.getElementById('cloud-role-callout');
+  const inspectorEl = document.getElementById('inspector-content');
+  const inspectModeEl = document.getElementById('inspect-mode');
+  const assertionsBoxEl = document.getElementById('assertions-box');
+  const assertSummaryEl = document.getElementById('assert-summary');
+  const eventLogEl = document.getElementById('event-log');
+  const liveJsonEl = document.getElementById('live-json');
+  const latencyBadgeEl = document.getElementById('latency-badge');
+  const bannerPillEl = document.getElementById('banner-pill');
+  const bannerTextEl = document.getElementById('banner-text');
+  const btnRunAll = document.getElementById('btn-run-all');
+  const btnRunFooter = document.getElementById('btn-run-footer');
+  const btnRunSec = document.getElementById('btn-run-sec');
+  const btnRunInfra = document.getElementById('btn-run-infra');
+
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function hexToRgba(hex, alpha) {
+    const n = parseInt(hex.replace('#', ''), 16);
+    return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
+  }
+  function shadeHex(hex, factor) {
+    const n = parseInt(hex.replace('#', ''), 16);
+    const c = v => Math.min(255, Math.max(0, Math.round(v * factor)));
+    return `rgb(${c((n >> 16) & 255)},${c((n >> 8) & 255)},${c(n & 255)})`;
+  }
+
+  function appendLog(color, msg) {
+    const ts = new Date().toTimeString().slice(0, 8);
+    const div = document.createElement('div');
+    div.className = 'log-line';
+    div.innerHTML = `<span class="log-ts">[${ts}]</span> <span style="color:${color}">${esc(msg)}</span>`;
+    eventLogEl.prepend(div);
+    while (eventLogEl.children.length > 50) eventLogEl.removeChild(eventLogEl.lastChild);
+  }
+
+  function setBanner(pillText, pillColor, message) {
+    bannerPillEl.textContent = pillText;
+    bannerPillEl.style.background = hexToRgba(pillColor, 0.22);
+    bannerPillEl.style.color = pillColor;
+    bannerTextEl.textContent = message;
+  }
+
+  function updateScoreboard() {
+    const total = SCENARIOS.length;
+    const secSc = SCENARIOS.filter(s => s.pillar === 'sec');
+    const infraSc = SCENARIOS.filter(s => s.pillar === 'infra');
+    const passed = SCENARIOS.filter(s => state.scenarioResults[s.id]?.status === 'PASS').length;
+    const secPass = secSc.filter(s => state.scenarioResults[s.id]?.status === 'PASS').length;
+    const infraPass = infraSc.filter(s => state.scenarioResults[s.id]?.status === 'PASS').length;
+
+    kpiScoreEl.innerHTML = `<span class="dot" style="background:${passed === total ? 'var(--emerald)' : 'var(--cyan)'}"></span>Tests Cloud : <strong>${passed} / ${total}${passed === total ? ' PASS' : ''}</strong>`;
+    kpiScoreEl.classList.toggle('pass', passed === total);
+
+    kpiSecScoreEl.innerHTML = `<span class="dot" style="background:${secPass === secSc.length ? 'var(--emerald)' : '#a78bfa'}"></span>Zero-Trust : <strong>${secPass}/${secSc.length}</strong>`;
+    kpiSecScoreEl.classList.toggle('pass', secPass === secSc.length);
+
+    kpiInfraScoreEl.innerHTML = `<span class="dot" style="background:${infraPass === infraSc.length ? 'var(--emerald)' : '#34d399'}"></span>Infra/FinOps : <strong>${infraPass}/${infraSc.length}</strong>`;
+    kpiInfraScoreEl.classList.toggle('pass', infraPass === infraSc.length);
+  }
+
+  async function detectBackend() {
+    try {
+      const res = await fetch('/healthz', { cache: 'no-store' });
+      if (!res.ok) throw new Error('offline');
+      const data = await res.json();
+      state.backendOnline = Boolean(data.status === 'ok');
+      if (state.backendOnline) {
+        const hostLbl = window.location.host || '127.0.0.1:8000';
+        kpiBackendEl.innerHTML = `<span class="dot" style="background:var(--emerald)"></span><strong>API LIVE (${esc(hostLbl)})</strong>`;
+        kpiBackendEl.classList.add('pass');
+        appendLog('#34d399', `Passerelle Cloud connectée (${data.service}) sur ${hostLbl} — authentification réelle POST /api/v1/auth/login active.`);
+        setBanner('API LIVE', '#34d399', 'Serveur Cloud connecté — cliquez « Lancer TOUS les Tests Cloud (8/8) » pour démontrer en direct l\'architecture Cloud Computing');
+      }
+    } catch {
+      state.backendOnline = false;
+      kpiBackendEl.innerHTML = `<span class="dot" style="background:var(--cyan)"></span>Mode Autonome`;
+      appendLog('#38bdf8', 'Mode autonome hors-ligne (lancez local_server.py puis ouvrez /3d-cloud).');
+    }
+  }
+
+  async function apiCall(method, url, token = null, body = null) {
+    const headers = {};
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    if (body !== null) headers['Content-Type'] = 'application/json';
+    const t0 = performance.now();
+    const res = await fetch(url, { method, headers, body: body !== null ? JSON.stringify(body) : undefined });
+    const ms = Math.round((performance.now() - t0) * 10) / 10;
+    const ctype = (res.headers.get('content-type') || '').toLowerCase();
+    let json = {};
+    if (method === 'HEAD') {
+      json = { status: res.status, content_type: ctype };
+    } else if (ctype.includes('application/json')) {
+      try { json = await res.json(); } catch { json = { raw: 'invalid-json' }; }
+    } else if (ctype.includes('application/pdf')) {
+      const buf = await res.arrayBuffer();
+      json = {
+        content_type: ctype,
+        bytes: buf.byteLength,
+        document_id: res.headers.get('x-document-id'),
+        sha256: res.headers.get('x-document-sha256'),
+        company_id: res.headers.get('x-company-id')
+      };
+    } else {
+      const txt = await res.text();
+      json = { content_type: ctype, preview: txt.slice(0, 260) };
+    }
+    return { status: res.status, ms, json, headers: res.headers };
+  }
+
+  async function loginAs(login, password = '1234') {
+    if (state.authCache[login]) return state.authCache[login];
+    const r = await apiCall('POST', '/api/v1/auth/login', null, { login, password });
+    if (r.status !== 200 || !r.json.access_token) {
+      throw new Error(`Échec login ${login} (HTTP ${r.status})`);
+    }
+    state.authCache[login] = { token: r.json.access_token, user: r.json.user, tenant: r.json.tenant, ms: r.ms };
+    return state.authCache[login];
+  }
+
+  function buildSamplePdfBase64(refCode) {
+    const body = `BT /F1 12 Tf 48 720 Td (Facture Cloud CLIA ${refCode} Societe EE HT 42000 MAD TVA 20%) Tj ET`;
+    const o1 = '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n';
+    const o2 = '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n';
+    const o3 = '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R >> endobj\n';
+    const o4 = `4 0 obj << /Length ${body.length} >> stream\n${body}\nendstream endobj\n`;
+    const hdr = '%PDF-1.4\n';
+    const off1 = hdr.length;
+    const off2 = off1 + o1.length;
+    const off3 = off2 + o2.length;
+    const off4 = off3 + o3.length;
+    const xrefOff = off4 + o4.length;
+    const pad10 = n => String(n).padStart(10, '0');
+    const pdf = `${hdr}${o1}${o2}${o3}${o4}xref\n0 5\n0000000000 65535 f \n${pad10(off1)} 00000 n \n${pad10(off2)} 00000 n \n${pad10(off3)} 00000 n \n${pad10(off4)} 00000 n \ntrailer << /Size 5 /Root 1 0 R >>\nstartxref\n${xrefOff}\n%%EOF\n`;
+    return btoa(pdf);
+  }
+
+  function emitLivePulse(from, to, color) {
+    state.livePulses.push({ from, to, color, t: 0 });
+  }
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  async function animateStep(scenarioIdx, stepIdx, pill, color, msg, jsonObj, ms, checksSoFar) {
+    state.scenarioIdx = scenarioIdx;
+    state.stepIdx = stepIdx;
+    state.stepT = 0;
+    state.selectedNodeId = null;
+    const sc = SCENARIOS[scenarioIdx];
+    const st = sc.steps[stepIdx];
+    emitLivePulse(st.from, st.to, color);
+    renderSteps();
+    renderInspector();
+    renderAssertions(sc, checksSoFar);
+    setBanner(pill, color, `${msg} (${ms} ms)`);
+    latencyBadgeEl.textContent = `${ms} ms`;
+    liveJsonEl.textContent = JSON.stringify(jsonObj, null, 2);
+    appendLog(color, `[${pill}] ${msg} (${ms} ms)`);
+    await sleep(state.runningLive ? 340 : 520);
+  }
+
+  function recordCheck(checks, label, actual, passed) {
+    checks.push({ label, actual: String(actual), passed: Boolean(passed) });
+    if (!passed) throw new Error(`Assertion échouée : ${label} (observé: ${actual})`);
+  }
+
+  async function runSingleLiveScenario(idx) {
+    if (!state.backendOnline) {
+      selectScenario(idx);
+      setBanner('HORS-LIGNE', '#fbbf24', 'Lancez local_server.py puis ouvrez /3d-cloud pour exécuter les appels HTTP réels');
+      return false;
+    }
+    const sc = SCENARIOS[idx];
+    const tStart = performance.now();
+    state.playing = false;
+    document.getElementById('btn-play').textContent = '▶ Lecture';
+    selectScenario(idx);
+    const checks = [];
+    appendLog(sc.color, `>>> DÉMARRAGE ${sc.name}`);
+
+    try {
+      if (sc.id === 'cl-1') {
+        const r401 = await apiCall('GET', '/api/v1/whoami');
+        recordCheck(checks, 'GET /whoami sans JWT == 401', `HTTP ${r401.status}`, r401.status === 401);
+        await animateStep(idx, 0, 'HTTP 401', '#fb7185', 'Zero-Trust : /api/v1/whoami bloqué sans JWT', r401.json, r401.ms, checks);
+
+        const rDir = await apiCall('GET', '/api/v1/auth/directory');
+        const companiesList = rDir.json.companies || [];
+        const admins = rDir.json.platform_admins || [];
+        const totalTenantUsers = Number(rDir.json.total_company_users || 0);
+        const hasStudents = ['zaitouniabdel@gmail.com','aissati689@gmail.com','afraklaabdelaziz@gmail.com','nouhaila.salami99@gmail.com']
+          .every(em => admins.some(a => a.login === em));
+        recordCheck(checks, 'Annuaire >= 30 users + 4 étudiants', `${totalTenantUsers} users · ${admins.length} admins`, rDir.status === 200 && totalTenantUsers >= 30 && hasStudents);
+        await animateStep(idx, 1, 'DIR 200', '#38bdf8', `Annuaire vérifié : ${companiesList.length} entreprises (${totalTenantUsers} users) + ${admins.length} Admins`, { companies: companiesList.length, total_users: totalTenantUsers, platform_admins: admins.map(a => a.login) }, rDir.ms, checks);
+
+        const salma = await loginAs('salma.berrada@restaurant-b.ma');
+        const uuidOk = /^[0-9a-f-]{36}$/i.test(salma.user?.id || '');
+        recordCheck(checks, 'Login salma.berrada (1234) + UUIDv5', `${salma.user?.id?.slice(0, 8)}… (${salma.user?.company_id})`, uuidOk && salma.user?.company_id === 'restaurant-b');
+        await animateStep(idx, 2, 'JWT 200', '#60a5fa', `JWT signé délivré pour ${salma.user.login} (UUID ${salma.user.id})`, salma.user, salma.ms, checks);
+
+        const rUsers = await apiCall('GET', '/api/v1/tenants/restaurant-b/users', salma.token);
+        const uList = rUsers.json.users || [];
+        recordCheck(checks, 'GET /restaurant-b/users == 10 isolés', `${uList.length} utilisateurs`, rUsers.status === 200 && uList.length === 10 && uList.every(u => u.company_id === 'restaurant-b'));
+        await animateStep(idx, 3, 'RLS 10/10', '#34d399', `10 utilisateurs isolés restaurant-b chargés (0 fuite)`, { company_id: 'restaurant-b', count: uList.length, sample: uList.slice(0, 3).map(u => u.login) }, rUsers.ms, checks);
+      }
+      else if (sc.id === 'cl-2') {
+        const salma = await loginAs('salma.berrada@restaurant-b.ma');
+        const youssef = await loginAs('youssef.amrani@telecom-a.ma');
+
+        const rU403 = await apiCall('GET', '/api/v1/tenants/societe-ee/users', salma.token);
+        recordCheck(checks, 'Resto B → societe-ee/users == 403', `HTTP ${rU403.status}`, rU403.status === 403);
+        await animateStep(idx, 0, 'HTTP 403', '#fb7185', 'Blocage cross-tenant sur l\'annuaire societe-ee/users', rU403.json, rU403.ms, checks);
+
+        const rC403 = await apiCall('GET', '/api/v1/tenants/societe-ee/context', salma.token);
+        recordCheck(checks, 'Resto B → societe-ee/context == 403', `HTTP ${rC403.status}`, rC403.status === 403);
+        await animateStep(idx, 1, 'HTTP 403', '#fb7185', 'Blocage cross-tenant sur /tenants/societe-ee/context', rC403.json, rC403.ms, checks);
+
+        const rF403 = await apiCall('GET', '/api/v1/tenants/societe-ee/finops/forecast', youssef.token);
+        recordCheck(checks, 'Télécom A → societe-ee/forecast == 403', `HTTP ${rF403.status}`, rF403.status === 403);
+        await animateStep(idx, 2, 'HTTP 403', '#fb7185', 'Blocage FinOps croisé telecom-a → societe-ee', rF403.json, rF403.ms, checks);
+
+        const rOwn = await apiCall('GET', '/api/v1/tenants/restaurant-b/context', salma.token);
+        recordCheck(checks, 'Accès propre restaurant-b/context == 200', `HTTP ${rOwn.status} (${rOwn.json.isolation})`, rOwn.status === 200 && rOwn.json.tenant_id === 'restaurant-b');
+        await animateStep(idx, 3, 'OWN 200', '#34d399', 'Accès légitime sur son propre espace restaurant-b confirmé', rOwn.json, rOwn.ms, checks);
+      }
+      else if (sc.id === 'cl-3') {
+        const sanae = await loginAs('sanae.benali@societe-ee.ma');
+        const ref = `3D-${Date.now().toString().slice(-4)}`;
+        const rUp = await apiCall('POST', '/api/v1/pdfs/upload', sanae.token, {
+          filename: `FAC-2026-${ref}_Societe_EE.pdf`,
+          mime_type: 'application/pdf',
+          content_base64: buildSamplePdfBase64(ref)
+        });
+        const docId = rUp.json.document_id;
+        state.lastUploadedPdfId = docId;
+        const shaOk = /^[0-9a-f]{64}$/i.test(rUp.json.sha256_checksum || '');
+        recordCheck(checks, 'Upload PDF == 201 + SHA-256 (64 hex)', `HTTP ${rUp.status} · ${(rUp.json.sha256_checksum || '').slice(0, 12)}…`, rUp.status === 201 && shaOk);
+        await animateStep(idx, 0, 'UPLOAD 201', '#38bdf8', `PDF uploadé (${rUp.json.filename}) · empreinte SHA-256 calculée`, rUp.json, rUp.ms, checks);
+
+        const expectedPrefix = `/storage/societe-ee/${sanae.user.id}/${docId}.pdf`;
+        recordCheck(checks, 'Chemin isolé /storage/{co}/{u}/{id}.pdf', rUp.json.storage_path, rUp.json.storage_path === expectedPrefix);
+        await animateStep(idx, 1, 'S3 VAULT', '#a78bfa', `Stocké dans ${rUp.json.storage_path}`, { document_id: docId, storage_path: rUp.json.storage_path, sha256: rUp.json.sha256_checksum }, rUp.ms, checks);
+
+        const rTst = await apiCall('POST', `/api/v1/pdfs/${docId}/tests/run`, sanae.token, {
+          tests: ['integrity', 'structure', 'extraction', 'compliance']
+        });
+        const tripletOk = rTst.json.document_id === docId && rTst.json.user_id === sanae.user.id && rTst.json.company_id === 'societe-ee';
+        recordCheck(checks, '4 Tests PDF PASS + triplet (doc,u,co)', `${rTst.json.overall_status} (${rTst.json.passed_checks}/${rTst.json.total_checks})`, rTst.status === 200 && rTst.json.overall_status === 'PASS' && tripletOk);
+        await animateStep(idx, 2, 'PDF 4/4', '#c084fc', `Rapport ${rTst.json.report_id?.slice(0, 8)}… : ${rTst.json.overall_status} (${rTst.json.passed_checks}/${rTst.json.total_checks})`, rTst.json, rTst.ms, checks);
+
+        const rPre = await apiCall('POST', `/api/v1/pdfs/${docId}/presign`, sanae.token, { ttl_seconds: 120 });
+        const dlUrl = rPre.json.download_url;
+        const rDl = await apiCall('GET', dlUrl);
+        recordCheck(checks, 'URL signée HMAC → Download PDF 200', `HTTP ${rDl.status} (${rDl.json.bytes} o)`, rPre.status === 200 && rDl.status === 200 && rDl.json.sha256 === rUp.json.sha256_checksum);
+        await animateStep(idx, 3, 'HMAC 200', '#34d399', `Téléchargement signé HMAC vérifié (${rDl.json.bytes} octets, SHA-256 intact)`, { presign: rPre.json, download: rDl.json }, Math.round(rPre.ms + rDl.ms), checks);
+
+        const rBlock = await apiCall('GET', `/storage/societe-ee/${sanae.user.id}/${docId}.pdf`);
+        recordCheck(checks, 'Accès direct /storage/... == 403', `HTTP ${rBlock.status}`, rBlock.status === 403);
+        await animateStep(idx, 4, 'STORAGE 403', '#fb7185', 'Accès direct /storage/... strictement bloqué en HTTP 403', rBlock.json, rBlock.ms, checks);
+      }
+      else if (sc.id === 'cl-4') {
+        const sanae = await loginAs('sanae.benali@societe-ee.ma');
+        const karim = await loginAs('karim.tazi@societe-ee.ma');
+        const rachid = await loginAs('rachid.bennani@societe-ee.ma');
+        const youssef = await loginAs('youssef.amrani@telecom-a.ma');
+
+        const rSse = await apiCall('GET', `/api/v1/events/stream?once=1&token=${encodeURIComponent(sanae.token)}`);
+        const rDocs = await apiCall('GET', '/api/v1/documents', sanae.token);
+        const targetDoc = (rDocs.json.documents || [])[0];
+        const rCom = await apiCall('POST', `/api/v1/documents/${targetDoc.doc_id}/comments`, sanae.token, {
+          text: 'Vérification collaborative temps réel depuis Studio 3D Cloud'
+        });
+        recordCheck(checks, 'Flux SSE (200) & commentaire Sanae (200)', `SSE=${rSse.status} · Com=${rCom.status}`, rSse.status === 200 && String(rSse.json.preview || '').includes('connected') && rCom.status === 200);
+        await animateStep(idx, 0, 'SSE 200', '#38bdf8', `Canal SSE societe-ee actif + commentaire diffusé sur ${targetDoc.doc_id}`, { sse: rSse.json, comment: rCom.json }, Math.round(rSse.ms + rCom.ms), checks);
+
+        const rValJun = await apiCall('POST', `/api/v1/documents/${targetDoc.doc_id}/validate`, sanae.token, {});
+        recordCheck(checks, 'Validation compta par Sanae (RBAC) == 403', `HTTP ${rValJun.status}`, rValJun.status === 403);
+        await animateStep(idx, 1, 'RBAC 403', '#fb7185', 'Séparation des rôles : tenant_user bloqué sur la validation comptable (403)', rValJun.json, rValJun.ms, checks);
+
+        let pdfId = state.lastUploadedPdfId;
+        if (!pdfId) {
+          const rUp = await apiCall('POST', '/api/v1/pdfs/upload', sanae.token, {
+            filename: 'FAC-2026-OPTION1_EE.pdf',
+            mime_type: 'application/pdf',
+            content_base64: buildSamplePdfBase64('OPT1')
+          });
+          pdfId = rUp.json.document_id;
+          state.lastUploadedPdfId = pdfId;
+        }
+        const rSup = await apiCall('POST', `/api/v1/pdfs/${pdfId}/presign`, karim.token, { ttl_seconds: 60 });
+        recordCheck(checks, 'Option 1 Superviseur Karim (E&E) == 200', `HTTP ${rSup.status}`, rSup.status === 200 && Boolean(rSup.json.download_url));
+        await animateStep(idx, 2, 'SUP 200', '#34d399', 'Option 1 : le superviseur Karim (compliance_officer E&E) audite le PDF de Sanae', rSup.json, rSup.ms, checks);
+
+        const rPeer = await apiCall('POST', `/api/v1/pdfs/${pdfId}/presign`, rachid.token, { ttl_seconds: 60 });
+        const rCross = await apiCall('POST', `/api/v1/pdfs/${pdfId}/presign`, youssef.token, { ttl_seconds: 60 });
+        recordCheck(checks, 'Option 1 Collègue Rachid == 403', `HTTP ${rPeer.status}`, rPeer.status === 403);
+        recordCheck(checks, 'Cross-tenant Télécom A sur PDF == 403', `HTTP ${rCross.status}`, rCross.status === 403);
+        await animateStep(idx, 3, 'OPT1 403', '#fb7185', 'Option 1 prouvée : autre collègue (403) et autre entreprise Télécom A (403) bloqués', { peer_rachid: rPeer.json, cross_telecom: rCross.json }, Math.round(rPeer.ms + rCross.ms), checks);
+      }
+      else if (sc.id === 'cl-5') {
+        const admin = await loginAs('zaitouniabdel@gmail.com');
+        recordCheck(checks, 'Login M1 zaitouniabdel@gmail.com (Admin)', `roles=${(admin.user.roles || []).length}`, (admin.user.roles || []).includes('platform_admin'));
+        await animateStep(idx, 0, 'ADMIN 200', '#38bdf8', `Connecté en ${admin.user.display_name} (${admin.user.login})`, admin.user, admin.ms, checks);
+
+        const suffix = String(Date.now()).slice(-4);
+        const slug = `cloud-client-${suffix}`;
+        const rOnb = await apiCall('POST', '/api/v1/tenants/onboard', admin.token, {
+          tenant_id: slug,
+          name: `Client Cloud ${suffix}`,
+          sector: 'Ingénierie Cloud & Audit',
+          cost_center: `cc-cl-${suffix}`,
+          monthly_budget_usd: 15.0
+        });
+        const newMembers = rOnb.json.tenant?.team_members || [];
+        recordCheck(checks, 'Onboarding dynamique == 200 + 10 UUIDs', `${slug} (${newMembers.length} users)`, rOnb.status === 200 && newMembers.length === 10);
+        await animateStep(idx, 1, 'ONBOARD 200', '#34d399', `Nouveau locataire ${slug} provisionné avec 10 comptes UUID isolés`, { tenant_id: slug, namespace: `tenant-${slug}`, users: newMembers.length, buckets: rOnb.json.minio_buckets }, rOnb.ms, checks);
+
+        const hcl = String(rOnb.json.opentofu_hcl || '');
+        recordCheck(checks, 'Bloc OpenTofu HCL généré', `${hcl.length} car. (${slug})`, hcl.includes(slug));
+        await animateStep(idx, 2, 'HCL READY', '#10b981', `Namespace tenant-${slug}, ResourceQuota & NetworkPolicy prêts`, { opentofu_hcl: hcl }, rOnb.ms, checks);
+
+        const newJwt = rOnb.json.demo_jwt;
+        const rCross = await apiCall('GET', '/api/v1/tenants/societe-ee/users', newJwt);
+        recordCheck(checks, 'Nouveau locataire → societe-ee == 403', `HTTP ${rCross.status}`, rCross.status === 403);
+        await animateStep(idx, 3, 'HTTP 403', '#fb7185', `Isolation immédiate confirmée : ${slug} bloqué (403) vers societe-ee`, rCross.json, rCross.ms, checks);
+      }
+      else if (sc.id === 'cl-6') {
+        const sanae = await loginAs('sanae.benali@societe-ee.ma');
+        const karim = await loginAs('karim.tazi@societe-ee.ma');
+
+        const rFc = await apiCall('GET', '/api/v1/tenants/societe-ee/finops/forecast', karim.token);
+        recordCheck(checks, 'Forecast FOCUS societe-ee (30 jours)', `$${rFc.json.predicted_cost_usd} · MAPE ${rFc.json.backtest_mape_pct}%`, rFc.status === 200 && (rFc.json.daily_forecast || []).length === 30);
+        await animateStep(idx, 0, 'FOCUS 200', '#fbbf24', `Prévision FinOps E&E chargée : $${rFc.json.predicted_cost_usd} (30 jours)`, rFc.json, rFc.ms, checks);
+
+        const rJun = await apiCall('POST', '/api/v1/tenants/societe-ee/finops/apply-rightsizing', sanae.token, { autopilot: true });
+        recordCheck(checks, 'apply-rightsizing par Sanae == 403', `HTTP ${rJun.status}`, rJun.status === 403);
+        await animateStep(idx, 1, 'RBAC 403', '#fb7185', 'Garde-fou RBAC : seul finops_admin peut modifier les quotas OpenTofu', rJun.json, rJun.ms, checks);
+
+        const rApp = await apiCall('POST', '/api/v1/tenants/societe-ee/finops/apply-rightsizing', karim.token, { autopilot: true });
+        const aq = rApp.json.applied_quotas || {};
+        recordCheck(checks, 'Right-Sizing APPLIED (375m / 398Mi)', `${rApp.json.status} (${aq.cpu_request}/${aq.ram_request})`, rApp.status === 200 && rApp.json.status === 'APPLIED' && aq.cpu_request === '375m' && aq.ram_request === '398Mi');
+        await animateStep(idx, 2, 'QUOTAS 200', '#34d399', `Quotas appliqués par ${karim.user.login} : CPU ${aq.cpu_request} / RAM ${aq.ram_request}`, rApp.json, rApp.ms, checks);
+
+        const hclOk = String(rApp.json.updated_opentofu_hcl || '').includes('375m') && Number(rApp.json.monthly_saving_usd) > 0;
+        recordCheck(checks, 'OpenTofu HCL & économie > $0', `-$${rApp.json.monthly_saving_usd}/mois`, hclOk);
+        await animateStep(idx, 3, 'HCL SYNC', '#f59e0b', `Diff HCL OpenTofu synchronisé (-$${rApp.json.monthly_saving_usd}/mois)`, { applied_quotas: aq, monthly_saving_usd: rApp.json.monthly_saving_usd, updated_opentofu_hcl: rApp.json.updated_opentofu_hcl }, rApp.ms, checks);
+      }
+      else if (sc.id === 'cl-7') {
+        const karim = await loginAs('karim.tazi@societe-ee.ma');
+        const admin = await loginAs('zaitouniabdel@gmail.com');
+
+        const rIlm = await apiCall('POST', '/api/v1/tenants/societe-ee/finops/apply-s3-tiering', karim.token, {});
+        recordCheck(checks, 'S3 ILM societe-ee == ILM_APPLIED', `${rIlm.json.status} (-${rIlm.json.s3_tiering_summary?.estimated_saving_pct}%)`, rIlm.status === 200 && rIlm.json.status === 'ILM_APPLIED');
+        await animateStep(idx, 0, 'S3 ILM 200', '#10b981', `Politique ILM appliquée : -${rIlm.json.s3_tiering_summary?.estimated_saving_pct}% (${rIlm.json.objects_transitioned_live} transition live)`, rIlm.json, rIlm.ms, checks);
+
+        const rSim = await apiCall('POST', '/api/v1/finops/simulate-noisy-neighbor', admin.token, {
+          target_tenant_id: 'telecom-a',
+          anomaly_type: 'NOISY_NEIGHBOR_CPU'
+        });
+        recordCheck(checks, 'Simulation Noisy Neighbor == 200', `HTTP ${rSim.status} (${rSim.json.simulated_target})`, rSim.status === 200 && rSim.json.simulated_target === 'telecom-a');
+        await animateStep(idx, 1, 'CPU BURST', '#f59e0b', 'Pic CPU fin de mois injecté sur Opérateur Télécom A', { target: rSim.json.simulated_target, severity: rSim.json.cloudevent?.data?.severity }, rSim.ms, checks);
+
+        recordCheck(checks, 'CloudEvent clia.finops.anomaly.v1 valide', `${rSim.json.cloudevent_valid}`, rSim.json.cloudevent_valid === true && rSim.json.cloudevent?.type === 'clia.finops.anomaly.v1');
+        await animateStep(idx, 2, 'CLOUDEVENT', '#fbbf24', `CloudEvent ${rSim.json.cloudevent?.type} validé JSON Schema`, rSim.json.cloudevent, rSim.ms, checks);
+
+        const nb = rSim.json.neighbor_isolation_status || [];
+        const allStable = nb.length >= 2 && nb.every(n => n.status === 'ISOLATED_STABLE');
+        recordCheck(checks, 'Voisins isolés (ResourceQuota)', `${nb.length}/${nb.length} ISOLATED_STABLE`, allStable);
+        await animateStep(idx, 3, 'ISOLATED', '#34d399', `Protection confirmée : ${nb.map(n => n.tenant_id).join(', ')} restent ISOLATED_STABLE`, nb, rSim.ms, checks);
+      }
+      else if (sc.id === 'cl-8') {
+        const admin = await loginAs('zaitouniabdel@gmail.com');
+
+        const rCh = await apiCall('GET', '/api/v1/chaos/audit');
+        const list = rCh.json.scenarios || [];
+        const s3Ev = (list[2] && list[2].evidence) || {};
+        recordCheck(checks, 'Chaos Engineering == 4 / 4 PASS', `${rCh.json.passed_scenarios}/${rCh.json.total_scenarios} PASS`, rCh.status === 200 && rCh.json.all_passed === true && rCh.json.total_scenarios === 4);
+        await animateStep(idx, 0, 'CHAOS S1-S2', '#34d399', 'Chaos S1 (Zero-Trust) & S2 (Quarantaine S3) validés PASS', list.slice(0, 2), rCh.ms, checks);
+
+        recordCheck(checks, 'Chaos S3 RabbitMQ DLQ == 0.0 % perte', `loss=${s3Ev.message_loss_pct}% (${s3Ev.messages_replayed_on_recovery}/${s3Ev.messages_sent_during_outage})`, s3Ev.message_loss_pct === 0.0);
+        await animateStep(idx, 1, 'DLQ 0% LOSS', '#818cf8', `Panne worker résiliente : ${s3Ev.messages_replayed_on_recovery}/${s3Ev.messages_sent_during_outage} messages rejoués via clia.dlq`, list[2], rCh.ms, checks);
+
+        const rH1 = await apiCall('HEAD', '/healthz');
+        const rH2 = await apiCall('HEAD', '/3d-cloud');
+        recordCheck(checks, 'Probes HEAD /healthz & /3d-cloud == 200', `healthz=${rH1.status} · 3d-cloud=${rH2.status}`, rH1.status === 200 && rH2.status === 200);
+        await animateStep(idx, 2, 'HEAD 200', '#38bdf8', 'Sondes HTTP HEAD /healthz et /3d-cloud opérationnelles (monitoring continu)', { healthz: rH1.json, studio_3d_cloud: rH2.json }, Math.round(rH1.ms + rH2.ms), checks);
+
+        const rDr = await apiCall('GET', '/api/v1/finops/drift', admin.token);
+        recordCheck(checks, 'Télémétrie Cloud /drift == STABLE', `drift=${rDr.json.dataset_drift_detected}`, rDr.status === 200 && rDr.json.dataset_drift_detected === false);
+        await animateStep(idx, 3, 'DRIFT OK', '#fbbf24', `Observabilité Cloud STABLE · Audit résilience complet 4/4 PASS`, rDr.json, rDr.ms, checks);
+      }
+
+      const totalMs = Math.round(performance.now() - tStart);
+      state.scenarioResults[sc.id] = { status: 'PASS', ms: totalMs, checks };
+      updateScoreboard();
+      renderScenarioButtons();
+      renderAssertions(sc, checks);
+      appendLog('#34d399', `✓ PASS — ${sc.name} (${checks.length}/${checks.length} assertions · ${totalMs} ms)`);
+      return true;
+    } catch (err) {
+      const totalMs = Math.round(performance.now() - tStart);
+      state.scenarioResults[sc.id] = { status: 'FAIL', ms: totalMs, checks };
+      updateScoreboard();
+      renderScenarioButtons();
+      renderAssertions(sc, checks);
+      setBanner('ERREUR', '#fb7185', `${sc.name} : ${err.message}`);
+      appendLog('#fb7185', `✗ FAIL — ${sc.name} : ${err.message}`);
+      return false;
+    }
+  }
+
+  async function runScenarioSubset(indices, label) {
+    if (state.runningLive) return;
+    state.runningLive = true;
+    btnRunAll.disabled = true;
+    btnRunFooter.disabled = true;
+    btnRunSec.disabled = true;
+    btnRunInfra.disabled = true;
+    btnRunAll.textContent = `⏳ Exécution ${label}…`;
+
+    indices.forEach(i => { delete state.scenarioResults[SCENARIOS[i].id]; });
+    updateScoreboard();
+    renderScenarioButtons();
+
+    let passed = 0;
+    const tAll = performance.now();
+    for (const i of indices) {
+      const ok = await runSingleLiveScenario(i);
+      if (ok) passed++;
+    }
+    const totalMs = Math.round(performance.now() - tAll);
+    state.runningLive = false;
+    btnRunAll.disabled = false;
+    btnRunFooter.disabled = false;
+    btnRunSec.disabled = false;
+    btnRunInfra.disabled = false;
+    btnRunAll.textContent = '⚡ Relancer TOUS les Tests Cloud (8/8)';
+    state.playing = true;
+    document.getElementById('btn-play').textContent = '⏸ Pause';
+
+    if (passed === indices.length) {
+      setBanner(`${passed} / ${indices.length} PASS`, '#34d399', `${label} validée en ${totalMs} ms — toutes les preuves Cloud Computing vérifiées`);
+      appendLog('#34d399', `=== ${label.toUpperCase()} TERMINÉE : ${passed}/${indices.length} PASS (${totalMs} ms) ===`);
+    }
+  }
+
+  function runAllLiveScenarios() {
+    setFilter('all', false);
+    setCameraPreset('iso');
+    return runScenarioSubset(SCENARIOS.map((_, i) => i), 'Suite Cloud complète (8/8)');
+  }
+  function runSecSuite() {
+    setFilter('sec', false);
+    setCameraPreset('sec');
+    const idxs = SCENARIOS.map((s, i) => (s.pillar === 'sec' ? i : -1)).filter(i => i >= 0);
+    return runScenarioSubset(idxs, 'Suite Zero-Trust & Collab (4/4)');
+  }
+  function runInfraSuite() {
+    setFilter('infra', false);
+    setCameraPreset('infra');
+    const idxs = SCENARIOS.map((s, i) => (s.pillar === 'infra' ? i : -1)).filter(i => i >= 0);
+    return runScenarioSubset(idxs, 'Suite Infra, FinOps & Chaos (4/4)');
+  }
+
+  // =========================================================================
+  // 4. 3D PROJECTION & RENDERING ENGINE (60 FPS AMPHITHEATER)
+  // =========================================================================
+  function project(x, y, z, cx, cy, fov) {
+    const cyaw = Math.cos(cam.yaw), syaw = Math.sin(cam.yaw);
+    const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+    const x1 = x * cyaw - z * syaw, z1 = x * syaw + z * cyaw;
+    const y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
+    const depth = z2 + 1040;
+    const scale = (fov * cam.zoom) / Math.max(240, depth);
+    return { x: cx + x1 * scale, y: cy - y2 * scale, scale, depth };
+  }
+
+  function arcPoint3D(nA, nB, t, lift = 52) {
+    const mx = (nA.x + nB.x) / 2, my = (nA.y + nB.y) / 2 + lift, mz = (nA.z + nB.z) / 2;
+    const u = 1 - t;
+    return {
+      x: u * u * nA.x + 2 * u * t * mx + t * t * nB.x,
+      y: u * u * nA.y + 2 * u * t * my + t * t * nB.y,
+      z: u * u * nA.z + 2 * u * t * mz + t * t * nB.z
+    };
+  }
+
+  function nodeDimFactor(node) {
+    if (state.pillarFocus === 'all') return 1.0;
+    if (node.pillar === state.pillarFocus || node.pillar === 'both') return 1.0;
+    return 0.30;
+  }
+
+  function drawGridAndPlanes(cx, cy, fov) {
+    ctx.save();
+    ctx.lineWidth = 1;
+    for (let gx = -460; gx <= 460; gx += 75) {
+      const a = project(gx, -225, -320, cx, cy, fov), b = project(gx, -225, 420, cx, cy, fov);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.055)';
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+    for (let gz = -320; gz <= 420; gz += 75) {
+      const a = project(-460, -225, gz, cx, cy, fov), b = project(460, -225, gz, cx, cy, fov);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.055)';
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+
+    const ordered = LAYERS.map(L => {
+      const [bx, bz, bw, bd] = L.bounds;
+      return { L, depth: project(bx + bw / 2, L.y - 22, bz + bd / 2, cx, cy, fov).depth };
+    }).sort((a, b) => b.depth - a.depth);
+
+    for (const { L } of ordered) {
+      const [bx, bz, bw, bd] = L.bounds, py = L.y - 22;
+      const pts = [[bx, bz],[bx + bw, bz],[bx + bw, bz + bd],[bx, bz + bd]].map(([x, z]) => project(x, py, z, cx, cy, fov));
+      const dim = (state.pillarFocus !== 'all' && L.pillar !== 'both' && L.pillar !== state.pillarFocus) ? 0.40 : 1.0;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < 4; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.closePath();
+      ctx.fillStyle = hexToRgba(L.color, 0.044 * dim); ctx.fill();
+      ctx.strokeStyle = hexToRgba(L.color, 0.26 * dim); ctx.stroke();
+
+      const lbl = project(bx + 12, py + 2, bz + bd - 6, cx, cy, fov);
+      ctx.fillStyle = hexToRgba(L.color, 0.78 * dim);
+      ctx.font = `700 ${Math.max(8.6, 10.0 * lbl.scale)}px Inter, system-ui, sans-serif`;
+      ctx.fillText(L.label, lbl.x, lbl.y);
+    }
+    ctx.restore();
+  }
+
+  function draw3DLink(fromId, toId, color, active, pulseT, cx, cy, fov) {
+    const nA = NODES[fromId], nB = NODES[toId];
+    if (!nA || !nB || fromId === toId) return;
+    const lift = Math.abs(nA.y - nB.y) > 40 ? 34 : 58;
+    ctx.save();
+    ctx.beginPath();
+    for (let i = 0; i <= 24; i++) {
+      const p3 = arcPoint3D(nA, nB, i / 24, lift);
+      const p2 = project(p3.x, p3.y, p3.z, cx, cy, fov);
+      if (i === 0) ctx.moveTo(p2.x, p2.y); else ctx.lineTo(p2.x, p2.y);
+    }
+    if (active) {
+      ctx.strokeStyle = hexToRgba(color, 0.92);
+      ctx.lineWidth = 3.0;
+      ctx.shadowColor = color; ctx.shadowBlur = 14; ctx.stroke();
+      for (let k = 8; k >= 0; k--) {
+        const tt = Math.max(0, pulseT - k * 0.028);
+        const pt3 = arcPoint3D(nA, nB, tt, lift);
+        const pt2 = project(pt3.x, pt3.y, pt3.z, cx, cy, fov);
+        const r = Math.max(2, (k === 0 ? 7.6 : 5.4 - k * 0.44) * pt2.scale);
+        ctx.beginPath(); ctx.arc(pt2.x, pt2.y, r, 0, Math.PI * 2);
+        ctx.fillStyle = k === 0 ? '#ffffff' : hexToRgba(color, 0.85 - k * 0.09);
+        ctx.shadowColor = color; ctx.shadowBlur = k === 0 ? 22 : 10; ctx.fill();
+      }
+    } else {
+      ctx.strokeStyle = hexToRgba(color, 0.14);
+      ctx.lineWidth = 1.1; ctx.setLineDash([4, 5]); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function draw3DPrismNode(node, isActive, isSelected, isHovered, cx, cy, fov) {
+    const dim = isActive || isSelected || isHovered ? 1.0 : nodeDimFactor(node);
+    const hw = node.w / 2, hh = node.h / 2, hd = node.d / 2;
+    const cy3 = node.y + (isActive ? 6 + Math.sin(state.time * 4.2) * 3 : 0) + (isHovered ? 4 : 0);
+
+    const p = [
+      {x:node.x-hw,y:cy3-hh,z:node.z-hd},{x:node.x+hw,y:cy3-hh,z:node.z-hd},{x:node.x+hw,y:cy3+hh,z:node.z-hd},{x:node.x-hw,y:cy3+hh,z:node.z-hd},
+      {x:node.x-hw,y:cy3-hh,z:node.z+hd},{x:node.x+hw,y:cy3-hh,z:node.z+hd},{x:node.x+hw,y:cy3+hh,z:node.z+hd},{x:node.x-hw,y:cy3+hh,z:node.z+hd}
+    ].map(v => project(v.x, v.y, v.z, cx, cy, fov));
+
+    const sh = project(node.x, node.y - hh - 4, node.z, cx, cy, fov);
+    ctx.save();
+    ctx.globalAlpha = dim;
+    ctx.beginPath();
+    ctx.ellipse(sh.x, sh.y, Math.max(12, hw * 0.92 * sh.scale), Math.max(6, hd * 0.4 * sh.scale), 0, 0, Math.PI * 2);
+    ctx.fillStyle = isActive ? hexToRgba(node.color, 0.3) : 'rgba(0, 0, 0, 0.36)';
+    ctx.fill();
+
+    const faces = [
+      { idx:[3,2,6,7], shade:1.05, isTop:true }, { idx:[4,5,6,7], shade:0.62 },
+      { idx:[1,0,3,2], shade:0.50 }, { idx:[5,1,2,6], shade:0.78 },
+      { idx:[0,4,7,3], shade:0.44 }, { idx:[0,1,5,4], shade:0.30 }
+    ].map(f => {
+      const pts = f.idx.map(i => p[i]);
+      return { ...f, pts, avgDepth: pts.reduce((s, q) => s + q.depth, 0) / 4 };
+    }).sort((a, b) => b.avgDepth - a.depth);
+
+    if (isActive || isSelected || isHovered) { ctx.shadowColor = node.color; ctx.shadowBlur = isActive ? 22 : 14; }
+    for (const f of faces) {
+      ctx.beginPath();
+      ctx.moveTo(f.pts[0].x, f.pts[0].y);
+      for (let i = 1; i < 4; i++) ctx.lineTo(f.pts[i].x, f.pts[i].y);
+      ctx.closePath();
+      ctx.fillStyle = f.isTop
+        ? (isActive ? hexToRgba(node.color, 0.88) : hexToRgba(shadeHex(node.color, 0.75), 0.78))
+        : hexToRgba(shadeHex(node.color, isActive ? f.shade * 0.95 : f.shade * 0.68), 0.86);
+      ctx.fill();
+      ctx.strokeStyle = (isSelected || isActive) ? '#ffffff' : hexToRgba(node.color, 0.75);
+      ctx.lineWidth = (isSelected || isActive) ? 1.6 : 1.0;
+      ctx.stroke();
+    }
+    ctx.shadowBlur = 0;
+
+    const tc = project(node.x, cy3 + hh + 10, node.z, cx, cy, fov);
+    const lf = Math.max(9.6, Math.min(12.0, 11.2 * tc.scale));
+    const sf = Math.max(8.4, Math.min(10.2, 9.3 * tc.scale));
+    ctx.textAlign = 'center';
+    ctx.font = `700 ${lf}px Inter, system-ui, sans-serif`;
+    const tw = Math.max(ctx.measureText(node.title).width, ctx.measureText(node.short).width) + 14;
+    const ph = lf + sf + 9;
+    ctx.fillStyle = isActive ? 'rgba(6, 15, 32, 0.95)' : 'rgba(6, 11, 22, 0.86)';
+    ctx.strokeStyle = isActive || isSelected ? node.color : hexToRgba(node.color, 0.45);
+    ctx.lineWidth = isActive || isSelected ? 1.5 : 1;
+    ctx.beginPath(); ctx.roundRect(tc.x - tw / 2, tc.y - ph, tw, ph, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f8fafc'; ctx.fillText(node.title, tc.x, tc.y - ph + lf + 1);
+    ctx.font = `600 ${sf}px ui-monospace, Consolas, monospace`;
+    ctx.fillStyle = node.color; ctx.fillText(node.short, tc.x, tc.y - ph + lf + sf + 4);
+    ctx.restore();
+
+    const c2 = project(node.x, cy3, node.z, cx, cy, fov);
+    projectedHitboxes.push({ id: node.id, x: c2.x, y: c2.y, r: Math.max(24, 44 * c2.scale), depth: c2.depth });
+  }
+
+  // =========================================================================
+  // 5. UI RENDERERS
+  // =========================================================================
+  function renderScenarioButtons() {
+    scenarioButtonsEl.innerHTML = '';
+    SCENARIOS.forEach((sc, idx) => {
+      if (state.activeFilter !== 'all' && sc.pillar !== state.activeFilter) return;
+      const res = state.scenarioResults[sc.id];
+      const badgeHtml = res
+        ? `<span class="tag" style="background:${res.status === 'PASS' ? 'rgba(16,185,129,0.25)' : 'rgba(244,63,94,0.25)'};color:${res.status === 'PASS' ? '#34d399' : '#fb7185'}">${res.status} ${res.ms}ms</span>`
+        : `<span class="tag" style="background:${hexToRgba(sc.color, 0.2)};color:${sc.color}">${sc.badge}</span>`;
+      const card = document.createElement('div');
+      card.className = 'scenario-card' + (idx === state.scenarioIdx ? ' active' : '');
+      card.dataset.scId = sc.id;
+      card.innerHTML = `
+        <div class="s-head"><span>${esc(sc.name)}</span>${badgeHtml}</div>
+        <div class="s-sub">${esc(sc.summary)}</div>
+        <div class="s-foot">
+          <span style="font-size:10px;color:var(--muted)">${sc.steps.length} étapes · ${sc.expectedPreview.length} assertions</span>
+          <button class="mini-run" data-run="${idx}">▶ Tester Live</button>
+        </div>
+      `;
+      card.onclick = e => {
+        if (e.target && e.target.dataset && e.target.dataset.run !== undefined) {
+          e.stopPropagation();
+          runSingleLiveScenario(Number(e.target.dataset.run));
+        } else {
+          selectScenario(idx);
+        }
+      };
+      scenarioButtonsEl.appendChild(card);
+    });
+  }
+
+  function renderSteps() {
+    const sc = SCENARIOS[state.scenarioIdx];
+    stepProgressEl.textContent = `${state.stepIdx + 1} / ${sc.steps.length}`;
+    stepItemsEl.innerHTML = '';
+    sc.steps.forEach((st, idx) => {
+      const el = document.createElement('div');
+      el.className = 'step-item' + (idx === state.stepIdx ? ' active' : '');
+      el.innerHTML = `<span class="step-num">${idx + 1}</span><span>${esc(st.label)}</span>`;
+      el.onclick = () => {
+        state.stepIdx = idx; state.stepT = 0; state.selectedNodeId = null;
+        renderSteps(); renderInspector();
+      };
+      stepItemsEl.appendChild(el);
+    });
+  }
+
+  function renderAssertions(sc, liveChecks = null) {
+    const checks = liveChecks || state.scenarioResults[sc.id]?.checks || null;
+    if (!checks || !checks.length) {
+      assertSummaryEl.textContent = `${sc.expectedPreview.length} attendus`;
+      assertSummaryEl.style.color = 'var(--muted)';
+      assertionsBoxEl.innerHTML = sc.expectedPreview.map(txt =>
+        `<div class="assert-row pending"><span>○ ${esc(txt)}</span><span class="assert-val">PRÊT</span></div>`
+      ).join('');
+      return;
+    }
+    const okCount = checks.filter(c => c.passed).length;
+    assertSummaryEl.textContent = `${okCount}/${checks.length} ${okCount === checks.length ? 'PASS' : 'CHECK'}`;
+    assertSummaryEl.style.color = okCount === checks.length ? 'var(--emerald)' : 'var(--rose)';
+    assertionsBoxEl.innerHTML = checks.map(c =>
+      `<div class="assert-row ${c.passed ? 'pass' : 'fail'}"><span>${c.passed ? '✓' : '✗'} ${esc(c.label)}</span><span class="assert-val">${esc(c.actual)}</span></div>`
+    ).join('');
+  }
+
+  function renderInspector() {
+    const sc = SCENARIOS[state.scenarioIdx];
+    const isSec = sc.pillar === 'sec';
+    cloudRoleEl.className = `role-callout ${isSec ? 'sec' : 'infra'}`;
+    cloudRoleEl.innerHTML = `<strong style="color:${isSec ? '#ddd6fe' : '#a7f3d0'}">${isSec ? '🔐 Pilier Zero-Trust, Multi-Tenancy & S3' : '☁️ Pilier Infrastructure IaC, FinOps & Résilience'}</strong>${esc(sc.cloudRole)}`;
+
+    if (state.selectedNodeId && NODES[state.selectedNodeId]) {
+      const n = NODES[state.selectedNodeId];
+      inspectModeEl.textContent = 'BLOC CLOUD 3D';
+      inspectModeEl.style.color = n.color;
+      inspectorEl.innerHTML = `
+        <h3>${esc(n.title)}</h3>
+        <span class="layer-pill" style="background:${hexToRgba(n.color, 0.18)};color:${n.color}">${esc(n.layer)}</span>
+        <p>${esc(n.desc)}</p>
+        <div class="kv-grid">
+          <div class="kv"><span class="k">Périmètre / NS</span><span class="v">${esc(n.ns)}</span></div>
+          <div class="kv"><span class="k">Empreinte</span><span class="v">${esc(n.ram)}</span></div>
+          <div class="kv" style="grid-column:span 2"><span class="k">Preuve / Endpoint Cloud</span><span class="v">${esc(n.url)}</span></div>
+        </div>
+      `;
+    } else {
+      const st = sc.steps[state.stepIdx];
+      const src = NODES[st.from], dst = NODES[st.to];
+      inspectModeEl.textContent = `ÉTAPE ${state.stepIdx + 1}/${sc.steps.length}`;
+      inspectModeEl.style.color = st.color;
+      inspectorEl.innerHTML = `
+        <h3>${esc(st.label)}</h3>
+        <span class="layer-pill" style="background:${hexToRgba(st.color, 0.2)};color:${st.color}">${esc(src.title)} → ${esc(dst.title)}</span>
+        <p>${esc(dst.desc)}</p>
+        <div class="kv-grid">
+          <div class="kv"><span class="k">Source</span><span class="v">${esc(src.short)}</span></div>
+          <div class="kv"><span class="k">Cible</span><span class="v">${esc(dst.short)}</span></div>
+          <div class="kv" style="grid-column:span 2"><span class="k">Événement / Route Cloud</span><span class="v">${esc(st.event)}</span></div>
+        </div>
+      `;
+    }
+    renderAssertions(sc);
+  }
+
+  function selectScenario(idx) {
+    state.scenarioIdx = idx; state.stepIdx = 0; state.stepT = 0; state.selectedNodeId = null;
+    renderScenarioButtons(); renderSteps(); renderInspector();
+  }
+
+  function setFilter(mode, autoSelect = true) {
+    state.activeFilter = mode;
+    document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('active', b.dataset.filter === mode));
+    if (autoSelect && mode !== 'all') {
+      const first = SCENARIOS.findIndex(s => s.pillar === mode);
+      if (first >= 0) state.scenarioIdx = first;
+      state.stepIdx = 0; state.stepT = 0; state.selectedNodeId = null;
+    }
+    renderScenarioButtons();
+    renderSteps();
+    renderInspector();
+  }
+
+  function setCameraPreset(preset) {
+    const btnOrbit = document.getElementById('btn-orbit');
+    ['btn-cam-iso', 'btn-cam-top', 'btn-cam-sec', 'btn-cam-infra'].forEach(id => {
+      document.getElementById(id).classList.remove('active');
+    });
+    if (preset === 'iso') {
+      state.pillarFocus = 'all';
+      cam.targetYaw = -0.42; cam.targetPitch = 0.46; cam.targetZoom = 0.93;
+      document.getElementById('btn-cam-iso').classList.add('active');
+    } else if (preset === 'top') {
+      state.pillarFocus = 'all';
+      cam.autoOrbit = false; btnOrbit.textContent = '🌐 Orbite 3D : OFF'; btnOrbit.classList.remove('active');
+      cam.targetYaw = 0; cam.targetPitch = 1.24; cam.targetZoom = 0.87;
+      document.getElementById('btn-cam-top').classList.add('active');
+    } else if (preset === 'sec') {
+      state.pillarFocus = 'sec';
+      cam.autoOrbit = false; btnOrbit.textContent = '🌐 Orbite 3D : OFF'; btnOrbit.classList.remove('active');
+      cam.targetYaw = -0.24; cam.targetPitch = 0.34; cam.targetZoom = 1.08;
+      document.getElementById('btn-cam-sec').classList.add('active');
+    } else if (preset === 'infra') {
+      state.pillarFocus = 'infra';
+      cam.autoOrbit = false; btnOrbit.textContent = '🌐 Orbite 3D : OFF'; btnOrbit.classList.remove('active');
+      cam.targetYaw = 0.28; cam.targetPitch = 0.40; cam.targetZoom = 1.08;
+      document.getElementById('btn-cam-infra').classList.add('active');
+    }
+  }
+
+  // =========================================================================
+  // 6. MAIN 60 FPS ANIMATION LOOP & CONTROLS
+  // =========================================================================
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = Math.floor(rect.width * dpr);
+    canvas.height = Math.floor(rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let lastTs = performance.now();
+  function frame(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    state.time += dt;
+
+    if (cam.autoOrbit && !cam.dragging) cam.targetYaw += dt * 0.11;
+    cam.yaw += (cam.targetYaw - cam.yaw) * 0.12;
+    cam.pitch += (cam.targetPitch - cam.pitch) * 0.12;
+    cam.zoom += (cam.targetZoom - cam.zoom) * 0.12;
+
+    const sc = SCENARIOS[state.scenarioIdx];
+    if (state.playing && !state.runningLive) {
+      state.stepT += dt * 0.44 * state.speed;
+      if (state.stepT >= 1.0) {
+        state.stepT = 0;
+        state.stepIdx = (state.stepIdx + 1) % sc.steps.length;
+        renderSteps();
+        if (!state.selectedNodeId) renderInspector();
+      }
+    } else if (state.runningLive) {
+      state.stepT = Math.min(1.0, state.stepT + dt * 1.8);
+    }
+
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const W = rect.width, H = rect.height;
+    const cx = W / 2, cy = H / 2 + 14;
+    const fov = Math.min(W * 0.94, H * 1.14);
+
+    ctx.clearRect(0, 0, W, H);
+    drawGridAndPlanes(cx, cy, fov);
+
+    for (const [a, b] of BACKBONE) draw3DLink(a, b, '#64748b', false, 0, cx, cy, fov);
+
+    const activeNodes = new Set();
+    const curStep = sc.steps[state.stepIdx];
+    activeNodes.add(curStep.from); activeNodes.add(curStep.to);
+
+    sc.steps.forEach((st, i) => {
+      if (i < state.stepIdx) draw3DLink(st.from, st.to, st.color, true, 1.0, cx, cy, fov);
+      else if (i === state.stepIdx) draw3DLink(st.from, st.to, st.color, true, state.stepT, cx, cy, fov);
+    });
+
+    state.livePulses = state.livePulses.filter(p => p.t <= 1.0);
+    for (const p of state.livePulses) {
+      p.t += dt * 1.6;
+      draw3DLink(p.from, p.to, p.color, true, Math.min(1, p.t), cx, cy, fov);
+      activeNodes.add(p.from); activeNodes.add(p.to);
+    }
+
+    projectedHitboxes = [];
+    Object.values(NODES)
+      .map(n => ({ n, depth: project(n.x, n.y, n.z, cx, cy, fov).depth }))
+      .sort((a, b) => b.depth - a.depth)
+      .forEach(({ n }) => draw3DPrismNode(n, activeNodes.has(n.id), state.selectedNodeId === n.id, state.hoveredNodeId === n.id, cx, cy, fov));
+
+    requestAnimationFrame(frame);
+  }
+
+  let moved = false;
+  canvas.addEventListener('pointerdown', e => { cam.dragging = true; moved = false; cam.lastX = e.clientX; cam.lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => {
+    const r = canvas.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+    if (cam.dragging) {
+      const dx = e.clientX - cam.lastX, dy = e.clientY - cam.lastY;
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) moved = true;
+      cam.targetYaw += dx * 0.0075;
+      cam.targetPitch = Math.max(-0.22, Math.min(1.26, cam.targetPitch + dy * 0.0065));
+      cam.lastX = e.clientX; cam.lastY = e.clientY;
+    } else {
+      let hit = null, best = Infinity;
+      for (const h of projectedHitboxes) { if (Math.hypot(mx - h.x, my - h.y) <= h.r && h.depth < best) { best = h.depth; hit = h.id; } }
+      state.hoveredNodeId = hit;
+      canvas.style.cursor = hit ? 'pointer' : 'grab';
+    }
+  });
+  canvas.addEventListener('pointerup', e => {
+    cam.dragging = false;
+    if (!moved) {
+      const r = canvas.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+      let hit = null, best = Infinity;
+      for (const h of projectedHitboxes) { if (Math.hypot(mx - h.x, my - h.y) <= h.r && h.depth < best) { best = h.depth; hit = h.id; } }
+      state.selectedNodeId = hit; renderInspector();
+    }
+  });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); cam.targetZoom = Math.max(0.6, Math.min(1.6, cam.targetZoom - e.deltaY * 0.0008)); }, { passive: false });
+
+  btnRunAll.onclick = runAllLiveScenarios;
+  btnRunFooter.onclick = runAllLiveScenarios;
+  btnRunSec.onclick = runSecSuite;
+  btnRunInfra.onclick = runInfraSuite;
+
+  document.querySelectorAll('[data-filter]').forEach(btn => {
+    btn.onclick = () => {
+      const mode = btn.dataset.filter;
+      setFilter(mode, true);
+      setCameraPreset(mode === 'sec' ? 'sec' : (mode === 'infra' ? 'infra' : 'iso'));
+    };
+  });
+
+  const btnPlay = document.getElementById('btn-play');
+  btnPlay.onclick = () => { state.playing = !state.playing; btnPlay.textContent = state.playing ? '⏸ Pause' : '▶ Lecture'; };
+  document.getElementById('btn-next').onclick = () => { const sc = SCENARIOS[state.scenarioIdx]; state.stepIdx = (state.stepIdx + 1) % sc.steps.length; state.stepT = 0; state.selectedNodeId = null; renderSteps(); renderInspector(); };
+  const spds = [0.5, 1.0, 1.5, 2.5]; let si = 1;
+  document.getElementById('btn-speed').onclick = e => { si = (si + 1) % spds.length; state.speed = spds[si]; e.target.textContent = `⚡ ${state.speed.toFixed(1)}×`; };
+  const btnOrbit = document.getElementById('btn-orbit');
+  btnOrbit.onclick = () => { cam.autoOrbit = !cam.autoOrbit; btnOrbit.textContent = `🌐 Orbite 3D : ${cam.autoOrbit ? 'ON' : 'OFF'}`; btnOrbit.classList.toggle('active', cam.autoOrbit); };
+  const btnCinema = document.getElementById('btn-cinema');
+  const mainLayout = document.getElementById('main-layout');
+  btnCinema.onclick = () => {
+    const on = mainLayout.classList.toggle('cinema');
+    btnCinema.classList.toggle('active', on);
+    btnCinema.textContent = on ? '🧩 Panneaux' : '🎬 Plein écran';
+    setTimeout(resize, 30);
+  };
+  document.getElementById('btn-cam-iso').onclick = () => setCameraPreset('iso');
+  document.getElementById('btn-cam-top').onclick = () => setCameraPreset('top');
+  document.getElementById('btn-cam-sec').onclick = () => setCameraPreset('sec');
+  document.getElementById('btn-cam-infra').onclick = () => setCameraPreset('infra');
+
+  selectScenario(0);
+  updateScoreboard();
+  detectBackend();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
