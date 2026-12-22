@@ -1,19 +1,33 @@
 ﻿<#
 .SYNOPSIS
-    Transforme cette machine Windows en serveur CLIA (local + Wi-Fi LAN + tunnel HTTPS public optionnel).
+    Transforme cette machine Windows en serveur CLIA (local + Wi-Fi LAN + Cloudflare Tunnel HTTPS public).
 .EXAMPLE
     .\scripts\start_local_server.ps1
 .EXAMPLE
-    .\scripts\start_local_server.ps1 -Port 8000 -PublicTunnel
+    .\scripts\start_local_server.ps1 -Port 8000 -CloudflareTunnel
 #>
 param(
     [int]$Port = 8000,
-    [switch]$PublicTunnel
+    [switch]$CloudflareTunnel
 )
 
 $ErrorActionPreference = "Stop"
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 Set-Location $RepoRoot
+
+function Resolve-CloudflaredPath {
+    $cmd = Get-Command cloudflared -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+    $candidates = @(
+        "C:\Program Files (x86)\cloudflared\cloudflared.exe",
+        "C:\Program Files\cloudflared\cloudflared.exe",
+        (Join-Path $env:LOCALAPPDATA "Microsoft\WinGet\Links\cloudflared.exe")
+    )
+    foreach ($p in $candidates) {
+        if (Test-Path $p) { return $p }
+    }
+    return $null
+}
 
 $LanIp = (Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
     Where-Object {
@@ -25,9 +39,9 @@ $LanIp = (Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
     } | Select-Object -First 1 -ExpandProperty IPAddress)
 
 Write-Host ""
-Write-Host "============================================================" -ForegroundColor Cyan
-Write-Host "  CLIA Mini-SaaS — Serveur Local & Reseau (0.0.0.0:$Port)" -ForegroundColor Cyan
-Write-Host "============================================================" -ForegroundColor Cyan
+Write-Host "================================================================" -ForegroundColor Cyan
+Write-Host "  CLIA Mini-SaaS — Serveur Local, Wi-Fi & Cloudflare HTTPS" -ForegroundColor Cyan
+Write-Host "================================================================" -ForegroundColor Cyan
 Write-Host "  Local (ce PC) :" -ForegroundColor Green
 Write-Host "    - Portail (/demo)  : http://127.0.0.1:$Port/demo"
 Write-Host "    - Studio 3D (/3d)  : http://127.0.0.1:$Port/3d"
@@ -40,22 +54,16 @@ if ($LanIp) {
 }
 Write-Host "  Comptes equipe (mdp 1234) : zaitouniabdel@gmail.com, aissati689@gmail.com,"
 Write-Host "                              afraklaabdelaziz@gmail.com, nouhaila.salami99@gmail.com"
-Write-Host "============================================================" -ForegroundColor Cyan
+Write-Host "================================================================" -ForegroundColor Cyan
 Write-Host ""
 
-if ($PublicTunnel) {
-    $Cloudflared = Get-Command cloudflared -ErrorAction SilentlyContinue
-    if ($Cloudflared) {
-        Write-Host "[CLIA] Demarrage du tunnel HTTPS public via Cloudflare Quick Tunnel..." -ForegroundColor Magenta
-        Start-Process -NoNewWindow -FilePath $Cloudflared.Source -ArgumentList "tunnel", "--url", "http://127.0.0.1:$Port"
+if ($CloudflareTunnel) {
+    $CfPath = Resolve-CloudflaredPath
+    if ($CfPath) {
+        Write-Host "[CLIA] Demarrage de Cloudflare Quick Tunnel -> https://<nom>.trycloudflare.com ..." -ForegroundColor Magenta
+        Start-Process -NoNewWindow -FilePath $CfPath -ArgumentList "tunnel", "--url", "http://127.0.0.1:$Port"
     } else {
-        $Ssh = Get-Command ssh -ErrorAction SilentlyContinue
-        if ($Ssh) {
-            Write-Host "[CLIA] Demarrage du tunnel HTTPS public via OpenSSH (localhost.run)..." -ForegroundColor Magenta
-            Start-Process -NoNewWindow -FilePath $Ssh.Source -ArgumentList "-o", "StrictHostKeyChecking=accept-new", "-o", "ServerAliveInterval=30", "-R", "80:127.0.0.1:$Port", "nokey@localhost.run"
-        } else {
-            Write-Warning "Aucun outil de tunnel (cloudflared ou ssh) detecte. Le serveur reste accessible en local et sur le LAN."
-        }
+        Write-Warning "cloudflared introuvable. Installez-le avec : winget install --id Cloudflare.cloudflared"
     }
 }
 

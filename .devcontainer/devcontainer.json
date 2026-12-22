@@ -14,16 +14,16 @@
   "forwardPorts": [8000, 8787],
   "portsAttributes": {
     "8000": {
-      "label": "CLIA API Gateway (Section 5.4 Live)",
-      "onAutoForward": "notify"
+      "label": "CLIA Serveur Complet (/demo, /3d, /drift)",
+      "onAutoForward": "openBrowserOnce"
     },
     "8787": {
       "label": "CLIA Workflow 3D End-to-End",
-      "onAutoForward": "openBrowserOnce"
+      "onAutoForward": "notify"
     }
   },
   "postCreateCommand": "bash .devcontainer/post-create.sh",
-  "postStartCommand": "nohup python -m http.server 8787 --bind 0.0.0.0 --directory docs >/tmp/clia-3d.log 2>&1 &",
+  "postStartCommand": "bash .devcontainer/start-demo.sh --background",
   "customizations": {
     "vscode": {
       "extensions": [

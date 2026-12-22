@@ -1,4 +1,4 @@
-"""Tests — Deploiement Render Free (Blueprint + anti-veille HEAD), serveur local 0.0.0.0 & 4 comptes etudiants."""
+"""Tests — Serveur local + Cloudflare Tunnel, GitHub Codespaces, rollback HF/Render & 4 comptes etudiants."""
 
 from __future__ import annotations
 
@@ -11,8 +11,6 @@ import unittest
 import uuid
 from pathlib import Path
 
-import yaml
-
 ROOT = Path(__file__).resolve().parent.parent
 
 STUDENT_EMAILS = (
@@ -24,15 +22,15 @@ STUDENT_EMAILS = (
 
 
 def _load_local_server():
-    spec = importlib.util.spec_from_file_location("clia_local_srv_render", ROOT / "services/api-gateway/local_server.py")
+    spec = importlib.util.spec_from_file_location("clia_local_srv_cf", ROOT / "services/api-gateway/local_server.py")
     assert spec and spec.loader
     mod = importlib.util.module_from_spec(spec)
-    sys.modules["clia_local_srv_render"] = mod
+    sys.modules["clia_local_srv_cf"] = mod
     spec.loader.exec_module(mod)
     return mod
 
 
-class TestRenderFreeLocalServerAndStudents(unittest.TestCase):
+class TestCloudflareCodespacesAndStudents(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.srv_mod = _load_local_server()
@@ -105,10 +103,10 @@ class TestRenderFreeLocalServerAndStudents(unittest.TestCase):
         for email in STUDENT_EMAILS:
             self.assertIn(email, kc_emails, f"Etudiant absent de realm-clia-saas.json : {email}")
 
-    def test_head_requests_for_uptimerobot_and_dynamic_drift_html(self) -> None:
+    def test_head_requests_and_dynamic_drift_html(self) -> None:
         for route in ("/", "/demo", "/3d", "/drift", "/healthz"):
             code, hdrs, raw = self._raw("HEAD", route)
-            self.assertEqual(code, 200, f"HEAD {route} doit repondre 200 (UptimeRobot anti-veille Render Free)")
+            self.assertEqual(code, 200, f"HEAD {route} doit repondre 200")
             self.assertEqual(raw, b"")
             self.assertIn("content-type", hdrs)
 
@@ -120,39 +118,34 @@ class TestRenderFreeLocalServerAndStudents(unittest.TestCase):
         self.assertIn("text/html", hdrs_d.get("content-type", ""))
         self.assertIn("Data Drift", raw_d.decode("utf-8"))
 
-    def test_render_free_blueprint_local_server_and_hf_rollback(self) -> None:
+    def test_cloudflare_local_server_codespaces_and_clean_rollback(self) -> None:
         req_path = ROOT / "requirements.txt"
-        self.assertTrue(req_path.exists(), "requirements.txt racine requis par Render Free.")
+        self.assertTrue(req_path.exists(), "requirements.txt racine requis.")
         req_txt = req_path.read_text(encoding="utf-8")
         for pkg in ("numpy", "scipy", "pandas", "scikit-learn", "pyyaml", "jsonschema", "pdfminer.six"):
             self.assertIn(pkg, req_txt)
-
-        render_path = ROOT / "render.yaml"
-        self.assertTrue(render_path.exists(), "render.yaml racine manquant pour Render Free.")
-        blueprint = yaml.safe_load(render_path.read_text(encoding="utf-8"))
-        self.assertIn("services", blueprint)
-        svc = blueprint["services"][0]
-        self.assertEqual(svc["type"], "web")
-        self.assertEqual(svc["runtime"], "python")
-        self.assertEqual(svc["plan"], "free")
-        self.assertEqual(svc["healthCheckPath"], "/healthz")
-        self.assertIn("0.0.0.0", svc["startCommand"])
-        self.assertIn("$PORT", svc["startCommand"])
-        env_keys = {e["key"]: e for e in svc.get("envVars", [])}
-        self.assertTrue(env_keys["CLIA_JWT_SECRET"]["generateValue"])
-        self.assertTrue(env_keys["CLIA_PRESIGN_SECRET"]["generateValue"])
 
         ps_launcher = ROOT / "scripts/start_local_server.ps1"
         self.assertTrue(ps_launcher.exists(), "scripts/start_local_server.ps1 manquant.")
         ps_txt = ps_launcher.read_text(encoding="utf-8")
         self.assertIn("0.0.0.0", ps_txt)
+        self.assertIn("cloudflared", ps_txt)
         self.assertIn("local_server.py", ps_txt)
 
-        # Rollback Hugging Face Spaces verifie (tout en conservant services/api-gateway/Dockerfile)
+        dev_cfg = json.loads((ROOT / ".devcontainer/devcontainer.json").read_text(encoding="utf-8"))
+        self.assertIn(8000, dev_cfg["forwardPorts"])
+        self.assertIn("start-demo.sh", dev_cfg["postStartCommand"])
+        post_create = (ROOT / ".devcontainer/post-create.sh").read_text(encoding="utf-8")
+        self.assertIn("pdfminer.six", post_create)
+        start_demo = (ROOT / ".devcontainer/start-demo.sh").read_text(encoding="utf-8")
+        self.assertIn("--warmup", start_demo)
+        self.assertIn("--background", start_demo)
+
+        # Rollback Hugging Face Spaces & Render verifie (services/api-gateway/Dockerfile preserve)
+        self.assertFalse((ROOT / "render.yaml").exists(), "render.yaml doit etre retire.")
         self.assertFalse((ROOT / "Dockerfile").exists(), "Dockerfile racine HF Spaces doit etre retire.")
-        self.assertFalse((ROOT / "deploy/hf-space/README.md").exists(), "deploy/hf-space/README.md doit etre retire.")
-        self.assertFalse((ROOT / ".github/workflows/deploy-hf-space.yml").exists(), "deploy-hf-space.yml doit etre retire.")
-        self.assertFalse((ROOT / "scripts/deploy_hf_space.py").exists(), "scripts/deploy_hf_space.py doit etre retire.")
+        self.assertFalse((ROOT / "deploy/hf-space/README.md").exists())
+        self.assertFalse((ROOT / ".github/workflows/deploy-hf-space.yml").exists())
         self.assertTrue((ROOT / "services/api-gateway/Dockerfile").exists())
 
 

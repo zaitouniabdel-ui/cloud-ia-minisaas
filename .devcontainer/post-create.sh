@@ -15,6 +15,7 @@ pip install --no-cache-dir \
   scipy==1.15.2 \
   pandas==2.2.3 \
   scikit-learn==1.6.1 \
+  pdfminer.six==20250506 \
   "fastapi>=0.115.12" \
   "uvicorn>=0.34.2" \
   "PyJWT[crypto]>=2.10.1" \
