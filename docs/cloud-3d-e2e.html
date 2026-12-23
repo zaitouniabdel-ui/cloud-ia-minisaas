@@ -349,9 +349,9 @@
       </div>
     </div>
     <div class="kpi-strip">
-      <a href="/demo" class="kpi" style="color:#38bdf8;text-decoration:none;border-color:rgba(56,189,248,0.45)">← Portail (/demo)</a>
-      <a href="/3d" class="kpi" style="color:#c4b5fd;text-decoration:none;border-color:rgba(167,139,250,0.45)">Studio 3D IA (/3d)</a>
-      <a href="/drift" class="kpi" style="color:#fde68a;text-decoration:none;border-color:rgba(251,191,36,0.45)">Drift (/drift)</a>
+      <a id="link-portal-back" href="https://clia-demo.onrender.com/" class="kpi" style="color:#38bdf8;text-decoration:none;border-color:rgba(56,189,248,0.45)">← Portail Live (CLIA)</a>
+      <a id="link-studio-ia" href="workflow-3d-e2e.html" class="kpi" style="color:#c4b5fd;text-decoration:none;border-color:rgba(167,139,250,0.45)">Studio 3D IA (/3d)</a>
+      <a id="link-drift" href="https://clia-demo.onrender.com/drift" class="kpi" style="color:#fde68a;text-decoration:none;border-color:rgba(251,191,36,0.45)">Drift (/drift)</a>
       <div id="kpi-backend" class="kpi"><span class="dot" style="background:var(--amber)"></span>Connexion…</div>
       <div id="kpi-score" class="kpi"><span class="dot" style="background:var(--cyan)"></span>Tests Cloud : <strong>0 / 8</strong></div>
       <div id="kpi-sec-score" class="kpi sec-kpi"><span class="dot" style="background:#a78bfa"></span>Zero-Trust : <strong>0/4</strong></div>
@@ -768,6 +768,12 @@
       state.backendOnline = Boolean(data.status === 'ok');
       if (state.backendOnline) {
         const hostLbl = window.location.host || '127.0.0.1:8000';
+        const backEl = document.getElementById('link-portal-back');
+        const iaEl = document.getElementById('link-studio-ia');
+        const driftEl = document.getElementById('link-drift');
+        if (backEl) backEl.href = '/demo';
+        if (iaEl) iaEl.href = '/3d';
+        if (driftEl) driftEl.href = '/drift';
         kpiBackendEl.innerHTML = `<span class="dot" style="background:var(--emerald)"></span><strong>API LIVE (${esc(hostLbl)})</strong>`;
         kpiBackendEl.classList.add('pass');
         appendLog('#34d399', `Passerelle Cloud connectée (${data.service}) sur ${hostLbl} — authentification réelle POST /api/v1/auth/login active.`);

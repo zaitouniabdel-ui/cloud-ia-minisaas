@@ -305,7 +305,16 @@ def create_server(
                     )
                 return
 
-            if path in ("/3d", "/workflow-3d-e2e.html"):
+            if path == "/workflow-3d-e2e.html":
+                self.send_response(302)
+                self.send_header(
+                    "Location",
+                    "https://zaitouniabdel-ui.github.io/cloud-ia-minisaas/cloud-3d-e2e.html",
+                )
+                self.end_headers()
+                return
+
+            if path == "/3d":
                 html_path = ROOT / "docs/workflow-3d-e2e.html"
                 if html_path.exists():
                     self._send_html(200, html_path.read_text(encoding="utf-8"))
