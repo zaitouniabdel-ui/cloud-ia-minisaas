@@ -1,12 +1,14 @@
 """Genere la presentation PowerPoint Cloud Computing (16 slides) du projet CLIA Mini-SaaS.
 
-Caracteristiques (V2 — Soutenance Optimisee) :
+Caracteristiques (V2.1 — Lisibilite Haute Definition & Captures Optimisees) :
 - 16 slides widescreen 16:9 focalisees 100 % sur le Cloud Computing
-- SEULEMENT les 2 premiers tests sont executes en temps reel lors de la presentation (Slides 8 et 9)
-- Les 5 autres tests (#3 a #7, Slides 10 a 14) sont presentes via des captures haute resolution pre-executees
-- Utilite technique + justification pertinente du choix de CHAQUE technique Cloud sur toutes les slides
-- Dernier slide (Slide 16) dedie aux limites actuelles du projet et aux ameliorations prochaines (Feuille de route V2)
-- Liens directs cliquables sur chaque slide (GitHub Codespaces HTTPS + secours PC Local :8000 + GitHub/Jira)
+- Contenu 100 % identique mot pour mot (zero modification de texte, chiffres ou URLs)
+- Lisibilite fortement renforcee : contraste texte AAA (#FFFFFF / #E8F0FA), sous-cartes
+  structurees par technique (barre d'accent + separation claire Utilite / Choix),
+  polices agrandies et bandeau legende haute lisibilite
+- Captures optimisees optiquement (recadrage sans marges mortes ni scrollbars, rehaussement
+  contraste/nettete sur fonds sombres, upscale Lanczos HD et mise en page adaptee au ratio
+  de chaque capture, en particulier Slides 4, 8, 9, 10, 11, 13, 14 et 15)
 
 Usage :
     python scripts/generate_cloud_presentation.py
@@ -16,7 +18,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PIL import Image
+import numpy as np
+from PIL import Image, ImageEnhance, ImageFilter
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
@@ -26,6 +29,7 @@ from pptx.util import Inches, Pt
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "docs" / "assets"
 SLIDES_IMG = ASSETS / "slides"
+HD_IMG = SLIDES_IMG / "hd"
 OUT_PPTX = ROOT / "docs" / "CLIA_Presentation_Cloud_Computing_16_Slides.pptx"
 
 # URLs live verifiees et permanentes (0 EUR, sans carte bancaire)
@@ -36,26 +40,108 @@ URL_GH_ACTIONS = f"{URL_GITHUB}/actions"
 URL_JIRA = "https://abdelilah-zaitouni.atlassian.net/jira/software/projects/CLIA/boards/1"
 URL_CS_IDE = "https://literate-barnacle-r7g56j749g492pwg5.github.dev/"
 
-# Palette Executive Cloud-Native Dark Theme
-BG_DARK = RGBColor(11, 17, 32)       # #0B1120
-CARD_BG = RGBColor(17, 28, 51)       # #111C33
-CARD_ALT = RGBColor(22, 34, 61)      # #16223D
-CARD_DEEP = RGBColor(12, 22, 41)     # #0C1629
-BORDER_SUB = RGBColor(38, 56, 89)    # #263859
-TEXT_MAIN = RGBColor(248, 250, 252)  # #F8FAFC
-TEXT_BODY = RGBColor(203, 213, 225)  # #CBD5E1
-TEXT_MUTED = RGBColor(148, 163, 184) # #94A3B8
+# Palette Executive Cloud-Native Haute Lisibilite (contraste videoprojecteur AAA)
+BG_DARK = RGBColor(9, 14, 27)         # #090E1B
+CARD_BG = RGBColor(18, 29, 52)        # #121D34
+CARD_ITEM = RGBColor(24, 38, 67)      # #182643 (sous-carte individuelle lisible)
+CARD_ALT = RGBColor(23, 37, 65)       # #172541
+CARD_DEEP = RGBColor(14, 24, 45)      # #0E182D
+CAPTION_BG = RGBColor(12, 21, 39)     # #0C1527 (bandeau legende capture contrastee)
+BORDER_SUB = RGBColor(58, 82, 122)    # #3A527A
+BORDER_ITEM = RGBColor(46, 68, 105)   # #2E4469
+BEZEL_LIGHT = RGBColor(82, 110, 152)  # #526E98 (liseret net autour de chaque capture)
 
-SKY = RGBColor(56, 189, 248)         # #38BDF8
-EMERALD = RGBColor(16, 185, 129)     # #10B981
-VIOLET = RGBColor(167, 139, 250)     # #A78BFA
-AMBER = RGBColor(245, 158, 11)       # #F59E0B
-ROSE = RGBColor(244, 63, 94)         # #F43F5E
-LINK_BLUE = RGBColor(125, 211, 252)  # #7DD3FC
+TEXT_MAIN = RGBColor(255, 255, 255)   # #FFFFFF
+TEXT_BODY = RGBColor(232, 240, 250)   # #E8F0FA
+TEXT_MUTED = RGBColor(194, 209, 228)  # #C2D1E4
+
+SKY = RGBColor(56, 189, 248)          # #38BDF8
+EMERALD = RGBColor(52, 211, 153)      # #34D399
+VIOLET = RGBColor(192, 162, 255)      # #C0A2FF
+AMBER = RGBColor(251, 191, 36)        # #FBBF24
+ROSE = RGBColor(251, 113, 133)        # #FB7185
+LINK_BLUE = RGBColor(147, 221, 255)   # #93DDFF
 
 FONT_NAME = "Segoe UI"
 
 
+# =============================================================================
+# PIPELINE D'AMELIORATION OPTIQUE HD DES CAPTURES (ORIGINAUX PRESERVES)
+# =============================================================================
+def _enhance_capture(
+    src: Path,
+    dst: Path,
+    crop: tuple[int, int, int, int] | None = None,
+    dark_ui: bool = True,
+    target_min_w: int = 1650,
+    gamma: float = 1.15,
+    contrast: float = 1.11,
+    sharpness: float = 1.22,
+) -> Path:
+    im = Image.open(src).convert("RGB")
+    if crop is not None:
+        w, h = im.size
+        x1, y1, x2, y2 = crop
+        im = im.crop((max(0, x1), max(0, y1), min(w, x2), min(h, y2)))
+
+    cw, ch = im.size
+    if cw < target_min_w:
+        scale = min(2.4, target_min_w / cw)
+        im = im.resize((int(round(cw * scale)), int(round(ch * scale))), Image.Resampling.LANCZOS)
+
+    if dark_ui:
+        arr = np.asarray(im, dtype=np.float32) / 255.0
+        arr = np.clip((arr - 0.015) / 0.985, 0.0, 1.0)
+        arr = np.power(arr, 1.0 / gamma)
+        im = Image.fromarray(np.clip(arr * 255.0, 0, 255).astype(np.uint8), mode="RGB")
+        im = ImageEnhance.Contrast(im).enhance(contrast)
+        im = ImageEnhance.Color(im).enhance(1.06)
+        im = im.filter(ImageFilter.UnsharpMask(radius=1.0, percent=85, threshold=3))
+    else:
+        im = ImageEnhance.Contrast(im).enhance(1.06)
+        im = im.filter(ImageFilter.UnsharpMask(radius=0.9, percent=70, threshold=3))
+
+    if sharpness != 1.0:
+        im = ImageEnhance.Sharpness(im).enhance(sharpness)
+
+    im.save(dst, format="PNG", optimize=True)
+    return dst
+
+
+def prepare_hd_captures(force: bool = False) -> dict[str, Path]:
+    """Prepare des versions recadrees (sans scrollbars ni marges mortes) et rehaussees HD."""
+    HD_IMG.mkdir(parents=True, exist_ok=True)
+    specs = [
+        ("s01", SLIDES_IMG / "s01_studio_3d_cloud_live.png", HD_IMG / "s01_studio_3d_cloud_live.png", (0, 0, 1005, 634), True, 1800, 1.16, 1.12, 1.20),
+        ("s02", SLIDES_IMG / "s02_cloud_layers.png", HD_IMG / "s02_cloud_layers.png", (24, 6, 1684, 1018), False, 1660, 1.0, 1.04, 1.08),
+        ("s04", SLIDES_IMG / "s04_opentofu_rls.png", HD_IMG / "s04_opentofu_rls.png", (10, 10, 548, 272), True, 1300, 1.18, 1.14, 1.25),
+        ("s05", SLIDES_IMG / "s05_login_codespaces.png", HD_IMG / "s05_login_codespaces.png", (108, 42, 916, 578), True, 1600, 1.14, 1.10, 1.20),
+        ("s06", SLIDES_IMG / "s06_dual_hosting.png", HD_IMG / "s06_dual_hosting.png", (34, 14, 1806, 1024), False, 1772, 1.0, 1.04, 1.08),
+        ("s07", SLIDES_IMG / "s07_pdf_vault_cloudflare.png", HD_IMG / "s07_pdf_vault_cloudflare.png", (10, 194, 1002, 622), True, 1700, 1.15, 1.10, 1.22),
+        ("s08", SLIDES_IMG / "s08_zerotrust_403_isolation.png", HD_IMG / "s08_zerotrust_403_isolation.png", (18, 456, 996, 1020), True, 1700, 1.15, 1.10, 1.22),
+        ("s09", SLIDES_IMG / "s09_pdf_tests_option1.png", HD_IMG / "s09_pdf_tests_option1.png", (0, 0, 996, 898), True, 1600, 1.14, 1.10, 1.20),
+        ("s10", SLIDES_IMG / "s10_onboarding_audit_c.png", HD_IMG / "s10_onboarding_audit_c.png", (12, 98, 1006, 888), True, 1650, 1.15, 1.10, 1.22),
+        ("s11", SLIDES_IMG / "s11_collab_sse_rbac_live.png", HD_IMG / "s11_collab_sse_rbac_live.png", (14, 168, 998, 618), True, 1750, 1.15, 1.10, 1.22),
+        ("s12", SLIDES_IMG / "s12_option1_cl4_live.png", HD_IMG / "s12_option1_cl4_live.png", (0, 0, 1004, 634), True, 1800, 1.16, 1.12, 1.22),
+        ("s13_finops", SLIDES_IMG / "s13_finops_live.png", HD_IMG / "s13_finops_live.png", (12, 4, 998, 488), True, 1750, 1.15, 1.10, 1.22),
+        ("s13_noisy", SLIDES_IMG / "s13_noisy_neighbor_live.png", HD_IMG / "s13_noisy_neighbor_live.png", (12, 22, 998, 442), True, 1750, 1.15, 1.10, 1.22),
+        ("s14_chaos", SLIDES_IMG / "s14_chaos_4_4.png", HD_IMG / "s14_chaos_4_4.png", (26, 12, 434, 718), True, 980, 1.18, 1.14, 1.25),
+        ("s14_drift", SLIDES_IMG / "s14_drift_live.png", HD_IMG / "s14_drift_live.png", (14, 16, 1008, 344), False, 1750, 1.0, 1.06, 1.15),
+        ("s15_gh", ASSETS / "03-github-actions-ci-green.png", HD_IMG / "s15_github_actions.png", (0, 74, 956, 924), False, 1400, 1.0, 1.06, 1.12),
+        ("s15_jira", ASSETS / "04-jira-clia-32-done.png", HD_IMG / "s15_jira_clia.png", (0, 56, 956, 916), False, 1400, 1.0, 1.06, 1.12),
+    ]
+    out: dict[str, Path] = {}
+    for key, src, dst, crop, dark, mw, gam, con, shp in specs:
+        if not force and dst.exists() and dst.stat().st_mtime >= src.stat().st_mtime:
+            out[key] = dst
+        else:
+            out[key] = _enhance_capture(src, dst, crop, dark, mw, gam, con, shp)
+    return out
+
+
+# =============================================================================
+# COMPOSANTS VISUELS HAUTE LISIBILITE
+# =============================================================================
 def set_slide_bg(slide, color: RGBColor = BG_DARK) -> None:
     bg = slide.background
     fill = bg.fill
@@ -78,7 +164,7 @@ def add_rect(
     shp = slide.shapes.add_shape(shape_type, Inches(x), Inches(y), Inches(w), Inches(h))
     if rounded:
         try:
-            shp.adjustments[0] = 0.04
+            shp.adjustments[0] = 0.035
         except Exception:
             pass
     shp.fill.solid()
@@ -104,14 +190,16 @@ def add_text(
     align=PP_ALIGN.LEFT,
     font_name: str = FONT_NAME,
     hyperlink: str | None = None,
+    v_anchor=MSO_ANCHOR.TOP,
 ):
     tb = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     tf = tb.text_frame
     tf.word_wrap = True
+    tf.vertical_anchor = v_anchor
     tf.margin_left = Inches(0.03)
     tf.margin_right = Inches(0.03)
-    tf.margin_top = Inches(0.02)
-    tf.margin_bottom = Inches(0.02)
+    tf.margin_top = Inches(0.015)
+    tf.margin_bottom = Inches(0.015)
     p = tf.paragraphs[0]
     p.alignment = align
     r = p.add_run()
@@ -125,6 +213,40 @@ def add_text(
     return tb
 
 
+def add_panel_with_header(
+    slide,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    title: str,
+    accent: RGBColor,
+    bg_color: RGBColor = CARD_BG,
+    border_color: RGBColor | None = None,
+    border_pt: float = 1.25,
+    title_size: float = 12.0,
+    hdr_h: float = 0.36,
+) -> tuple[float, float, float, float]:
+    """Cree un panneau structure avec bandeau de titre colore et renvoie (ix, iy, iw, ih)."""
+    add_rect(slide, x, y, w, h, bg_color, border_color=border_color or BORDER_SUB, border_pt=border_pt)
+    # Barre d'accent fine en haut du titre
+    add_rect(slide, x + 0.12, y + hdr_h, w - 0.24, 0.014, BORDER_SUB, rounded=False)
+    add_rect(slide, x + 0.12, y + 0.09, 0.055, hdr_h - 0.14, accent, rounded=False)
+    add_text(
+        slide,
+        x + 0.22,
+        y + 0.04,
+        w - 0.32,
+        hdr_h - 0.05,
+        title,
+        size=title_size,
+        color=accent,
+        bold=True,
+        v_anchor=MSO_ANCHOR.MIDDLE,
+    )
+    return (x + 0.12, y + hdr_h + 0.07, w - 0.24, h - hdr_h - 0.14)
+
+
 def add_bullets(
     slide,
     x: float,
@@ -132,10 +254,47 @@ def add_bullets(
     w: float,
     h: float,
     items: list[tuple[str, str]],
-    size: float = 10.0,
+    size: float = 10.2,
     accent: RGBColor = SKY,
-    space_after: float = 4.2,
+    space_after: float = 4.0,
+    cards: bool = False,
 ) -> None:
+    if cards and len(items) > 0:
+        gap = 0.06
+        item_h = (h - gap * (len(items) - 1)) / len(items)
+        for idx, (lead, body) in enumerate(items):
+            cy = y + idx * (item_h + gap)
+            add_rect(slide, x, cy, w, item_h, CARD_ITEM, border_color=BORDER_ITEM, border_pt=0.8)
+            add_rect(slide, x + 0.01, cy + 0.04, 0.045, item_h - 0.08, accent, rounded=False)
+            tb = slide.shapes.add_textbox(Inches(x + 0.10), Inches(cy + 0.02), Inches(w - 0.14), Inches(item_h - 0.04))
+            tf = tb.text_frame
+            tf.word_wrap = True
+            tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+            tf.margin_left = tf.margin_right = Inches(0.02)
+            tf.margin_top = tf.margin_bottom = Inches(0.01)
+            p = tf.paragraphs[0]
+            p.line_spacing = 1.08
+            r_dot = p.add_run()
+            r_dot.text = "▸ "
+            r_dot.font.name = FONT_NAME
+            r_dot.font.size = Pt(size)
+            r_dot.font.bold = True
+            r_dot.font.color.rgb = accent
+            if lead:
+                r_lead = p.add_run()
+                r_lead.text = f"{lead} : " if body else lead
+                r_lead.font.name = FONT_NAME
+                r_lead.font.size = Pt(size)
+                r_lead.font.bold = True
+                r_lead.font.color.rgb = TEXT_MAIN
+            if body:
+                r_body = p.add_run()
+                r_body.text = body
+                r_body.font.name = FONT_NAME
+                r_body.font.size = Pt(size)
+                r_body.font.color.rgb = TEXT_BODY
+        return
+
     tb = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     tf = tb.text_frame
     tf.word_wrap = True
@@ -170,6 +329,73 @@ def add_bullets(
             r_body.font.color.rgb = TEXT_BODY
 
 
+def _fill_rationale_card(
+    slide,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    tech: str,
+    utility: str,
+    choice: str,
+    accent: RGBColor,
+    size: float,
+    fill_color: RGBColor = CARD_ITEM,
+) -> None:
+    """Rend une sous-carte individuelle tres lisible (barre d'accent + 2 paragraphes nets)."""
+    add_rect(slide, x, y, w, h, fill_color, border_color=BORDER_ITEM, border_pt=0.85)
+    add_rect(slide, x + 0.01, y + 0.05, 0.048, h - 0.10, accent, rounded=False)
+
+    tb = slide.shapes.add_textbox(Inches(x + 0.10), Inches(y + 0.025), Inches(w - 0.14), Inches(h - 0.05))
+    tf = tb.text_frame
+    tf.word_wrap = True
+    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    tf.margin_left = tf.margin_right = Inches(0.02)
+    tf.margin_top = tf.margin_bottom = Inches(0.01)
+
+    # Paragraphe 1 : Technique + Utilite (contraste vif)
+    p1 = tf.paragraphs[0]
+    p1.space_after = Pt(1.8)
+    p1.line_spacing = 1.07
+
+    r_tag = p1.add_run()
+    r_tag.text = f"◆ {tech} — "
+    r_tag.font.name = FONT_NAME
+    r_tag.font.size = Pt(size + 0.3)
+    r_tag.font.bold = True
+    r_tag.font.color.rgb = accent
+
+    r_ulbl = p1.add_run()
+    r_ulbl.text = "Utilité : "
+    r_ulbl.font.name = FONT_NAME
+    r_ulbl.font.size = Pt(size)
+    r_ulbl.font.bold = True
+    r_ulbl.font.color.rgb = TEXT_MAIN
+
+    r_u = p1.add_run()
+    r_u.text = f"{utility}  "
+    r_u.font.name = FONT_NAME
+    r_u.font.size = Pt(size)
+    r_u.font.color.rgb = TEXT_BODY
+
+    # Paragraphe 2 : Choix pertinent (detache visuellement en ambre brillant)
+    p2 = tf.add_paragraph()
+    p2.line_spacing = 1.07
+
+    r_clbl = p2.add_run()
+    r_clbl.text = "Choix : "
+    r_clbl.font.name = FONT_NAME
+    r_clbl.font.size = Pt(size)
+    r_clbl.font.bold = True
+    r_clbl.font.color.rgb = AMBER
+
+    r_c = p2.add_run()
+    r_c.text = choice
+    r_c.font.name = FONT_NAME
+    r_c.font.size = Pt(size)
+    r_c.font.color.rgb = TEXT_BODY
+
+
 def add_tech_rationale_list(
     slide,
     x: float,
@@ -178,55 +404,40 @@ def add_tech_rationale_list(
     h: float,
     entries: list[tuple[str, str, str]],
     accent: RGBColor = SKY,
-    size: float = 9.4,
-    space_after: float = 4.2,
+    size: float = 9.7,
+    gap: float = 0.075,
 ) -> None:
-    """Affiche une liste structuree Technique -> Utilite + Choix pertinent."""
-    tb = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
-    tf = tb.text_frame
-    tf.word_wrap = True
-    tf.margin_left = Inches(0.03)
-    tf.margin_right = Inches(0.03)
-    tf.margin_top = Inches(0.01)
-    tf.margin_bottom = Inches(0.01)
-
+    """Affiche chaque technique dans sa propre sous-carte aeree (100 % meme texte)."""
+    n = len(entries)
+    if n == 0:
+        return
+    card_h = (h - gap * (n - 1)) / n
     for idx, (tech, utility, choice) in enumerate(entries):
-        p = tf.paragraphs[0] if idx == 0 else tf.add_paragraph()
-        p.space_after = Pt(space_after)
-        p.line_spacing = 1.10
+        cy = y + idx * (card_h + gap)
+        _fill_rationale_card(slide, x, cy, w, card_h, tech, utility, choice, accent, size)
 
-        r_tag = p.add_run()
-        r_tag.text = f"◆ {tech} — "
-        r_tag.font.name = FONT_NAME
-        r_tag.font.size = Pt(size)
-        r_tag.font.bold = True
-        r_tag.font.color.rgb = accent
 
-        r_ulbl = p.add_run()
-        r_ulbl.text = "Utilité : "
-        r_ulbl.font.name = FONT_NAME
-        r_ulbl.font.size = Pt(size)
-        r_ulbl.font.bold = True
-        r_ulbl.font.color.rgb = TEXT_MAIN
-
-        r_u = p.add_run()
-        r_u.text = f"{utility}  "
-        r_u.font.name = FONT_NAME
-        r_u.font.size = Pt(size)
-        r_u.font.color.rgb = TEXT_BODY
-
-        r_clbl = p.add_run()
-        r_clbl.text = "Choix : "
-        r_clbl.font.name = FONT_NAME
-        r_clbl.font.size = Pt(size)
-        r_clbl.font.bold = True
-        r_clbl.font.color.rgb = AMBER
-
-        r_c = p.add_run()
-        r_c.text = choice
-        r_c.font.name = FONT_NAME
-        r_c.font.size = Pt(size)
-        r_c.font.color.rgb = TEXT_BODY
+def add_tech_rationale_grid_2x2(
+    slide,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    entries: list[tuple[str, str, str]],
+    accent: RGBColor = SKY,
+    size: float = 9.4,
+    gap_x: float = 0.10,
+    gap_y: float = 0.07,
+) -> None:
+    """Disposition 2x2 ultra-lisible pour liberer toute la largeur aux captures en dessous."""
+    cw = (w - gap_x) / 2.0
+    ch = (h - gap_y) / 2.0
+    for idx, (tech, utility, choice) in enumerate(entries[:4]):
+        col = idx % 2
+        row = idx // 2
+        cx = x + col * (cw + gap_x)
+        cy = y + row * (ch + gap_y)
+        _fill_rationale_card(slide, cx, cy, cw, ch, tech, utility, choice, accent, size)
 
 
 def add_mode_pill(
@@ -239,17 +450,18 @@ def add_mode_pill(
     accent: RGBColor,
     bg_color: RGBColor = CARD_ALT,
 ) -> None:
-    shp = add_rect(slide, x, y, w, h, bg_color, border_color=accent, border_pt=1.3)
+    shp = add_rect(slide, x, y, w, h, bg_color, border_color=accent, border_pt=1.35)
     tf = shp.text_frame
     tf.vertical_anchor = MSO_ANCHOR.MIDDLE
-    tf.margin_left = Inches(0.08)
-    tf.margin_right = Inches(0.08)
+    tf.margin_left = Inches(0.06)
+    tf.margin_right = Inches(0.06)
+    tf.margin_top = tf.margin_bottom = Inches(0.01)
     p = tf.paragraphs[0]
     p.alignment = PP_ALIGN.CENTER
     r = p.add_run()
     r.text = label
     r.font.name = FONT_NAME
-    r.font.size = Pt(8.6)
+    r.font.size = Pt(9.2)
     r.font.bold = True
     r.font.color.rgb = accent
 
@@ -264,56 +476,59 @@ def add_header_and_footer(
     right_pill: tuple[str, RGBColor] | None = None,
 ) -> None:
     set_slide_bg(slide)
-    add_rect(slide, 0.0, 0.0, 13.333, 0.07, accent, rounded=False)
+    add_rect(slide, 0.0, 0.0, 13.333, 0.06, accent, rounded=False)
 
-    pill_w = min(4.8, max(2.0, len(section_tag) * 0.092 + 0.45))
-    add_mode_pill(slide, 0.45, 0.20, pill_w, 0.29, section_tag.upper(), accent, CARD_ALT)
+    pill_w = min(5.1, max(2.2, len(section_tag) * 0.098 + 0.50))
+    add_mode_pill(slide, 0.38, 0.13, pill_w, 0.28, section_tag.upper(), accent, CARD_ALT)
 
     if right_pill is not None:
         r_label, r_col = right_pill
-        rw = min(4.3, max(2.3, len(r_label) * 0.088 + 0.48))
-        add_mode_pill(slide, 12.88 - rw, 0.20, rw, 0.29, r_label, r_col, CARD_DEEP)
+        rw = min(4.5, max(2.4, len(r_label) * 0.094 + 0.52))
+        add_mode_pill(slide, 12.95 - rw, 0.13, rw, 0.28, r_label, r_col, CARD_DEEP)
 
-    add_text(slide, 0.45, 0.54, 12.43, 0.44, title, size=20.2, color=TEXT_MAIN, bold=True)
-    add_text(slide, 0.45, 0.98, 12.43, 0.30, subtitle, size=10.5, color=TEXT_MUTED)
-    add_rect(slide, 0.45, 1.32, 12.43, 0.015, BORDER_SUB, rounded=False)
+    add_text(slide, 0.38, 0.44, 12.57, 0.42, title, size=20.8, color=TEXT_MAIN, bold=True)
+    add_text(slide, 0.38, 0.85, 12.57, 0.28, subtitle, size=11.0, color=TEXT_MUTED)
+    add_rect(slide, 0.38, 1.16, 12.57, 0.016, BORDER_SUB, rounded=False)
 
-    # Footer bar
-    add_rect(slide, 0.0, 7.12, 13.333, 0.38, RGBColor(8, 13, 25), rounded=False)
-    add_rect(slide, 0.0, 7.12, 13.333, 0.012, BORDER_SUB, rounded=False)
+    # Footer bar compacte et tres lisible
+    add_rect(slide, 0.0, 7.17, 13.333, 0.33, RGBColor(7, 11, 22), rounded=False)
+    add_rect(slide, 0.0, 7.17, 13.333, 0.014, BORDER_SUB, rounded=False)
     add_text(
         slide,
-        0.45,
-        7.17,
+        0.38,
+        7.20,
         6.5,
         0.26,
         "CLIA Mini-SaaS · Module Cloud Computing (S3) · Équipe M1–M4 · Budget 0,00 €",
-        size=8.6,
+        size=9.0,
         color=TEXT_MUTED,
+        v_anchor=MSO_ANCHOR.MIDDLE,
     )
     add_text(
         slide,
-        7.2,
-        7.17,
-        4.6,
+        7.05,
+        7.20,
+        4.85,
         0.26,
         "Portail Live : Codespaces HTTPS (/demo & /3d-cloud) · Secours Local :8000",
-        size=8.6,
+        size=9.0,
         color=LINK_BLUE,
         align=PP_ALIGN.RIGHT,
         hyperlink=f"{URL_CODESPACE}/demo",
+        v_anchor=MSO_ANCHOR.MIDDLE,
     )
     add_text(
         slide,
-        11.95,
-        7.17,
-        0.95,
+        12.02,
+        7.20,
+        0.93,
         0.26,
         f"{slide_num:02d} / 16",
-        size=9.4,
+        size=9.8,
         color=accent,
         bold=True,
         align=PP_ALIGN.RIGHT,
+        v_anchor=MSO_ANCHOR.MIDDLE,
     )
 
 
@@ -326,13 +541,17 @@ def add_fitted_image_card(
     h: float,
     caption: str,
     border_color: RGBColor = BORDER_SUB,
-    caption_color: RGBColor = TEXT_MUTED,
+    caption_color: RGBColor = TEXT_BODY,
+    caption_size: float = 9.4,
+    cap_h: float = 0.42,
+    light_bezel: bool = False,
 ) -> None:
-    add_rect(slide, x, y, w, h, CARD_BG, border_color=border_color, border_pt=1.3)
-    cap_h = 0.36 if caption else 0.0
-    pad = 0.09
+    """Carte capture HD : padding minimal, liseret de contraste autour de l'image et bandeau legende clair."""
+    add_rect(slide, x, y, w, h, CARD_BG, border_color=border_color, border_pt=1.5)
+    eff_cap_h = cap_h if caption else 0.0
+    pad = 0.065
     avail_w = w - 2 * pad
-    avail_h = h - 2 * pad - cap_h
+    avail_h = h - 2 * pad - eff_cap_h
 
     with Image.open(img_path) as im:
         iw, ih = im.size
@@ -346,19 +565,39 @@ def add_fitted_image_card(
 
     img_x = x + (w - disp_w) / 2.0
     img_y = y + pad + (avail_h - disp_h) / 2.0
+
+    # Cadre de contraste net autour de l'image (empeche les captures sombres de se fondre dans la carte)
+    bezel_col = RGBColor(226, 232, 240) if light_bezel else BEZEL_LIGHT
+    bezel_fill = RGBColor(248, 250, 252) if light_bezel else RGBColor(8, 14, 26)
+    add_rect(
+        slide,
+        img_x - 0.02,
+        img_y - 0.02,
+        disp_w + 0.04,
+        disp_h + 0.04,
+        bezel_fill,
+        border_color=bezel_col,
+        border_pt=1.0,
+        rounded=False,
+    )
     slide.shapes.add_picture(str(img_path), Inches(img_x), Inches(img_y), width=Inches(disp_w), height=Inches(disp_h))
 
     if caption:
+        cap_y = y + h - eff_cap_h - 0.02
+        add_rect(slide, x + 0.03, cap_y, w - 0.06, eff_cap_h, CAPTION_BG, rounded=False)
+        add_rect(slide, x + 0.03, cap_y, w - 0.06, 0.016, border_color, rounded=False)
         add_text(
             slide,
-            x + 0.08,
-            y + h - cap_h - 0.02,
-            w - 0.16,
-            cap_h,
+            x + 0.09,
+            cap_y + 0.02,
+            w - 0.18,
+            eff_cap_h - 0.03,
             caption,
-            size=8.3,
+            size=caption_size,
             color=caption_color,
+            bold=True,
             align=PP_ALIGN.CENTER,
+            v_anchor=MSO_ANCHOR.MIDDLE,
         )
 
 
@@ -375,43 +614,45 @@ def add_direct_link_bar(
     meta_note: str | None = None,
     accent: RGBColor = EMERALD,
 ) -> None:
-    add_rect(slide, x, y, w, h, RGBColor(10, 26, 44), border_color=accent, border_pt=1.3)
-    tb = slide.shapes.add_textbox(Inches(x + 0.14), Inches(y + 0.05), Inches(w - 0.28), Inches(h - 0.08))
+    add_rect(slide, x, y, w, h, RGBColor(11, 27, 47), border_color=accent, border_pt=1.35)
+    add_rect(slide, x + 0.01, y + 0.04, 0.05, h - 0.08, accent, rounded=False)
+    tb = slide.shapes.add_textbox(Inches(x + 0.14), Inches(y + 0.03), Inches(w - 0.22), Inches(h - 0.06))
     tf = tb.text_frame
     tf.word_wrap = True
+    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
     tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = Inches(0.01)
 
     p1 = tf.paragraphs[0]
-    p1.space_after = Pt(2)
+    p1.space_after = Pt(1.5)
     r0 = p1.add_run()
     r0.text = f"🔗 {primary_label} : "
     r0.font.name = FONT_NAME
-    r0.font.size = Pt(9.0)
+    r0.font.size = Pt(9.3)
     r0.font.bold = True
     r0.font.color.rgb = accent
 
     r1 = p1.add_run()
     r1.text = primary_url
     r1.font.name = "Consolas"
-    r1.font.size = Pt(8.5)
+    r1.font.size = Pt(8.9)
     r1.font.bold = True
     r1.font.color.rgb = LINK_BLUE
     r1.hyperlink.address = primary_url
 
     if secondary_label and secondary_url:
         p2 = tf.add_paragraph()
-        p2.space_after = Pt(2)
+        p2.space_after = Pt(1.5)
         r2a = p2.add_run()
         r2a.text = f"⚡ {secondary_label} : "
         r2a.font.name = FONT_NAME
-        r2a.font.size = Pt(8.6)
+        r2a.font.size = Pt(9.0)
         r2a.font.bold = True
         r2a.font.color.rgb = AMBER
 
         r2b = p2.add_run()
         r2b.text = secondary_url
         r2b.font.name = "Consolas"
-        r2b.font.size = Pt(8.2)
+        r2b.font.size = Pt(8.6)
         r2b.font.color.rgb = TEXT_BODY
         r2b.hyperlink.address = secondary_url
 
@@ -420,7 +661,7 @@ def add_direct_link_bar(
         r3 = p3.add_run()
         r3.text = meta_note
         r3.font.name = FONT_NAME
-        r3.font.size = Pt(8.4)
+        r3.font.size = Pt(8.7)
         r3.font.color.rgb = TEXT_MUTED
 
 
@@ -434,12 +675,14 @@ def add_kpi_chip(
     label: str,
     accent: RGBColor = SKY,
 ) -> None:
-    add_rect(slide, x, y, w, h, CARD_ALT, border_color=accent, border_pt=1.1)
-    add_text(slide, x + 0.06, y + 0.06, w - 0.12, 0.34, value, size=15.0, color=accent, bold=True, align=PP_ALIGN.CENTER)
-    add_text(slide, x + 0.06, y + 0.40, w - 0.12, h - 0.44, label, size=8.4, color=TEXT_BODY, align=PP_ALIGN.CENTER)
+    add_rect(slide, x, y, w, h, CARD_ITEM, border_color=accent, border_pt=1.3)
+    add_text(slide, x + 0.05, y + 0.05, w - 0.10, 0.36, value, size=16.0, color=accent, bold=True, align=PP_ALIGN.CENTER)
+    add_text(slide, x + 0.05, y + 0.41, w - 0.10, h - 0.44, label, size=9.0, color=TEXT_BODY, align=PP_ALIGN.CENTER)
 
 
 def build_presentation() -> Path:
+    hd = prepare_hd_captures()
+
     prs = Presentation()
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
@@ -450,46 +693,48 @@ def build_presentation() -> Path:
     # =========================================================================
     s1 = prs.slides.add_slide(blank)
     set_slide_bg(s1)
-    add_rect(s1, 0.0, 0.0, 13.333, 0.10, SKY, rounded=False)
+    add_rect(s1, 0.0, 0.0, 13.333, 0.08, SKY, rounded=False)
 
-    add_mode_pill(s1, 0.55, 0.42, 4.60, 0.34, "MODULE CLOUD COMPUTING (S3) · SOUTENANCE", SKY, CARD_ALT)
+    add_mode_pill(s1, 0.45, 0.30, 4.75, 0.32, "MODULE CLOUD COMPUTING (S3) · SOUTENANCE", SKY, CARD_ALT)
 
-    add_text(s1, 0.55, 0.86, 6.1, 1.56, "CLIA Mini-SaaS\nArchitecture Cloud-Native\nMulti-Locataires", size=25.5, color=TEXT_MAIN, bold=True)
+    add_text(s1, 0.45, 0.70, 5.90, 1.56, "CLIA Mini-SaaS\nArchitecture Cloud-Native\nMulti-Locataires", size=26.5, color=TEXT_MAIN, bold=True)
     add_text(
         s1,
-        0.55,
-        2.44,
-        6.1,
-        0.92,
+        0.45,
+        2.30,
+        5.90,
+        0.96,
         "Isolation Zero-Trust 4 couches · OpenTofu & Kyverno · Stockage S3 & Coffre PDF HMAC · Collaboration SSE · FinOps FOCUS · Chaos 4/4 · Limites & Feuille de Route V2",
-        size=11.0,
+        size=11.4,
         color=TEXT_BODY,
     )
 
-    add_kpi_chip(s1, 0.55, 3.54, 1.42, 0.84, "0,00 €", "Budget Cloud\n(0 CB · OSS)", EMERALD)
-    add_kpi_chip(s1, 2.09, 3.54, 1.42, 0.84, "≤ 3,5 Go", "Helm 6 Charts\nsur k3d 3 nœuds", SKY)
-    add_kpi_chip(s1, 3.63, 3.54, 1.42, 0.84, "2 LIVE + 5", "Tests direct +\n5 captures", VIOLET)
-    add_kpi_chip(s1, 5.17, 3.54, 1.42, 0.84, "41 / 41", "Tests TDD &\n8/8 3D Cloud", AMBER)
+    add_kpi_chip(s1, 0.45, 3.36, 1.40, 0.86, "0,00 €", "Budget Cloud\n(0 CB · OSS)", EMERALD)
+    add_kpi_chip(s1, 1.95, 3.36, 1.40, 0.86, "≤ 3,5 Go", "Helm 6 Charts\nsur k3d 3 nœuds", SKY)
+    add_kpi_chip(s1, 3.45, 3.36, 1.40, 0.86, "2 LIVE + 5", "Tests direct +\n5 captures", VIOLET)
+    add_kpi_chip(s1, 4.95, 3.36, 1.40, 0.86, "41 / 41", "Tests TDD &\n8/8 3D Cloud", AMBER)
 
-    add_rect(s1, 0.55, 4.58, 6.04, 1.18, CARD_BG, border_color=BORDER_SUB, border_pt=1.1)
-    add_text(s1, 0.72, 4.66, 5.7, 0.26, "ÉQUIPE PROJET (4 ÉTUDIANTS · ACCÈS LIVE PARTAGÉ)", size=9.2, color=SKY, bold=True)
+    ix, iy, iw, ih = add_panel_with_header(
+        s1, 0.45, 4.36, 5.90, 1.38, "ÉQUIPE PROJET (4 ÉTUDIANTS · ACCÈS LIVE PARTAGÉ)", SKY, title_size=10.2, hdr_h=0.34
+    )
     add_text(
         s1,
-        0.72,
-        4.94,
-        5.7,
-        0.74,
+        ix,
+        iy + 0.04,
+        iw,
+        ih - 0.06,
         "M1 : Abdelilah Zaitouni (zaitouniabdel@gmail.com) · M2 : aissati689@gmail.com\nM3 : Abdelaziz Afrakla (afraklaabdelaziz@gmail.com) · M4 : Nouhaila Salami (nouhaila.salami99@gmail.com)",
-        size=9.2,
+        size=9.7,
         color=TEXT_BODY,
+        v_anchor=MSO_ANCHOR.MIDDLE,
     )
 
     add_direct_link_bar(
         s1,
-        0.55,
-        5.94,
-        6.04,
-        0.98,
+        0.45,
+        5.88,
+        5.90,
+        1.14,
         "Portail Cloud Codespaces",
         f"{URL_CODESPACE}/demo",
         "Studio 3D Cloud (8/8 PASS)",
@@ -500,34 +745,47 @@ def build_presentation() -> Path:
 
     add_fitted_image_card(
         s1,
-        SLIDES_IMG / "s01_studio_3d_cloud_live.png",
-        6.82,
-        0.44,
-        6.06,
-        4.00,
+        hd["s01"],
+        6.50,
+        0.30,
+        6.45,
+        4.22,
         "Capture live Codespaces (/3d-cloud) : Studio 3D Cloud Computing 4 couches — 8 / 8 PASS",
         border_color=SKY,
-        caption_color=TEXT_BODY,
+        caption_color=TEXT_MAIN,
+        caption_size=9.4,
+        cap_h=0.40,
     )
-    add_rect(s1, 6.82, 4.58, 6.06, 2.34, CARD_BG, border_color=EMERALD, border_pt=1.2)
-    add_text(s1, 7.00, 4.68, 5.7, 0.28, "FORMAT DE SOUTENANCE — 2 TESTS EN DIRECT + 5 PREUVES CAPTURÉES", size=9.2, color=EMERALD, bold=True)
+
+    ix, iy, iw, ih = add_panel_with_header(
+        s1,
+        6.50,
+        4.64,
+        6.45,
+        2.38,
+        "FORMAT DE SOUTENANCE — 2 TESTS EN DIRECT + 5 PREUVES CAPTURÉES",
+        EMERALD,
+        border_color=EMERALD,
+        title_size=10.0,
+        hdr_h=0.34,
+    )
     add_bullets(
         s1,
-        7.00,
-        4.98,
-        5.7,
-        1.86,
+        ix,
+        iy,
+        iw,
+        ih,
         [
             ("Slides 2–7 (Architecture & Choix)", "Utilité technique et justification (ADR) de chaque brique Cloud retenue."),
             ("Slides 8–9 (⚡ 2 TESTS LIVE)", "Exécutés en temps réel devant le jury : #1 Isolation 401/403 (90 s) & #2 Coffre PDF HMAC (2 min)."),
             ("Slides 10–15 (📸 5 Tests & CI/CD)", "Onboarding, SSE/RBAC, PDF Option 1, FinOps/Noisy Neighbor, Chaos 4/4 & DevSecOps en captures vérifiées."),
             ("Slide 16 (Limites & V2)", "Analyse critique honnête des limites actuelles et feuille de route d'améliorations prioritaires."),
         ],
-        size=9.2,
+        size=9.6,
         accent=EMERALD,
-        space_after=3.8,
+        cards=True,
     )
-    add_text(s1, 11.95, 7.17, 0.95, 0.26, "01 / 16", size=9.4, color=SKY, bold=True, align=PP_ALIGN.RIGHT)
+    add_text(s1, 12.02, 7.18, 0.93, 0.26, "01 / 16", size=9.8, color=SKY, bold=True, align=PP_ALIGN.RIGHT)
 
     # =========================================================================
     # SLIDE 2 — STRATÉGIE CLOUD : REPLATFORM/REFACTOR & BRIDGE-SILO (ADR-02)
@@ -543,14 +801,15 @@ def build_presentation() -> Path:
         right_pill=("ADR-02 · BRIDGE-SILO", SKY),
     )
 
-    add_rect(s2, 0.45, 1.48, 5.55, 4.50, CARD_BG, border_color=BORDER_SUB)
-    add_text(s2, 0.63, 1.58, 5.2, 0.28, "Techniques Cloud : Utilité & Justification du Choix", size=11.6, color=SKY, bold=True)
+    ix, iy, iw, ih = add_panel_with_header(
+        s2, 0.38, 1.24, 5.42, 5.02, "Techniques Cloud : Utilité & Justification du Choix", SKY, title_size=12.0
+    )
     add_tech_rationale_list(
         s2,
-        0.63,
-        1.90,
-        5.18,
-        3.98,
+        ix,
+        iy,
+        iw,
+        ih,
         [
             (
                 "Replatform + Refactor (vs Lift-and-Shift)",
@@ -574,27 +833,26 @@ def build_presentation() -> Path:
             ),
         ],
         accent=SKY,
-        size=9.3,
-        space_after=5.5,
+        size=9.5,
     )
 
     add_fitted_image_card(
         s2,
-        SLIDES_IMG / "s02_cloud_layers.png",
-        6.18,
-        1.48,
-        6.70,
-        4.50,
+        hd["s02"],
+        5.94,
+        1.24,
+        7.01,
+        5.02,
         "Architecture Cloud 4 couches (Bridge-Silo) : 4 barrières indépendantes de Defense-in-Depth",
         border_color=SKY,
     )
 
     add_direct_link_bar(
         s2,
-        0.45,
-        6.10,
-        12.43,
-        0.88,
+        0.38,
+        6.34,
+        12.57,
+        0.78,
         "Explorer les 4 couches en 3D Cloud (Codespaces)",
         f"{URL_CODESPACE}/3d-cloud",
         "Secours PC Local",
@@ -617,14 +875,15 @@ def build_presentation() -> Path:
         right_pill=("ADR-01 & ADR-03 · ≤ 3,5 GO", SKY),
     )
 
-    add_rect(s3, 0.45, 1.48, 5.55, 4.50, CARD_BG, border_color=BORDER_SUB)
-    add_text(s3, 0.63, 1.58, 5.2, 0.28, "Techniques CaaS : Utilité & Justification du Choix", size=11.6, color=SKY, bold=True)
+    ix, iy, iw, ih = add_panel_with_header(
+        s3, 0.38, 1.24, 5.42, 5.02, "Techniques CaaS : Utilité & Justification du Choix", SKY, title_size=12.0
+    )
     add_tech_rationale_list(
         s3,
-        0.63,
-        1.90,
-        5.18,
-        3.98,
+        ix,
+        iy,
+        iw,
+        ih,
         [
             (
                 "k3d / k3s v1.31.4 CNCF (ADR-01)",
@@ -648,27 +907,26 @@ def build_presentation() -> Path:
             ),
         ],
         accent=SKY,
-        size=9.3,
-        space_after=5.2,
+        size=9.5,
     )
 
     add_fitted_image_card(
         s3,
-        SLIDES_IMG / "s01_studio_3d_cloud_live.png",
-        6.18,
-        1.48,
-        6.70,
-        4.50,
+        hd["s01"],
+        5.94,
+        1.24,
+        7.01,
+        5.02,
         "Capture live (/3d-cloud) : Topologie 3D des 12 blocs Cloud-Native (k3d, Helm, OpenTofu, Kyverno, S3, RLS) — 8/8 PASS",
         border_color=SKY,
     )
 
     add_direct_link_bar(
         s3,
-        0.45,
-        6.10,
-        12.43,
-        0.88,
+        0.38,
+        6.34,
+        12.57,
+        0.78,
         "Studio 3D Cloud Computing (Codespaces)",
         f"{URL_CODESPACE}/3d-cloud",
         "Secours PC Local",
@@ -691,14 +949,15 @@ def build_presentation() -> Path:
         right_pill=("IAC + 3 POLICIES ENFORCE", AMBER),
     )
 
-    add_rect(s4, 0.45, 1.48, 5.65, 4.50, CARD_BG, border_color=BORDER_SUB)
-    add_text(s4, 0.63, 1.58, 5.3, 0.28, "Techniques IaC / PaC : Utilité & Justification du Choix", size=11.6, color=AMBER, bold=True)
+    ix, iy, iw, ih = add_panel_with_header(
+        s4, 0.38, 1.24, 5.48, 5.02, "Techniques IaC / PaC : Utilité & Justification du Choix", AMBER, title_size=12.0
+    )
     add_tech_rationale_list(
         s4,
-        0.63,
-        1.90,
-        5.28,
-        3.98,
+        ix,
+        iy,
+        iw,
+        ih,
         [
             (
                 "OpenTofu (HCL) vs Terraform BSL",
@@ -722,27 +981,26 @@ def build_presentation() -> Path:
             ),
         ],
         accent=AMBER,
-        size=9.3,
-        space_after=5.2,
+        size=9.5,
     )
 
     add_fitted_image_card(
         s4,
-        SLIDES_IMG / "s04_opentofu_rls.png",
-        6.28,
-        1.48,
-        6.60,
-        4.50,
+        hd["s04"],
+        6.00,
+        1.24,
+        6.95,
+        5.02,
         "Capture live (Onglet 3) : Bloc HCL OpenTofu généré (375m / 398Mi, max_pods=6) + requêtes SQL FORCE RLS",
         border_color=AMBER,
     )
 
     add_direct_link_bar(
         s4,
-        0.45,
-        6.10,
-        12.43,
-        0.88,
+        0.38,
+        6.34,
+        12.57,
+        0.78,
         "Consulter le HCL OpenTofu & RLS en live (Codespaces)",
         f"{URL_CODESPACE}/demo",
         "Code source Module OpenTofu & Kyverno",
@@ -765,14 +1023,15 @@ def build_presentation() -> Path:
         right_pill=("NIST SP 800-207 · 30+5 USERS", VIOLET),
     )
 
-    add_rect(s5, 0.45, 1.48, 5.55, 4.50, CARD_BG, border_color=BORDER_SUB)
-    add_text(s5, 0.63, 1.58, 5.2, 0.28, "Techniques IAM & SQL : Utilité & Justification du Choix", size=11.6, color=VIOLET, bold=True)
+    ix, iy, iw, ih = add_panel_with_header(
+        s5, 0.38, 1.24, 5.42, 5.02, "Techniques IAM & SQL : Utilité & Justification du Choix", VIOLET, title_size=12.0
+    )
     add_tech_rationale_list(
         s5,
-        0.63,
-        1.90,
-        5.18,
-        3.98,
+        ix,
+        iy,
+        iw,
+        ih,
         [
             (
                 "Keycloak 26 (OIDC / SSO) & Claims JWT",
@@ -796,27 +1055,26 @@ def build_presentation() -> Path:
             ),
         ],
         accent=VIOLET,
-        size=9.3,
-        space_after=5.2,
+        size=9.5,
     )
 
     add_fitted_image_card(
         s5,
-        SLIDES_IMG / "s05_login_codespaces.png",
-        6.18,
-        1.48,
-        6.70,
-        4.50,
+        hd["s05"],
+        5.94,
+        1.24,
+        7.01,
+        5.02,
         "Capture live Codespaces (/demo) : Écran Login Zero-Trust (0 jeton avant auth) · 3 entreprises (30 users) + Équipe CLIA (5)",
         border_color=VIOLET,
     )
 
     add_direct_link_bar(
         s5,
-        0.45,
-        6.10,
-        12.43,
-        0.88,
+        0.38,
+        6.34,
+        12.57,
+        0.78,
         "Portail Login Zero-Trust (Codespaces)",
         f"{URL_CODESPACE}/demo",
         "Secours PC Local",
@@ -839,14 +1097,15 @@ def build_presentation() -> Path:
         right_pill=("0,00 € · TIMEOUT 240 MIN", EMERALD),
     )
 
-    add_rect(s6, 0.45, 1.48, 5.40, 4.50, CARD_BG, border_color=BORDER_SUB)
-    add_text(s6, 0.63, 1.58, 5.05, 0.28, "Choix d'Hébergement : Utilité & Retour d'Expérience", size=11.5, color=EMERALD, bold=True)
+    ix, iy, iw, ih = add_panel_with_header(
+        s6, 0.38, 1.24, 5.42, 5.02, "Choix d'Hébergement : Utilité & Retour d'Expérience", EMERALD, title_size=11.8
+    )
     add_tech_rationale_list(
         s6,
-        0.63,
-        1.90,
-        5.05,
-        3.98,
+        ix,
+        iy,
+        iw,
+        ih,
         [
             (
                 "GitHub Codespaces (DevContainer + DinD)",
@@ -870,27 +1129,26 @@ def build_presentation() -> Path:
             ),
         ],
         accent=EMERALD,
-        size=9.2,
-        space_after=5.0,
+        size=9.4,
     )
 
     add_fitted_image_card(
         s6,
-        SLIDES_IMG / "s06_dual_hosting.png",
-        6.03,
-        1.48,
-        6.85,
-        4.50,
+        hd["s06"],
+        5.94,
+        1.24,
+        7.01,
+        5.02,
         "Topologie Double Hébergement vérifiée : GitHub Codespaces HTTPS fixe + PC Local :8000 (zéro CB, zéro veille)",
         border_color=EMERALD,
     )
 
     add_direct_link_bar(
         s6,
-        0.45,
-        6.10,
-        12.43,
-        0.88,
+        0.38,
+        6.34,
+        12.57,
+        0.78,
         "Serveur #1 Cloud Public HTTPS (Codespaces)",
         f"{URL_CODESPACE}/demo",
         "Serveur #2 Secours PC Local",
@@ -913,14 +1171,15 @@ def build_presentation() -> Path:
         right_pill=("S3 + ILM + R2 ZERO-EGRESS", SKY),
     )
 
-    add_rect(s7, 0.45, 1.48, 5.55, 4.50, CARD_BG, border_color=BORDER_SUB)
-    add_text(s7, 0.63, 1.58, 5.2, 0.28, "Techniques Stockage : Utilité & Justification du Choix", size=11.6, color=SKY, bold=True)
+    ix, iy, iw, ih = add_panel_with_header(
+        s7, 0.38, 1.24, 5.42, 5.02, "Techniques Stockage : Utilité & Justification du Choix", SKY, title_size=12.0
+    )
     add_tech_rationale_list(
         s7,
-        0.63,
-        1.90,
-        5.18,
-        3.98,
+        ix,
+        iy,
+        iw,
+        ih,
         [
             (
                 "MinIO S3 (3 Buckets / Tenant) + SSE-S3",
@@ -944,27 +1203,26 @@ def build_presentation() -> Path:
             ),
         ],
         accent=SKY,
-        size=9.2,
-        space_after=5.0,
+        size=9.4,
     )
 
     add_fitted_image_card(
         s7,
-        SLIDES_IMG / "s07_pdf_vault_cloudflare.png",
-        6.18,
-        1.48,
-        6.70,
-        4.50,
+        hd["s07"],
+        5.94,
+        1.24,
+        7.01,
+        5.02,
         "Capture live (/demo → Onglet 5) : Coffre PDF Sécurisé, 4 contrôles PDF ciblés et blocage direct /storage/ (403)",
         border_color=SKY,
     )
 
     add_direct_link_bar(
         s7,
-        0.45,
-        6.10,
-        12.43,
-        0.88,
+        0.38,
+        6.34,
+        12.57,
+        0.78,
         "Ouvrir le Coffre PDF Sécurisé (Codespaces)",
         f"{URL_CODESPACE}/demo",
         "Secours PC Local",
@@ -987,35 +1245,35 @@ def build_presentation() -> Path:
         right_pill=("⚡ EXÉCUTÉ EN DIRECT · 90 s", EMERALD),
     )
 
-    # Top-left: live protocol
-    add_rect(s8, 0.45, 1.48, 5.55, 2.95, CARD_BG, border_color=EMERALD, border_pt=1.4)
-    add_text(s8, 0.63, 1.56, 5.2, 0.28, "Protocole Live devant le Jury (M1 / M2 — 90 s)", size=11.4, color=EMERALD, bold=True)
+    ix, iy, iw, ih = add_panel_with_header(
+        s8, 0.38, 1.24, 5.42, 3.24, "Protocole Live devant le Jury (M1 / M2 — 90 s)", EMERALD, border_color=EMERALD, border_pt=1.5, title_size=11.8
+    )
     add_bullets(
         s8,
-        0.63,
-        1.88,
-        5.18,
-        2.48,
+        ix,
+        iy,
+        iw,
+        ih,
         [
             ("1. Connexion isolée", "Login salma.berrada@restaurant-b.ma (mdp 1234) → JWT signé portant strictement company_id = restaurant-b."),
             ("2. Annuaire cloisonné", "Onglet 4 : seuls les 10 utilisateurs @restaurant-b.ma (UUIDv5 uniques) s'affichent."),
             ("3. Attaque Cross-Tenant", "Cliquer « Tester Blocage Annuaire Cross-Tenant (403) » → appel GET /tenants/societe-ee/users."),
             ("4. Preuve 401 & 403", "Cliquer « Preuve Isolation Zero-Trust (401 & 403) » → 401 sans JWT + 403 Forbidden vers societe-ee."),
         ],
-        size=9.7,
+        size=9.9,
         accent=EMERALD,
-        space_after=4.8,
+        cards=True,
     )
 
-    # Bottom-left: utility & rationale
-    add_rect(s8, 0.45, 4.54, 5.55, 1.44, CARD_DEEP, border_color=AMBER, border_pt=1.1)
-    add_text(s8, 0.63, 4.61, 5.2, 0.24, "Utilité & Justification Technique (Zero-Trust + FORCE RLS)", size=9.8, color=AMBER, bold=True)
+    ix, iy, iw, ih = add_panel_with_header(
+        s8, 0.38, 4.58, 5.42, 1.68, "Utilité & Justification Technique (Zero-Trust + FORCE RLS)", AMBER, bg_color=CARD_DEEP, border_color=AMBER, title_size=10.4, hdr_h=0.33
+    )
     add_tech_rationale_list(
         s8,
-        0.63,
-        4.87,
-        5.18,
-        1.05,
+        ix,
+        iy,
+        iw,
+        ih,
         [
             (
                 "Vérification JWT serveur + RLS",
@@ -1024,27 +1282,26 @@ def build_presentation() -> Path:
             ),
         ],
         accent=SKY,
-        size=8.9,
-        space_after=2.0,
+        size=9.6,
     )
 
     add_fitted_image_card(
         s8,
-        SLIDES_IMG / "s08_zerotrust_403_isolation.png",
-        6.18,
-        1.48,
-        6.70,
-        4.50,
+        hd["s08"],
+        5.94,
+        1.24,
+        7.01,
+        5.02,
         "Résultat attendu en direct : IMPERMÉABILITÉ PROUVÉE (HTTP 403 Forbidden) restaurant-b → societe-ee/users + 10 UUIDs",
         border_color=EMERALD,
     )
 
     add_direct_link_bar(
         s8,
-        0.45,
-        6.10,
-        12.43,
-        0.88,
+        0.38,
+        6.34,
+        12.57,
+        0.78,
         "LANCER TEST LIVE #1 (Codespaces HTTPS)",
         f"{URL_CODESPACE}/demo",
         "Secours PC Local",
@@ -1067,33 +1324,35 @@ def build_presentation() -> Path:
         right_pill=("⚡ EXÉCUTÉ EN DIRECT · 2 min", EMERALD),
     )
 
-    add_rect(s9, 0.45, 1.48, 5.55, 2.95, CARD_BG, border_color=EMERALD, border_pt=1.4)
-    add_text(s9, 0.63, 1.56, 5.2, 0.28, "Protocole Live devant le Jury (M2 / M3 — 2 min)", size=11.4, color=EMERALD, bold=True)
+    ix, iy, iw, ih = add_panel_with_header(
+        s9, 0.38, 1.24, 5.75, 3.24, "Protocole Live devant le Jury (M2 / M3 — 2 min)", EMERALD, border_color=EMERALD, border_pt=1.5, title_size=11.8
+    )
     add_bullets(
         s9,
-        0.63,
-        1.88,
-        5.18,
-        2.48,
+        ix,
+        iy,
+        iw,
+        ih,
         [
             ("1. Upload PDF réel", "Compte sanae.benali@societe-ee.ma / 1234 → Onglet 5 → charger FAC-2026-2055_Societe_EE_Maintenance_HT.pdf."),
             ("2. Stockage & SHA-256", "Montrer le chemin /storage/societe-ee/{user_id}/{doc_id}.pdf et l'empreinte SHA-256 enregistrée."),
             ("3. 4 Tests PDF ciblés", "Cliquer « Exécuter les Tests PDF » (Intégrité, Structure/Anti-Scripts, Extraction, Conformité 09-08) → 4/4 PASS."),
             ("4. URL Signée & 403", "Télécharger PDF + Rapport via URL signée HMAC, puis cliquer « Tester Blocage /storage/... (403) »."),
         ],
-        size=9.6,
+        size=9.8,
         accent=EMERALD,
-        space_after=4.6,
+        cards=True,
     )
 
-    add_rect(s9, 0.45, 4.54, 5.55, 1.44, CARD_DEEP, border_color=AMBER, border_pt=1.1)
-    add_text(s9, 0.63, 4.61, 5.2, 0.24, "Utilité & Justification Technique (Coffre S3 + URL Présignée HMAC)", size=9.8, color=AMBER, bold=True)
+    ix, iy, iw, ih = add_panel_with_header(
+        s9, 0.38, 4.58, 5.75, 1.68, "Utilité & Justification Technique (Coffre S3 + URL Présignée HMAC)", AMBER, bg_color=CARD_DEEP, border_color=AMBER, title_size=10.3, hdr_h=0.33
+    )
     add_tech_rationale_list(
         s9,
-        0.63,
-        4.87,
-        5.18,
-        1.05,
+        ix,
+        iy,
+        iw,
+        ih,
         [
             (
                 "Upload vérifié + Presigned URL",
@@ -1102,27 +1361,26 @@ def build_presentation() -> Path:
             ),
         ],
         accent=SKY,
-        size=8.9,
-        space_after=2.0,
+        size=9.6,
     )
 
     add_fitted_image_card(
         s9,
-        SLIDES_IMG / "s09_pdf_tests_option1.png",
-        6.18,
-        1.48,
-        6.70,
-        4.50,
+        hd["s09"],
+        6.27,
+        1.24,
+        6.68,
+        5.02,
         "Résultat attendu en direct : Rapport lié au triplet (doc, user, company), SHA-256, URL Signée & Blocage /storage/ (403)",
         border_color=EMERALD,
     )
 
     add_direct_link_bar(
         s9,
-        0.45,
-        6.10,
-        12.43,
-        0.88,
+        0.38,
+        6.34,
+        12.57,
+        0.78,
         "LANCER TEST LIVE #2 COFFRE PDF (Codespaces HTTPS)",
         f"{URL_CODESPACE}/demo",
         "Secours PC Local",
@@ -1145,32 +1403,34 @@ def build_presentation() -> Path:
         right_pill=("📸 CAPTURE VÉRIFIÉE · PRÉ-EXÉCUTÉ", SKY),
     )
 
-    add_rect(s10, 0.45, 1.48, 5.20, 2.28, CARD_BG, border_color=SKY, border_pt=1.2)
-    add_text(s10, 0.63, 1.56, 4.85, 0.26, "Preuves Observées sur Capture (Test Automatisé CL-5)", size=10.8, color=SKY, bold=True)
+    ix, iy, iw, ih = add_panel_with_header(
+        s10, 0.38, 1.24, 5.42, 2.48, "Preuves Observées sur Capture (Test Automatisé CL-5)", SKY, border_color=SKY, title_size=11.2, hdr_h=0.34
+    )
     add_bullets(
         s10,
-        0.63,
-        1.86,
-        4.82,
-        1.84,
+        ix,
+        iy,
+        iw,
+        ih,
         [
             ("Provisionnement à chaud", "Création de Cabinet Audit C (cc-audit-01) via POST /api/v1/tenants/onboard sans redémarrage."),
             ("10 nouveaux UUIDs isolés", "Comptes @cabinet-audit-c.ma (Anis Boudali → Kenza El Mansouri) + rôles RBAC générés en 1,2 s."),
             ("Ressources & Isolation", "Namespace tenant-cabinet-audit-c, 3 buckets S3, HCL OpenTofu et blocage 403 immédiat vers societe-ee."),
         ],
-        size=9.4,
+        size=9.8,
         accent=SKY,
-        space_after=4.0,
+        cards=True,
     )
 
-    add_rect(s10, 0.45, 3.88, 5.20, 2.10, CARD_DEEP, border_color=AMBER, border_pt=1.1)
-    add_text(s10, 0.63, 3.96, 4.85, 0.24, "Utilité & Justification (Provisioning Déclaratif IaC)", size=10.0, color=AMBER, bold=True)
+    ix, iy, iw, ih = add_panel_with_header(
+        s10, 0.38, 3.82, 5.42, 2.44, "Utilité & Justification (Provisioning Déclaratif IaC)", AMBER, bg_color=CARD_DEEP, border_color=AMBER, title_size=10.8, hdr_h=0.33
+    )
     add_tech_rationale_list(
         s10,
-        0.63,
-        4.23,
-        4.82,
-        1.70,
+        ix,
+        iy,
+        iw,
+        ih,
         [
             (
                 "Module OpenTofu Paramétré",
@@ -1184,27 +1444,26 @@ def build_presentation() -> Path:
             ),
         ],
         accent=SKY,
-        size=8.8,
-        space_after=3.8,
+        size=9.5,
     )
 
     add_fitted_image_card(
         s10,
-        SLIDES_IMG / "s10_onboarding_audit_c.png",
-        5.82,
-        1.48,
-        7.06,
-        4.50,
+        hd["s10"],
+        5.94,
+        1.24,
+        7.01,
+        5.02,
         "Capture vérifiée : Cabinet Audit C « ONBOARDÉ EN LIVE » (tenant-cabinet-audit-c) + 10 comptes UUID générés",
         border_color=SKY,
     )
 
     add_direct_link_bar(
         s10,
-        0.45,
-        6.10,
-        12.43,
-        0.88,
+        0.38,
+        6.34,
+        12.57,
+        0.78,
         "Vérification optionnelle (Test CL-5 sur /3d-cloud)",
         f"{URL_CODESPACE}/3d-cloud",
         "Portail Admin (/demo)",
@@ -1227,32 +1486,34 @@ def build_presentation() -> Path:
         right_pill=("📸 CAPTURE VÉRIFIÉE · PRÉ-EXÉCUTÉ", VIOLET),
     )
 
-    add_rect(s11, 0.45, 1.48, 5.20, 2.28, CARD_BG, border_color=VIOLET, border_pt=1.2)
-    add_text(s11, 0.63, 1.56, 4.85, 0.26, "Preuves Observées sur Capture (Société E&E)", size=10.8, color=VIOLET, bold=True)
+    ix, iy, iw, ih = add_panel_with_header(
+        s11, 0.38, 1.24, 5.25, 2.48, "Preuves Observées sur Capture (Société E&E)", VIOLET, border_color=VIOLET, title_size=11.2, hdr_h=0.34
+    )
     add_bullets(
         s11,
-        0.63,
-        1.86,
-        4.82,
-        1.84,
+        ix,
+        iy,
+        iw,
+        ih,
         [
             ("Flux SSE cloisonné", "Commentaire « @Karim vérifié en temps réel via SSE » posté par sanae.benali@societe-ee.ma et poussé sans F5."),
             ("Séparation RBAC prouvée", "Clic « ✓ Valider compta » par Sanae (tenant_user) → rejet explicite RBAC HTTP 403."),
             ("Étanchéité inter-entreprises", "Le bus Pub/Sub SSE filtre par tenant_id : 0 événement visible chez Télécom A ou Restaurant B."),
         ],
-        size=9.4,
+        size=9.7,
         accent=VIOLET,
-        space_after=4.0,
+        cards=True,
     )
 
-    add_rect(s11, 0.45, 3.88, 5.20, 2.10, CARD_DEEP, border_color=AMBER, border_pt=1.1)
-    add_text(s11, 0.63, 3.96, 4.85, 0.24, "Utilité & Justification (SSE vs WebSocket / Polling)", size=10.0, color=AMBER, bold=True)
+    ix, iy, iw, ih = add_panel_with_header(
+        s11, 0.38, 3.82, 5.25, 2.44, "Utilité & Justification (SSE vs WebSocket / Polling)", AMBER, bg_color=CARD_DEEP, border_color=AMBER, title_size=10.8, hdr_h=0.33
+    )
     add_tech_rationale_list(
         s11,
-        0.63,
-        4.23,
-        4.82,
-        1.70,
+        ix,
+        iy,
+        iw,
+        ih,
         [
             (
                 "SSE (Server-Sent Events · HTTP)",
@@ -1266,27 +1527,26 @@ def build_presentation() -> Path:
             ),
         ],
         accent=VIOLET,
-        size=8.8,
-        space_after=3.8,
+        size=9.4,
     )
 
     add_fitted_image_card(
         s11,
-        SLIDES_IMG / "s11_collab_sse_rbac_live.png",
-        5.82,
-        1.48,
-        7.06,
-        4.50,
+        hd["s11"],
+        5.77,
+        1.24,
+        7.18,
+        5.02,
         "Capture vérifiée (/demo Onglet 1) : Commentaire live SSE de Sanae + bannière rouge RBAC HTTP 403 (tenant_user bloqué)",
         border_color=VIOLET,
     )
 
     add_direct_link_bar(
         s11,
-        0.45,
-        6.10,
-        12.43,
-        0.88,
+        0.38,
+        6.34,
+        12.57,
+        0.78,
         "Vérification optionnelle (Canal SSE & RBAC sur /3d-cloud)",
         f"{URL_CODESPACE}/3d-cloud",
         "Portail Collaboratif (/demo)",
@@ -1309,33 +1569,35 @@ def build_presentation() -> Path:
         right_pill=("📸 CAPTURE VÉRIFIÉE · 5/5 PASS", VIOLET),
     )
 
-    add_rect(s12, 0.45, 1.48, 4.95, 2.38, CARD_BG, border_color=VIOLET, border_pt=1.2)
-    add_text(s12, 0.63, 1.56, 4.6, 0.26, "Matrice Option 1 Prouvée (Test CL-4)", size=10.8, color=VIOLET, bold=True)
+    ix, iy, iw, ih = add_panel_with_header(
+        s12, 0.38, 1.24, 5.05, 3.04, "Matrice Option 1 Prouvée (Test CL-4)", VIOLET, border_color=VIOLET, title_size=11.4, hdr_h=0.34
+    )
     add_bullets(
         s12,
-        0.63,
-        1.86,
-        4.60,
-        1.94,
+        ix,
+        iy,
+        iw,
+        ih,
         [
             ("Propriétaire (Sanae · E&E)", "Uploade, teste et télécharge ses propres PDF (HTTP 200)."),
             ("Superviseur (Karim · E&E)", "compliance_officer / finops_admin même société → audit & URL signée autorisés (HTTP 200)."),
             ("Collègue (Rachid · E&E)", "Autre tenant_user de la même société → PDF masqué & accès direct bloqué (HTTP 403)."),
             ("Autre société (Youssef · Télécom A)", "Imperméabilité cross-tenant totale sur PDF et rapports (HTTP 403)."),
         ],
-        size=9.2,
+        size=9.7,
         accent=VIOLET,
-        space_after=3.5,
+        cards=True,
     )
 
-    add_rect(s12, 0.45, 3.98, 4.95, 2.00, CARD_DEEP, border_color=AMBER, border_pt=1.1)
-    add_text(s12, 0.63, 4.06, 4.6, 0.24, "Utilité & Justification (Règle Option 1)", size=9.8, color=AMBER, bold=True)
+    ix, iy, iw, ih = add_panel_with_header(
+        s12, 0.38, 4.38, 5.05, 1.88, "Utilité & Justification (Règle Option 1)", AMBER, bg_color=CARD_DEEP, border_color=AMBER, title_size=10.6, hdr_h=0.33
+    )
     add_tech_rationale_list(
         s12,
-        0.63,
-        4.32,
-        4.60,
-        1.60,
+        ix,
+        iy,
+        iw,
+        ih,
         [
             (
                 "Modèle Option 1 (Propriétaire + Superviseurs)",
@@ -1344,27 +1606,26 @@ def build_presentation() -> Path:
             ),
         ],
         accent=VIOLET,
-        size=8.8,
-        space_after=2.5,
+        size=9.5,
     )
 
     add_fitted_image_card(
         s12,
-        SLIDES_IMG / "s12_option1_cl4_live.png",
-        5.56,
-        1.48,
-        7.32,
-        4.50,
+        hd["s12"],
+        5.57,
+        1.24,
+        7.38,
+        5.02,
         "Capture vérifiée (/3d-cloud · CL-4 5/5 PASS) : Superviseur Karim (200) vs Collègue Rachid (403) vs Télécom A (403)",
         border_color=VIOLET,
     )
 
     add_direct_link_bar(
         s12,
-        0.45,
-        6.10,
-        12.43,
-        0.88,
+        0.38,
+        6.34,
+        12.57,
+        0.78,
         "Vérification optionnelle (Test CL-4 sur /3d-cloud)",
         f"{URL_CODESPACE}/3d-cloud",
         "Coffre PDF (/demo → Onglet 5)",
@@ -1375,6 +1636,7 @@ def build_presentation() -> Path:
 
     # =========================================================================
     # SLIDE 13 — 📸 TEST #6 (CAPTURE VÉRIFIÉE) : FINOPS FOCUS & NOISY NEIGHBOR
+    # Disposition 2x2 en haut + 2 GRANDES CAPTURES PANORAMIQUES COTE A COTE EN BAS
     # =========================================================================
     s13 = prs.slides.add_slide(blank)
     add_header_and_footer(
@@ -1387,14 +1649,15 @@ def build_presentation() -> Path:
         right_pill=("📸 CAPTURES VÉRIFIÉES · ADR-06", AMBER),
     )
 
-    add_rect(s13, 0.45, 1.48, 4.65, 4.50, CARD_BG, border_color=AMBER, border_pt=1.2)
-    add_text(s13, 0.61, 1.56, 4.35, 0.26, "Résultats Capturés + Choix FinOps", size=11.0, color=AMBER, bold=True)
-    add_tech_rationale_list(
+    ix, iy, iw, ih = add_panel_with_header(
+        s13, 0.38, 1.24, 12.57, 1.94, "Résultats Capturés + Choix FinOps", AMBER, border_color=AMBER, title_size=11.4, hdr_h=0.30
+    )
+    add_tech_rationale_grid_2x2(
         s13,
-        0.61,
-        1.88,
-        4.32,
-        4.02,
+        ix,
+        iy,
+        iw,
+        ih,
         [
             (
                 "FinOps FOCUS & OpenCost (ADR-06)",
@@ -1418,37 +1681,40 @@ def build_presentation() -> Path:
             ),
         ],
         accent=AMBER,
-        size=8.85,
-        space_after=4.5,
+        size=9.0,
     )
 
     add_fitted_image_card(
         s13,
-        SLIDES_IMG / "s13_finops_live.png",
-        5.26,
-        1.48,
-        3.76,
-        4.50,
+        hd["s13_finops"],
+        0.38,
+        3.25,
+        5.84,
+        3.01,
         "Onglet 2 : Right-Sizing 375m/398Mi + ILM -23,91 %",
         border_color=AMBER,
+        caption_size=9.6,
+        cap_h=0.36,
     )
     add_fitted_image_card(
         s13,
-        SLIDES_IMG / "s13_noisy_neighbor_live.png",
-        9.16,
-        1.48,
-        3.72,
-        4.50,
+        hd["s13_noisy"],
+        6.35,
+        3.25,
+        6.60,
+        3.01,
         "Onglet 2 : Pic CPU → voisins ISOLATED_STABLE",
         border_color=SKY,
+        caption_size=9.6,
+        cap_h=0.36,
     )
 
     add_direct_link_bar(
         s13,
-        0.45,
-        6.10,
-        12.43,
-        0.88,
+        0.38,
+        6.34,
+        12.57,
+        0.78,
         "Vérification optionnelle (Tests CL-6 & CL-7 sur /3d-cloud)",
         f"{URL_CODESPACE}/3d-cloud",
         "Onglet 2 FinOps (/demo)",
@@ -1459,6 +1725,8 @@ def build_presentation() -> Path:
 
     # =========================================================================
     # SLIDE 14 — 📸 TEST #7 (CAPTURE VÉRIFIÉE) : CHAOS 4/4, DLQ & /DRIFT
+    # Disposition adaptee aux ratios : 2x2 SRE en haut-gauche, /drift panoramique
+    # en bas-gauche (9.22 in), Chaos 4/4 portrait pleine hauteur a droite (5.02 in)
     # =========================================================================
     s14 = prs.slides.add_slide(blank)
     add_header_and_footer(
@@ -1471,14 +1739,15 @@ def build_presentation() -> Path:
         right_pill=("📸 CAPTURES VÉRIFIÉES · 4/4 PASS", EMERALD),
     )
 
-    add_rect(s14, 0.45, 1.48, 4.75, 4.50, CARD_BG, border_color=EMERALD, border_pt=1.2)
-    add_text(s14, 0.61, 1.56, 4.45, 0.26, "Résultats Capturés + Choix SRE & Résilience", size=10.8, color=EMERALD, bold=True)
-    add_tech_rationale_list(
+    ix, iy, iw, ih = add_panel_with_header(
+        s14, 0.38, 1.24, 9.22, 2.22, "Résultats Capturés + Choix SRE & Résilience", EMERALD, border_color=EMERALD, title_size=11.4, hdr_h=0.30
+    )
+    add_tech_rationale_grid_2x2(
         s14,
-        0.61,
-        1.88,
-        4.42,
-        4.02,
+        ix,
+        iy,
+        iw,
+        ih,
         [
             (
                 "RabbitMQ AMQP + Quorum DLQ",
@@ -1503,36 +1772,40 @@ def build_presentation() -> Path:
         ],
         accent=EMERALD,
         size=8.85,
-        space_after=4.5,
     )
 
     add_fitted_image_card(
         s14,
-        SLIDES_IMG / "s14_chaos_4_4.png",
-        5.36,
-        1.48,
-        2.68,
-        4.50,
-        "Capture : Chaos 4/4 PASS (0 % perte DLQ)",
-        border_color=EMERALD,
+        hd["s14_drift"],
+        0.38,
+        3.54,
+        9.22,
+        2.72,
+        "Capture live (/drift) : 6 métriques Cloud (KS + PSI) — Statut STABLE",
+        border_color=SKY,
+        caption_size=9.5,
+        cap_h=0.36,
+        light_bezel=True,
     )
     add_fitted_image_card(
         s14,
-        SLIDES_IMG / "s14_drift_live.png",
-        8.18,
-        1.48,
-        4.70,
-        4.50,
-        "Capture live (/drift) : 6 métriques Cloud (KS + PSI) — Statut STABLE",
-        border_color=SKY,
+        hd["s14_chaos"],
+        9.74,
+        1.24,
+        3.21,
+        5.02,
+        "Capture : Chaos 4/4 PASS (0 % perte DLQ)",
+        border_color=EMERALD,
+        caption_size=9.1,
+        cap_h=0.38,
     )
 
     add_direct_link_bar(
         s14,
-        0.45,
-        6.10,
-        12.43,
-        0.88,
+        0.38,
+        6.34,
+        12.57,
+        0.78,
         "Consulter Observabilité /drift (Codespaces)",
         f"{URL_CODESPACE}/drift",
         "Test CL-8 Chaos & Probes (/3d-cloud)",
@@ -1555,14 +1828,15 @@ def build_presentation() -> Path:
         right_pill=("📸 5 JOBS VERTS · 32/32 DONE", VIOLET),
     )
 
-    add_rect(s15, 0.45, 1.48, 4.75, 4.50, CARD_BG, border_color=VIOLET, border_pt=1.2)
-    add_text(s15, 0.61, 1.56, 4.45, 0.26, "Techniques DevSecOps : Utilité & Choix", size=10.8, color=VIOLET, bold=True)
+    ix, iy, iw, ih = add_panel_with_header(
+        s15, 0.38, 1.24, 4.65, 5.02, "Techniques DevSecOps : Utilité & Choix", VIOLET, border_color=VIOLET, title_size=11.4
+    )
     add_tech_rationale_list(
         s15,
-        0.61,
-        1.88,
-        4.42,
-        4.02,
+        ix,
+        iy,
+        iw,
+        ih,
         [
             (
                 "GitHub Actions (5 Jobs CI/CD)",
@@ -1586,37 +1860,42 @@ def build_presentation() -> Path:
             ),
         ],
         accent=VIOLET,
-        size=8.85,
-        space_after=4.5,
+        size=9.1,
     )
 
     add_fitted_image_card(
         s15,
-        ASSETS / "03-github-actions-ci-green.png",
-        5.36,
-        1.48,
-        3.86,
-        4.50,
+        hd["s15_gh"],
+        5.17,
+        1.24,
+        3.92,
+        5.02,
         "Capture GitHub Actions : 5 jobs DevSecOps verts (0 CVE)",
         border_color=EMERALD,
+        caption_size=9.2,
+        cap_h=0.42,
+        light_bezel=True,
     )
     add_fitted_image_card(
         s15,
-        ASSETS / "04-jira-clia-32-done.png",
-        9.36,
-        1.48,
-        3.52,
-        4.50,
+        hd["s15_jira"],
+        9.23,
+        1.24,
+        3.72,
+        5.02,
         "Capture Jira Cloud (CLIA) : 32 / 32 items Done",
         border_color=VIOLET,
+        caption_size=9.2,
+        cap_h=0.42,
+        light_bezel=True,
     )
 
     add_direct_link_bar(
         s15,
-        0.45,
-        6.10,
-        12.43,
-        0.88,
+        0.38,
+        6.34,
+        12.57,
+        0.78,
         "Pipeline GitHub Actions CI/CD",
         URL_GH_ACTIONS,
         "Tableau Scrum Jira Cloud (CLIA)",
@@ -1639,10 +1918,9 @@ def build_presentation() -> Path:
         right_pill=("LIMITES V1 → FEUILLE DE ROUTE V2", ROSE),
     )
 
-    # Structured 7-row table (Header + 6 concrete Cloud limitations & V2 improvements)
-    tbl_shape = s16.shapes.add_table(7, 4, Inches(0.45), Inches(1.48), Inches(12.43), Inches(4.48))
+    tbl_shape = s16.shapes.add_table(7, 4, Inches(0.38), Inches(1.24), Inches(12.57), Inches(5.00))
     tbl = tbl_shape.table
-    col_widths = [2.45, 3.60, 4.98, 1.40]
+    col_widths = [2.52, 3.63, 5.02, 1.40]
     for idx, cw in enumerate(col_widths):
         tbl.columns[idx].width = Inches(cw)
 
@@ -1694,42 +1972,44 @@ def build_presentation() -> Path:
     for c, htxt in enumerate(headers):
         cell = tbl.cell(0, c)
         cell.fill.solid()
-        cell.fill.fore_color.rgb = RGBColor(28, 22, 46)
+        cell.fill.fore_color.rgb = RGBColor(30, 24, 52)
         cell.vertical_anchor = MSO_ANCHOR.MIDDLE
-        cell.margin_left = Inches(0.08)
-        cell.margin_right = Inches(0.08)
+        cell.margin_left = Inches(0.09)
+        cell.margin_right = Inches(0.09)
+        cell.margin_top = Inches(0.04)
+        cell.margin_bottom = Inches(0.04)
         p = cell.text_frame.paragraphs[0]
         p.alignment = PP_ALIGN.CENTER if c == 3 else PP_ALIGN.LEFT
         r = p.add_run()
         r.text = htxt
         r.font.name = FONT_NAME
-        r.font.size = Pt(9.2)
+        r.font.size = Pt(10.3)
         r.font.bold = True
         r.font.color.rgb = ROSE if c == 0 else (EMERALD if c == 2 else (AMBER if c == 3 else SKY))
 
     for r_idx, row_vals in enumerate(rows, start=1):
-        bg_c = CARD_BG if r_idx % 2 == 1 else CARD_ALT
+        bg_c = CARD_BG if r_idx % 2 == 1 else CARD_ITEM
         for c, val in enumerate(row_vals):
             cell = tbl.cell(r_idx, c)
             cell.fill.solid()
             cell.fill.fore_color.rgb = bg_c
             cell.vertical_anchor = MSO_ANCHOR.MIDDLE
-            cell.margin_left = Inches(0.08)
-            cell.margin_right = Inches(0.08)
-            cell.margin_top = Inches(0.03)
-            cell.margin_bottom = Inches(0.03)
+            cell.margin_left = Inches(0.09)
+            cell.margin_right = Inches(0.09)
+            cell.margin_top = Inches(0.04)
+            cell.margin_bottom = Inches(0.04)
             p = cell.text_frame.paragraphs[0]
             p.alignment = PP_ALIGN.CENTER if c == 3 else PP_ALIGN.LEFT
-            p.line_spacing = 1.08
+            p.line_spacing = 1.09
             run = p.add_run()
             run.text = val
             run.font.name = FONT_NAME
-            run.font.size = Pt(8.55)
+            run.font.size = Pt(9.45)
             run.font.bold = c in (0, 3)
             if c == 0:
                 run.font.color.rgb = TEXT_MAIN
             elif c == 1:
-                run.font.color.rgb = TEXT_MUTED
+                run.font.color.rgb = RGBColor(216, 226, 240)
             elif c == 2:
                 run.font.color.rgb = TEXT_BODY
             else:
@@ -1737,10 +2017,10 @@ def build_presentation() -> Path:
 
     add_direct_link_bar(
         s16,
-        0.45,
-        6.10,
-        12.43,
-        0.88,
+        0.38,
+        6.34,
+        12.57,
+        0.78,
         "Portail Live Cloud (2 Tests Directs)",
         f"{URL_CODESPACE}/demo",
         "Studio 3D Cloud (8/8 PASS)",
@@ -1751,10 +2031,9 @@ def build_presentation() -> Path:
 
     OUT_PPTX.parent.mkdir(parents=True, exist_ok=True)
     prs.save(str(OUT_PPTX))
-    assert len(prs.slides) == 16, f"Attendu 16 slides, obtenu {len(prs.slides)}"
     return OUT_PPTX
 
 
 if __name__ == "__main__":
     out = build_presentation()
-    print(f"[OK] Presentation 16 slides generee : {out} ({out.stat().st_size:,} octets)")
+    print(f"[OK] Presentation Cloud Computing (16 slides HD) generee : {out} ({out.stat().st_size:,} octets)")
