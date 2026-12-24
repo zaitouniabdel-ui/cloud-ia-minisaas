@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLIA Mini-SaaS — Glossaire Exhaustif des Acronymes &amp; Termes Techniques IA (ML, DL, DLP, MLOps)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --body: #334155;
+      --muted: #64748b;
+      --blue: #0369a1;
+      --rose: #be123c;
+      --amber: #b45309;
+      --emerald: #047857;
+      --violet: #6d28d9;
+      --teal: #0f766e;
+      --code-bg: #eef2ff;
+      --code-fg: #312e81;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-soft: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --body: #cbd5e1;
+      --muted: #94a3b8;
+      --blue: #38bdf8;
+      --rose: #fb7185;
+      --amber: #fbbf24;
+      --emerald: #34d399;
+      --violet: #c084fc;
+      --teal: #2dd4bf;
+      --code-bg: #1e1b4b;
+      --code-fg: #c7d2fe;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.55; padding-bottom: 50px;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: var(--shadow);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .badge-logo {
+      padding: 6px 11px; border-radius: 9px; font-weight: 800; font-size: 12px; color: #fff;
+      background: linear-gradient(135deg, #be123c, #6d28d9, #0369a1);
+    }
+    .brand h1 { font-size: 16px; font-weight: 800; }
+    .brand p { font-size: 12px; color: var(--muted); }
+    .actions { display: flex; gap: 8px; align-items: center; }
+    .btn {
+      padding: 7px 13px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-soft); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .container { max-width: 1280px; margin: 22px auto 0; padding: 0 20px; }
+    .hero {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px 24px; margin-bottom: 18px; box-shadow: var(--shadow);
+      border-top: 4px solid var(--violet);
+    }
+    .hero h2 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+    .hero p { font-size: 13.8px; color: var(--body); max-width: 980px; }
+    .stats-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .stat-pill {
+      padding: 6px 12px; border-radius: 999px; background: var(--surface-soft);
+      border: 1px solid var(--border); font-size: 12px; font-weight: 700;
+    }
+
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      margin-bottom: 16px; background: var(--surface); border: 1px solid var(--border);
+      padding: 12px 16px; border-radius: 12px; box-shadow: var(--shadow);
+    }
+    .search-input {
+      flex: 1 1 280px; padding: 9px 14px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface-soft); color: var(--text); font-size: 13.5px; outline: none;
+    }
+    .search-input:focus { border-color: var(--blue); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface-soft); color: var(--muted); font-size: 11.8px; font-weight: 700; cursor: pointer;
+    }
+    .chip.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .cat-section { margin-bottom: 24px; }
+    .cat-title {
+      font-size: 15.5px; font-weight: 800; margin-bottom: 10px; padding-bottom: 6px;
+      border-bottom: 2px solid var(--border); display: flex; align-items: center; justify-content: space-between;
+    }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(370px, 1fr)); gap: 12px; }
+    .term-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 7px;
+      border-left: 4px solid var(--blue);
+    }
+    .term-card.cat-dl { border-left-color: var(--rose); }
+    .term-card.cat-dlp { border-left-color: var(--violet); }
+    .term-card.cat-ml { border-left-color: var(--amber); }
+    .term-card.cat-mlops { border-left-color: var(--blue); }
+    .term-card.cat-arch { border-left-color: var(--teal); }
+    .term-card.cat-gov { border-left-color: var(--emerald); }
+
+    .t-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .t-acr { font-size: 15px; font-weight: 800; color: var(--text); }
+    .t-tag {
+      font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: var(--surface-soft); border: 1px solid var(--border); color: var(--muted); white-space: nowrap;
+    }
+    .t-full { font-size: 12.2px; font-weight: 700; color: var(--blue); }
+    .t-block { font-size: 12.4px; color: var(--body); }
+    .t-block strong { color: var(--text); }
+    .t-why {
+      font-size: 12.2px; color: var(--body); background: var(--surface-soft);
+      border-radius: 8px; padding: 8px 10px; border: 1px solid var(--border);
+    }
+    .t-why strong { color: var(--emerald); }
+    .t-mod { font-size: 11px; color: var(--muted); margin-top: auto; padding-top: 4px; }
+    code {
+      font-family: ui-monospace, Consolas, monospace; font-size: 11.2px;
+      background: var(--code-bg); color: var(--code-fg); padding: 1px 5px; border-radius: 5px;
+    }
+    .hidden { display: none !important; }
+    @media print {
+      .topbar, .toolbar { display: none !important; }
+      body { background: #fff !important; color: #0f172a !important; }
+      .term-card { break-inside: avoid; box-shadow: none; }
+      .cards-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="badge-logo">CLIA · GLOSSAIRE IA</span>
+      <div>
+        <h1>Glossaire Complet des Acronymes &amp; Termes Techniques IA</h1>
+        <p>Projet CLIA Mini-SaaS · Master IGOV UM5 FS Rabat · Encadré par Pr. Sara Diouani · Portail En Ligne GitHub Pages</p>
+      </div>
+    </div>
+    <div class="actions">
+      <a class="btn" style="text-decoration:none" href="ai-3d-studio.html?autorun=1">🌐 Studio 3D IA</a>
+      <a class="btn" style="text-decoration:none" href="ai-script-oral.html">🎤 Script Oral IA</a>
+      <a class="btn" style="text-decoration:none" href="drift-report.html">📊 Drift KS+PSI</a>
+      <button class="btn" id="btn-theme">🌙 Mode Sombre</button>
+      <button class="btn primary" onclick="window.print()">🖨️ Imprimer / PDF</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h2>Référentiel Exhaustif — Signification, Utilité &amp; Justification du Choix dans CLIA</h2>
+      <p>Ce glossaire recense l'ensemble des acronymes, algorithmes, métriques mathématiques, normes réglementaires et primitives d'architecture <strong>Intelligence Artificielle (Deep Learning, DLP/NLP, Machine Learning FinOps, MLOps &amp; Collaboration Temps Réel)</strong> réellement implémentés dans le dépôt CLIA, avec pour chaque terme son rôle exact et la raison de son adoption face aux alternatives écartées.</p>
+      <div class="stats-bar">
+        <span class="stat-pill" id="count-pill">54 termes techniques IA indexés</span>
+        <span class="stat-pill">6 catégories filtrables</span>
+        <span class="stat-pill">100 % aligné sur le code CLIA</span>
+        <span class="stat-pill">Recherche instantanée + Impression PDF</span>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <input type="search" id="search-box" class="search-input" placeholder="🔍 Filtrer un acronyme, algorithme ou métrique (ex. ONNX, Shannon, Luhn, Autoencoder, PSI, HGB, RFM)…" />
+      <div class="chips" id="cat-chips">
+        <button class="chip active" data-cat="all">Tous</button>
+        <button class="chip" data-cat="dl">Deep Learning &amp; Multimodal</button>
+        <button class="chip" data-cat="dlp">DLP, NLP &amp; Loi 09-08</button>
+        <button class="chip" data-cat="ml">ML FinOps &amp; Anomalies</button>
+        <button class="chip" data-cat="mlops">MLOps, Drift &amp; Métriques</button>
+        <button class="chip" data-cat="arch">Bus IA &amp; Collaboration</button>
+        <button class="chip" data-cat="gov">Gouvernance &amp; Sécurité IA</button>
+      </div>
+    </section>
+
+    <div id="glossary-root"></div>
+  </main>
+
+  <script>
+    const CATEGORIES = {
+      dl:    { title: "1. Deep Learning Multimodal, Quantification CPU & Supervision HITL", cls: "cat-dl", tag: "Deep Learning" },
+      dlp:   { title: "2. DLP Sémantique, Extraction NLP/Comptable & Conformité Loi 09-08 / RGPD", cls: "cat-dlp", tag: "DLP & NLP" },
+      ml:    { title: "3. Machine Learning FinOps, Anti-Noisy Neighbor, Prévision J+30 & Tiering S3", cls: "cat-ml", tag: "ML FinOps" },
+      mlops: { title: "4. MLOps, Évaluation Statistique & Surveillance Data Drift", cls: "cat-mlops", tag: "MLOps & Métriques" },
+      arch:  { title: "5. Architecture Événementielle IA, Collaboration Temps Réel & Coffre PDF", cls: "cat-arch", tag: "Archi & Collab IA" },
+      gov:   { title: "6. Gouvernance IA, Sécurité Multi-Tenant, AI Act & Arbitrages ADR", cls: "cat-gov", tag: "Gouvernance IA" }
+    };
+
+    const TERMS = [
+      // === 1. DEEP LEARNING & MULTIMODAL ===
+      { cat:"dl", term:"DL", full:"Deep Learning (Apprentissage Profond)",
+        util:"Modèles neuronaux multicouches capables d'extraire des représentations riches à partir de données non structurées (texte PDF, scans d'images, signaux multivariés).",
+        why:"Retenu dans CLIA comme premier pilier de l'IA Bi-Modale pour classer les pièces comptables multimodales, sécuriser les PII et détecter les anomalies non-linéaires (Autoencoder), sans recourir à un LLM lourd.",
+        mod:"services/dl-multimodal/ & services/finops-ml/" },
+      { cat:"dl", term:"IA Bi-Modale", full:"Intelligence Artificielle à Double Pilier Spécialisé (DL + ML)",
+        util:"Sépare clairement le traitement de contenu non structuré (Deep Learning multimodal/DLP) de l'analyse tabulaire et temporelle (Machine Learning FinOps).",
+        why:"Évite le piège du « tout-LLM » coûteux et non souverain : chaque problème reçoit la classe d'algorithmes mathématiquement la plus sobre et précise sous 1 Go de RAM IA.",
+        mod:"CAHIER_DES_CHARGES_CLOUD_IA.md (§4)" },
+      { cat:"dl", term:"ONNX / ONNX Runtime", full:"Open Neural Network Exchange (Moteur d'Inférence Portable)",
+        util:"Format standard ouvert de graphe computationnel permettant d'exécuter un modèle entraîné (PyTorch/Scikit-Learn) sur CPU avec optimisations AVX2/VNNI sans charger tout le framework d'entraînement.",
+        why:"ADR-04 : supprime la dépendance à une image PyTorch/CUDA de plusieurs gigaoctets et garantit une inférence souveraine 100 % CPU à 0 € avec portabilité totale sur ARM (Oracle OKE).",
+        mod:"services/dl-multimodal/onnx_int8_hitl.py" },
+      { cat:"dl", term:"FP32 vs INT8", full:"Floating-Point 32-bit vs Integer 8-bit (Quantification Symétrique par Canal)",
+        util:"Convertit les tenseurs de poids 32 bits en entiers signés 8 bits [-127, 127] via un facteur d'échelle par canal s = max(|W|)/127 afin de diviser par 4 la mémoire et accélérer le CPU.",
+        why:"Démontré empiriquement dans CLIA : réduction de -74,74 % des poids (1 552 Ko → 392,02 Ko) pour une fidélité cosinus de 0,99988 (< 0,012 % d'écart), rendant le DL viable sans GPU.",
+        mod:"onnx_int8_hitl.py (quantize_weights_int8_per_channel)" },
+      { cat:"dl", term:"Fidélité Cosinus (Logits)", full:"Cosine Similarity entre Logits FP32 et INT8",
+        util:"Mesure l'alignement directionnel (u·v / ||u||||v||) des vecteurs de scores bruts avant softmax pour vérifier que la quantification n'altère pas le classement des classes.",
+        why:"Prouve objectivement au jury que la compression -74,74 % ne sacrifie pas la qualité décisionnelle (0,99988 vs objectif SLO ≥ 0,99).",
+        mod:"data/generated/onnx_int8_benchmark.json" },
+      { cat:"dl", term:"OCR / RapidOCR", full:"Optical Character Recognition (Reconnaissance Optique de Caractères sur ONNX)",
+        util:"Convertit les documents scannés, photos de tickets Z ou contrats image (PNG/JPG) en flux textuel exploitable par le classifieur et le scanner DLP.",
+        why:"Préféré aux API payantes (AWS Textract, Google Document AI) pour préserver le budget 0 € et empêcher tout envoi de CIN/IBAN hors de l'infrastructure souveraine.",
+        mod:"services/dl-multimodal/dlp_multimodal.py" },
+      { cat:"dl", term:"OpenCLIP", full:"Open Contrastive Language-Image Pre-training",
+        util:"Encodeur multimodal vision-texte open-source projetant images et étiquettes textuelles dans un même espace vectoriel (tags visuels ex. piece_identite, tampon, ticket).",
+        why:"Complète l'OCR lorsque le texte d'un scan est dégradé ou qu'une pièce d'identité doit être repérée visuellement (déclenchement immédiat sensibilité C3).",
+        mod:"dlp_multimodal.py (classify_multimodal_document)" },
+      { cat:"dl", term:"PyMuPDF (fitz)", full:"Extracteur Natif Haute Vitesse pour Documents PDF",
+        util:"Lit directement les couches texte et métadonnées des PDF natifs en mémoire (zero-disk temp) sans rasterisation coûteuse.",
+        why:"Beaucoup plus rapide et moins gourmand en RAM que pdf2image + Tesseract lorsqu'une facture B2B contient déjà du texte vectoriel.",
+        mod:"Architecture DL Multimodal (ADR-04)" },
+      { cat:"dl", term:"HITL", full:"Human-in-the-Loop (Supervision Humaine Active)",
+        util:"Mécanisme qui intercepte automatiquement les prédictions incertaines d'un modèle IA et les soumet à un opérateur humain qualifié (DAF/DPO) avant validation comptable.",
+        why:"ADR-05 & AI Act : garantit zéro décision comptable erronée sur des scans flous et crée une boucle d'audit traçable dans hitl_reviews (PostgreSQL FORCE RLS).",
+        mod:"onnx_int8_hitl.py & POST /api/v1/hitl/{id}/resolve" },
+      { cat:"dl", term:"Softmax & p_max", full:"Distribution de Probabilités Softmax & Confiance Maximale",
+        util:"Normalise les logits en probabilités sommant à 1 ; p_max = max_c P(y=c|x) quantifie la certitude du modèle sur sa classe dominante.",
+        why:"Premier critère du garde-fou HITL CLIA : tout document vérifiant p_max < 0,80 est automatiquement routé en HITL_REVIEW.",
+        mod:"onnx_int8_hitl.py (HITL_CONFIDENCE_THRESHOLD = 0.80)" },
+      { cat:"dl", term:"Entropie de Shannon (H_norm)", full:"Normalized Shannon Entropy (Incertitude Globale de Distribution)",
+        util:"H_norm(x) = −(1/ln K)·Σ p_c ln(p_c) ∈ [0, 1] mesure la dispersion de probabilité sur l'ensemble des K classes (0 = certitude absolue, 1 = confusion uniforme).",
+        why:"Complète p_max : détecte les cas où le modèle hésite de façon diffuse entre plusieurs classes comptables (seuil H_norm > 0,45 → CloudEvent clia.dl.hitl.review.v1).",
+        mod:"onnx_int8_hitl.py (HITL_ENTROPY_THRESHOLD = 0.45)" },
+      { cat:"dl", term:"FFN / Hidden Dim", full:"Feed-Forward Network & Dimension Cachée (384 → 1024 → 4)",
+        util:"Couches denses caractéristiques de la tête de classification d'un encodeur Transformer compact (type MiniLM/DeBERTa).",
+        why:"Sert de gabarit réaliste au benchmark reproductible FP32 vs INT8 CPU (batch 64 documents × 15 runs) mesurant poids mémoire, latence et coût virtuel.",
+        mod:"onnx_int8_hitl.py (benchmark_fp32_vs_int8)" },
+
+      // === 2. DLP, NLP & LOI 09-08 ===
+      { cat:"dlp", term:"DLP", full:"Data Loss Prevention (Prévention de Fuite de Données)",
+        util:"Inspecte les contenus entrants/sortants pour détecter des informations sensibles et déclencher automatiquement masquage, blocage ou mise en quarantaine.",
+        why:"Transforme le pipeline IA en bouclier de conformité actif : tout fichier C3 est isolé atomiquement dans tenant-<id>-quarantine dès son ingestion.",
+        mod:"services/dl-multimodal/dlp_multimodal.py" },
+      { cat:"dlp", term:"PII", full:"Personally Identifiable Information (Données à Caractère Personnel)",
+        util:"Toute donnée permettant d'identifier directement ou indirectement une personne physique (CIN, IBAN/RIB, téléphone, email, carte bancaire).",
+        why:"Au cœur du RGPD (UE 2016/679) et de la Loi marocaine n° 09-08 : CLIA classe CIN, IBAN et carte bancaire en PII critiques déclenchant la quarantaine C3.",
+        mod:"dlp_multimodal.py (CRITICAL_PII_TYPES)" },
+      { cat:"dlp", term:"Loi Marocaine n° 09-08 & CNDP", full:"Loi relative à la Protection des Personnes Physiques à l'égard du Traitement des Données (CNDP)",
+        util:"Cadre juridique marocain imposant minimisation, sécurité, confidentialité et contrôle strict des transferts hors territoire national.",
+        why:"CLIA intègre nativement les formats marocains (CIN, IBAN MA 28 car., RIB 24 chiffres, +212, ICE 15 chiffres) et réalise toute l'inférence IA localement sans fuite cloud.",
+        mod:"dlp_multimodal.py & docs/RAPPORT_AUDIT_IGOV.md" },
+      { cat:"dlp", term:"RGPD (GDPR)", full:"Règlement Général sur la Protection des Données (UE 2016/679)",
+        util:"Impose la minimisation (Art. 5), la sécurité dès la conception (Art. 32) et la traçabilité des accès aux données personnelles.",
+        why:"Justifie le triptyque CLIA : anonymisation redact_pii(), chiffrement S3 SSE-S3, cloisonnement Option 1 et journalisation sous PostgreSQL FORCE RLS.",
+        mod:"docs/RAPPORT_AUDIT_IGOV.md (§3)" },
+      { cat:"dlp", term:"Algorithme de Luhn", full:"Somme de Contrôle Modulo 10 (ISO/IEC 7812)",
+        util:"Vérifie mathématiquement la validité d'un numéro de carte bancaire (13 à 19 chiffres) avant de le qualifier de PII critique.",
+        why:"Élimine les faux positifs sur les numéros de factures longs ou les identifiants fiscaux ICE (explicitement exclus lorsqu'un préfixe ICE est détecté).",
+        mod:"dlp_multimodal.py (_luhn_valid)" },
+      { cat:"dlp", term:"ICE (Maroc)", full:"Identifiant Commun de l'Entreprise (15 chiffres)",
+        util:"Identifiant fiscal légal obligatoire sur toute facture B2B marocaine.",
+        why:"Extrait automatiquement en métadonnée comptable structurée et protégé contre toute confusion avec une carte bancaire par le détecteur DLP.",
+        mod:"dlp_multimodal.py (ICE_RE, extract_accounting_metadata)" },
+      { cat:"dlp", term:"Taxonomie C0 / C1 / C2 / C3", full:"Échelle de Sensibilité Documentaire (Public → Critique)",
+        util:"C0 Public, C1 Interne (facture B2B), C2 Confidentiel (email/téléphone), C3 Critique (CIN, RIB/IBAN, carte bancaire, pièce d'identité).",
+        why:"Pilote de façon déterministe la politique de remédiation S3 : C0/C1/C2 → bucket -hot (ou HITL si conf < 0,80), C3 → confinement immédiat dans -quarantine.",
+        mod:"dlp_multimodal.py (classify_multimodal_document)" },
+      { cat:"dlp", term:"Rédaction PII (redact_pii)", full:"Anonymisation Automatique par Masquage de Spans",
+        util:"Remplace chaque occurrence sensible par un jeton typé [REDACTED_CIN_MAROC], [REDACTED_RIB_IBAN], [REDACTED_PHONE_MA] en parcourant les spans en ordre inverse.",
+        why:"Empêche les données personnelles brutes de fuiter dans les aperçus UI, les logs JSON, Grafana ou les événements aval.",
+        mod:"dlp_multimodal.py (redact_pii)" },
+      { cat:"dlp", term:"NER", full:"Named Entity Recognition (Reconnaissance d'Entités Nommées)",
+        util:"Identifie dans un texte libre les entités métier (montants HT/TTC, TVA, numéros de factures, identifiants personnels).",
+        why:"En V1, l'extraction hybride déterministe + règles contextuelles assure 100 % de précision sur les formats comptables marocains à coût CPU quasi nul (extension DeBERTa-v3 NER prévue en V2).",
+        mod:"dlp_multimodal.py" },
+
+      // === 3. MACHINE LEARNING FINOPS & ANOMALIES ===
+      { cat:"ml", term:"ML", full:"Machine Learning (Apprentissage Automatique)",
+        util:"Modèles statistiques et d'arbres/réseaux légers dédiés aux données tabulaires et séries temporelles (anomalies, prévisions budgétaires, classification de stockage).",
+        why:"Second pilier de l'IA Bi-Modale CLIA : léger sur CPU (scikit-learn / NumPy), rapide à entraîner et immédiatement traduisible en actions FinOps mesurables.",
+        mod:"services/finops-ml/" },
+      { cat:"ml", term:"Autoencoder (MLPRegressor)", full:"Réseau Autoencodeur Goulot d'Étranglement (6 → 4 → 2 → 4 → 6)",
+        util:"Apprend à reconstruire le trafic normal (2 735 h) à travers un espace latent compressé de dimension 2 (ReLU) ; toute anomalie provoque une erreur MSE élevée.",
+        why:"Modèle PROMU du benchmark CLIA-22 : capture les corrélations non-linéaires CPU + RAM + throttling + S3 avec F1 = 0,8732, PR-AUC = 1,0, FPR = 0,61 % en 1,394 ms (114× plus rapide qu'Isolation Forest).",
+        mod:"services/finops-ml/noisy_neighbor_benchmark.py" },
+      { cat:"ml", term:"Isolation Forest (IF)", full:"Forêt d'Arbres d'Isolation Aléatoire (n_estimators=200)",
+        util:"Isole les points atypiques par coupes aléatoires axe par axe : une anomalie requiert moins de divisions pour être isolée.",
+        why:"Inclus comme baseline robuste du benchmark CLIA-22 ; écarté au profit de l'Autoencoder car ses coupes orthogonales obtiennent F1 = 0,5000 (Recall 64,5 %) sur les anomalies corrélées.",
+        mod:"noisy_neighbor_benchmark.py" },
+      { cat:"ml", term:"LOF", full:"Local Outlier Factor (Détection de Nouveauté par Densité Locale, k=25)",
+        util:"Compare la densité locale d'une observation à celle de ses k plus proches voisins pour repérer les anomalies locales.",
+        why:"Challenger sérieux (Recall = 1,0, PR-AUC = 1,0), mais pénalisé par son F1 inférieur (0,7045), un FPR plus haut (1,76 %) et une latence CPU 60× supérieure (83,4 ms vs 1,39 ms).",
+        mod:"noisy_neighbor_benchmark.py" },
+      { cat:"ml", term:"Noisy Neighbor", full:"Effet « Voisin Bruyant » en Environnement Multi-Tenant",
+        util:"Phénomène où un locataire subissant un pic CPU, une fuite RAM ou un burst S3 monopolise les ressources partagées au détriment des autres clients.",
+        why:"Double protection CLIA : confinement matériel Kubernetes (ResourceQuota/CFS) + détection ML précoce (Autoencoder) émettant clia.finops.anomaly.v1 tout en maintenant les voisins ISOLATED_STABLE.",
+        mod:"noisy_neighbor_benchmark.py & local_server.py" },
+      { cat:"ml", term:"MSE & Seuil P99,5", full:"Mean Squared Error (Erreur Quadratique Moyenne) au 99,5e Percentile",
+        util:"Calcule la distance quadratique entre le vecteur d'entrée et sa reconstruction par l'Autoencoder ; le seuil (0,44921) est calibré au P99,5 du trafic normal d'entraînement.",
+        why:"Garantit un taux de faux positifs très bas (0,61 %) sans nécessiter d'anomalies étiquetées durant l'entraînement non supervisé.",
+        mod:"noisy_neighbor_benchmark.py" },
+      { cat:"ml", term:"StandardScaler", full:"Normalisation Centrée-Réduite (z = (x − μ) / σ)",
+        util:"Ramène les 6 features FinOps d'échelles très différentes (CPU en cœurs vs S3 PUT par centaines) à moyenne 0 et variance 1.",
+        why:"Indispensable pour LOF (distances euclidiennes) et l'Autoencoder (gradients & perte MSE), ajusté exclusivement sur le jeu normal d'entraînement pour éviter tout data leakage.",
+        mod:"noisy_neighbor_benchmark.py" },
+      { cat:"ml", term:"HistGradientBoostingRegressor (Quantile)", full:"Arbres Boostés par Histogrammes à Perte Quantile (q=0,05 / 0,50 / 0,95)",
+        util:"Modèle d'ensemble rapide qui prédit directement la médiane (p50) et les bornes basse/haute (p05, p95) du coût quotidien sur 30 jours.",
+        why:"Préféré à ARIMA/Prophet et LSTM : gère nativement les variables exogènes (storage_gb) et la non-linéarité sur 60 j, offre un IC 90 % sans bootstrap coûteux et atteint MAPE = 4,46 %.",
+        mod:"services/finops-ml/forecast_and_rightsizing.py" },
+      { cat:"ml", term:"Features Retardées (Lags & Rolling)", full:"Variables Temporelles lag_1d, lag_7d, rolling_7d, dow, is_weekend",
+        util:"Capturent l'inertie journalière, la saisonnalité hebdomadaire (lun–ven vs ven–dim) et la tendance lissée sur 7 jours.",
+        why:"Permettent à un modèle tabulaire léger (HistGradientBoosting) d'apprendre précisément les 3 profils métier distincts (E&E, Télécom A, Restaurant B) avec récursion J+1 → J+30.",
+        mod:"forecast_and_rightsizing.py (_build_daily_features)" },
+      { cat:"ml", term:"Right-Sizing P95 × 1,20", full:"Redimensionnement Déterministe des Quotas Kubernetes",
+        util:"Calcule les requêtes CPU/RAM optimales comme 120 % du 95e percentile observé sur trafic normal, puis génère un diff OpenTofu HCL prêt à appliquer.",
+        why:"Un dimensionnement à la moyenne provoque des OOMKill en pic ; le maximum fige le gaspillage Idle. P95 × 1,20 économise $13,20/mois cumulés avec 20 % de marge de sécurité.",
+        mod:"forecast_and_rightsizing.py" },
+      { cat:"ml", term:"Burn-Rate Alert", full:"Alerte Précoce de Dépassement Budgétaire (budget_overrun_risk)",
+        util:"Compare la somme projetée J+30 (p50) au plafond mensuel du locataire ($16 E&E, $22 Télécom A, $14 Resto B) pour alerter le DAF avant la facture réelle.",
+        why:"Détecte dès J0 le dépassement prévisionnel de Télécom A ($24,82 > $22) et Restaurant B ($15,38 > $14), justifiant l'application live du Right-Sizing.",
+        mod:"forecast_and_rightsizing.py" },
+      { cat:"ml", term:"RFM (Stockage S3)", full:"Recency, Frequency, Monetary / Size (Features d'Accès Objet)",
+        util:"Décrit le cycle de vie de chaque fichier S3 : âge, récence du dernier accès, fréquence 7j/30j, hits API GET, taille (Ko), MIME et sensibilité.",
+        why:"Alimente le classifieur ML de tiering S3 pour distinguer intelligemment une archive froide (ticket Z) d'un bilan consulté périodiquement.",
+        mod:"services/finops-ml/s3_tiering_ml.py" },
+      { cat:"ml", term:"HistGradientBoostingClassifier", full:"Classifieur Gradient Boosting par Histogrammes (Tiering S3)",
+        util:"Estime la probabilité calibrée P(accès J+30 | objet) sur 600 objets S3 (split stratifié 75/25).",
+        why:"Atteint ROC-AUC = 0,8764 et Brier Score = 0,1433, fournissant des probabilités fiables pour la décision économique ILM (-26,07 % global, -32,67 % Restaurant B).",
+        mod:"s3_tiering_ml.py" },
+      { cat:"ml", term:"Critère Économique ILM", full:"Inéquation de Rentabilité de Transition S3 (Hot / Warm / Cold)",
+        util:"Ne migre un objet que si son coût espéré (stockage cible + frais de transition + P(accès)×coût de lecture) est strictement inférieur au tier supérieur et taille ≥ 128 Ko.",
+        why:"Surpasse les règles naïves par âge fixe qui migrent à perte des petits fichiers ou des documents bientôt relus.",
+        mod:"s3_tiering_ml.py (_choose_economic_tier)" },
+      { cat:"ml", term:"FinOps FOCUS", full:"FinOps Open Cost & Usage Specification",
+        util:"Standard ouvert de modélisation des coûts Cloud imputables par centre de coût (cost_center) et par unité (vCPU-h, GiB-h, Go-mois S3, inférences).",
+        why:"ADR-06 : rend la gouvernance économique rigoureuse et lisible par un DAF même sur un jumeau local à 0 €, sans dépendre d'un outil FinOps propriétaire.",
+        mod:"CAHIER_DES_CHARGES_CLOUD_IA.md (§4.2)" },
+
+      // === 4. MLOPS, DRIFT & METRIQUES ===
+      { cat:"mlops", term:"MLOps", full:"Machine Learning Operations (Industrialisation du Cycle de Vie IA)",
+        util:"Couvre reproductibilité des datasets, benchmarking automatique, versioning modèles/artefacts (MLflow), tests CI et surveillance continue en production (Data Drift).",
+        why:"Évite que les modèles IA restent des notebooks jetables : dans CLIA, chaque push GitHub Actions re-vérifie contrats, benchmarks, seuils SLO et détecteur de dérive.",
+        mod:".github/workflows/ci.yml & observability/" },
+      { cat:"mlops", term:"Data Drift (Covariate Shift)", full:"Dérive Statistique des Distributions de Variables d'Entrée",
+        util:"Survient quand les données de production s'écartent significativement de la fenêtre d'entraînement (ex. hausse +90 % charge CPU/coût), dégradant la fiabilité des prédictions.",
+        why:"Surveillé en continu dans CLIA-27 sur 6 features afin de déclencher un ré-entraînement ciblé avant toute erreur budgétaire ou d'anomalie.",
+        mod:"observability/evidently/drift_report.py" },
+      { cat:"mlops", term:"Test KS", full:"Test de Kolmogorov-Smirnov à Deux Échantillons (scipy.stats.ks_2samp)",
+        util:"Test statistique non-paramétrique mesurant l'écart maximal entre deux fonctions de répartition empiriques (statistique D et p-value).",
+        why:"Aucune hypothèse gaussienne requise ; détecte avec une grande sensibilité les déplacements de distribution entre J1–J30 et J31–J60.",
+        mod:"drift_report.py (evaluate_data_drift)" },
+      { cat:"mlops", term:"PSI", full:"Population Stability Index (Indice de Stabilité de Population)",
+        util:"PSI = Σ (cur_% − ref_%) · ln(cur_% / ref_%) sur 10 quantiles : <0,10 STABLE, 0,10–0,25 MODERATE, ≥0,25 SEVERE.",
+        why:"Complète le test KS (qui peut devenir trop sensible sur grands échantillons) en donnant une échelle d'ampleur métier directement actionnable en alerte MLOps.",
+        mod:"drift_report.py (compute_psi)" },
+      { cat:"mlops", term:"Evidently AI (Compatible)", full:"Format de Rapport d'Observabilité & Data Drift MLOps",
+        util:"Génère un rapport JSON exploitable par Grafana/CI et un rapport HTML autonome (/drift) visualisant les 6 features et le statut STABLE / DRIFT DETECTED.",
+        why:"Conçu sans dépendance lourde obligatoire dans le conteneur 196 Mo (calcul exact NumPy/SciPy) tout en restant 100 % compatible Evidently AI.",
+        mod:"observability/evidently/drift_report.py & /drift" },
+      { cat:"mlops", term:"F1-Score & PR-AUC", full:"Moyenne Harmonique Précision-Rappel & Aire sous la Courbe Precision-Recall",
+        util:"Métriques de référence pour la détection d'anomalies sur classes fortement déséquilibrées (31 anomalies sur 1 512 heures = 2 %).",
+        why:"Bien plus pertinentes que l'Accuracy (qui atteindrait 98 % sur un modèle stupide prédisant toujours « normal ») ; servent de critère de promotion automatique de l'Autoencoder (F1=0,8732, PR-AUC=1,0).",
+        mod:"noisy_neighbor_benchmark.py" },
+      { cat:"mlops", term:"FPR", full:"False Positive Rate (Taux de Faux Positifs)",
+        util:"Proportion de fenêtres normales classées à tort comme anomalies : FP / (FP + TN).",
+        why:"Un FPR trop élevé crée une « fatigue d'alerte » chez les équipes SRE/FinOps ; l'Autoencoder abaisse le FPR à 0,61 % (3× moins qu'Isolation Forest).",
+        mod:"noisy_neighbor_benchmark.py" },
+      { cat:"mlops", term:"MAPE", full:"Mean Absolute Percentage Error (Erreur Absolue Moyenne en Pourcentage)",
+        util:"Mesure l'erreur relative moyenne |y − ŷ| / y d'une prévision financière lors du backtesting chronologique sur 14 jours.",
+        why:"Directly compréhensible par un DAF (4,46 % d'écart moyen vs cible SLO ≤ 15 %).",
+        mod:"forecast_and_rightsizing.py" },
+      { cat:"mlops", term:"ROC-AUC & Brier Score", full:"Aire sous Courbe ROC & Score de Calibration Probabiliste de Brier",
+        util:"ROC-AUC mesure le pouvoir discriminant du classifieur S3 (0,8764) ; le Brier Score mesure l'exactitude quadratique des probabilités prédites (0,1433, plus bas = meilleur).",
+        why:"Le Brier Score est crucial dans CLIA-24 car la probabilité P(accès) pondère directement l'espérance de coût de lecture dans le calcul ILM.",
+        mod:"s3_tiering_ml.py" },
+      { cat:"mlops", term:"Backtesting Chronologique (Holdout)", full:"Validation Temporelle Sans Fuite du Futur (Train Passé → Test Futur)",
+        util:"Interdit le mélange aléatoire (shuffle) sur les séries temporelles : entraînement sur les 65 % initiaux (ou J1–J46) et test sur les 35 % suivants (ou 14 derniers jours).",
+        why:"Garantit une évaluation scientifiquement honnête, représentative des performances réelles en production.",
+        mod:"noisy_neighbor_benchmark.py & forecast_and_rightsizing.py" },
+      { cat:"mlops", term:"MLflow", full:"Plateforme Open-Source de Tracking & Model Registry",
+        util:"Enregistre paramètres, métriques (FP32 vs INT8, F1, MAPE, ROC-AUC) et artefacts versionnés pour la promotion Champion/Challenger.",
+        why:"Intégré dans la stack FinOps-ML 0 € et pilier du ré-entraînement automatisé sur alerte PSI ≥ 0,25 prévu en V2.",
+        mod:"CAHIER_DES_CHARGES_CLOUD_IA.md (§2.2 & §4)" },
+
+      // === 5. BUS IA & COLLABORATION ===
+      { cat:"arch", term:"CloudEvents v1.0", full:"Spécification CNCF d'Enveloppe Événementielle Standardisée",
+        util:"Uniformise l'en-tête (specversion, id, source, type, time, data) de tous les messages IA échangés entre MinIO, RabbitMQ, workers DL et moteur ML.",
+        why:"Validés strictement par JSON Schema en CI (doc-uploaded, dl-hitl-review, finops-anomaly) pour supprimer les erreurs de contrat inter-services.",
+        mod:"contracts/cloudevents/*.schema.json" },
+      { cat:"arch", term:"DLQ (Quorum Queue)", full:"Dead-Letter Queue sur Files Quorum Raft (clia.dlq)",
+        util:"Capture automatiquement les messages IA après 3 échecs (ex. panne d'un worker DL) pour les rejouer au redémarrage sans perte.",
+        why:"Validé par le scénario Chaos S3 : 5/5 messages préservés et rejoués avec 0,0 % de perte.",
+        mod:"tests/chaos/run_all_scenarios.py (S3)" },
+      { cat:"arch", term:"SSE", full:"Server-Sent Events (text/event-stream HTTP Unidirectionnel)",
+        util:"Pousse en temps réel vers les navigateurs les commentaires comptables, arbitrages HITL et décisions FinOps sans rechargement de page.",
+        why:"Préféré au Polling (gaspillage CPU) et aux WebSockets (complexité proxy Traefik/Codespaces) ; strictement filtré par tenant_id dans le bus Pub/Sub.",
+        mod:"services/api-gateway/local_server.py (/api/v1/events/stream)" },
+      { cat:"arch", term:"Coffre PDF & 4 Tests Ciblés", full:"Moteur d'Analyse PDF Isolé (Intégrité, Structure, Extraction, Conformité)",
+        util:"Exécute SHA-256 constant-time, détection /JavaScript & /OpenAction, extraction métadonnées/texte et contrôle PII 09-08, puis scelle le rapport au triplet (doc, user, company).",
+        why:"Protège l'entrée du pipeline IA contre les PDF corrompus ou piégés tout en traçant chaque résultat sous les règles strictes Option 1.",
+        mod:"services/api-gateway/app/pdf_engine.py" },
+
+      // === 6. GOUVERNANCE & SECURITE IA ===
+      { cat:"gov", term:"AI Act (UE)", full:"Règlement Européen sur l'Intelligence Artificielle (Supervision & Traçabilité)",
+        util:"Exige transparence, contrôle humain effectif (Human Oversight), robustesse et journalisation pour les systèmes IA à impact financier/RH.",
+        why:"Traduit techniquement dans CLIA par le routage HITL Shannon (ADR-05), la traçabilité PostgreSQL FORCE RLS, les tests Chaos et le suivi Drift KS/PSI.",
+        mod:"docs/RAPPORT_AUDIT_IGOV.md & onnx_int8_hitl.py" },
+      { cat:"gov", term:"FORCE RLS", full:"PostgreSQL 16 Force Row-Level Security (Étanchéité Moteur SQL)",
+        util:"Impose un prédicat de filtrage tenant_id au niveau du moteur SQL, même contre le propriétaire de table, sur documents, hitl_reviews, finops_forecasts et pdfs.",
+        why:"Empêche mathématiquement qu'une prévision ML, un arbitrage HITL ou un document classé d'une entreprise ne fuite vers un autre locataire.",
+        mod:"infra/data/postgres/01_schema_rls.sql" },
+      { cat:"gov", term:"RBAC & Option 1", full:"Role-Based Access Control (4 Rôles) & Matrice PDF Propriétaire + Superviseurs",
+        util:"Sépare les droits entre tenant_user (comptable), compliance_officer (DPO/audit), finops_admin (DAF) et platform_admin ; Option 1 protège chaque PDF intra-entreprise.",
+        why:"Garantit la séparation des tâches en collaboration temps réel : seul un DAF/Conformité valide une écriture, arbitre un HITL ou applique le Right-Sizing OpenTofu (403 pour un junior).",
+        mod:"services/api-gateway/app/auth.py & pdf_engine.py" },
+      { cat:"gov", term:"XAI (SHAP / LIME — V2)", full:"Explainable AI (Explicabilité Locale des Prédictions)",
+        util:"Quantifie la contribution exacte de chaque feature (ex. lag_7d, recency_days, throttling CPU) à une décision ML ou DL individuelle.",
+        why:"Identifié lucidement en Priorité 2 de notre trajectoire V2 (Slide 16) pour renforcer encore l'auditabilité devant la CNDP et les DAF.",
+        mod:"Trajectoire V2 (Slide 16 & Rapport IA §10)" }
+    ];
+
+    const root = document.getElementById("glossary-root");
+    const searchBox = document.getElementById("search-box");
+    const countPill = document.getElementById("count-pill");
+    let activeCat = "all";
+
+    function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+
+    function render() {
+      const q = (searchBox.value || "").trim().toLowerCase();
+      root.innerHTML = "";
+      let visible = 0;
+
+      Object.entries(CATEGORIES).forEach(([catKey, meta]) => {
+        if (activeCat !== "all" && activeCat !== catKey) return;
+        const items = TERMS.filter(t => t.cat === catKey && (
+          !q || [t.term, t.full, t.util, t.why, t.mod].join(" ").toLowerCase().includes(q)
+        ));
+        if (!items.length) return;
+        visible += items.length;
+
+        const sec = document.createElement("section");
+        sec.className = "cat-section";
+        sec.innerHTML = `<h3 class="cat-title"><span>${esc(meta.title)}</span><span class="t-tag">${items.length} termes</span></h3><div class="cards-grid"></div>`;
+        const grid = sec.querySelector(".cards-grid");
+
+        items.forEach(t => {
+          const card = document.createElement("article");
+          card.className = `term-card ${meta.cls}`;
+          card.innerHTML = `
+            <div class="t-head"><div class="t-acr">${esc(t.term)}</div><span class="t-tag">${esc(meta.tag)}</span></div>
+            <div class="t-full">${esc(t.full)}</div>
+            <div class="t-block"><strong>Utilité :</strong> ${esc(t.util)}</div>
+            <div class="t-why"><strong>Raison du choix (CLIA) :</strong> ${esc(t.why)}</div>
+            <div class="t-mod">Artefact CLIA : <code>${esc(t.mod)}</code></div>`;
+          grid.appendChild(card);
+        });
+        root.appendChild(sec);
+      });
+
+      countPill.textContent = `${visible} / ${TERMS.length} termes techniques IA affichés`;
+    }
+
+    searchBox.addEventListener("input", render);
+    document.querySelectorAll("#cat-chips .chip").forEach(ch => {
+      ch.addEventListener("click", () => {
+        document.querySelectorAll("#cat-chips .chip").forEach(c => c.classList.remove("active"));
+        ch.classList.add("active");
+        activeCat = ch.dataset.cat;
+        render();
+      });
+    });
+
+    const thBtn = document.getElementById("btn-theme");
+    thBtn.onclick = () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      const nxt = cur === "light" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", nxt);
+      thBtn.textContent = nxt === "light" ? "🌙 Mode Sombre" : "☀️ Mode Clair";
+    };
+
+    render();
+  </script>
+</body>
+</html>

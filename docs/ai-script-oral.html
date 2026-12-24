@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Script Oral IA (16 Slides · M1 1–4 · M2 5–8 · M3 9–12 · M4 13–16) — Projet CLIA Mini-SaaS</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --body: #334155;
+      --muted: #64748b;
+      --blue: #0369a1;
+      --rose: #be123c;
+      --violet: #6d28d9;
+      --amber: #b45309;
+      --emerald: #047857;
+      --code-bg: #eef2ff;
+      --code-fg: #312e81;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --font-scale: 1;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-soft: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --body: #cbd5e1;
+      --muted: #94a3b8;
+      --blue: #38bdf8;
+      --rose: #fb7185;
+      --violet: #c084fc;
+      --amber: #fbbf24;
+      --emerald: #34d399;
+      --code-bg: #1e1b4b;
+      --code-fg: #c7d2fe;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.62;
+    }
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; height: 58px; z-index: 40;
+      background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: var(--shadow);
+      padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 800; color: #fff;
+      background: linear-gradient(135deg, #be123c, #6d28d9, #0369a1);
+    }
+    .brand-title { font-size: 14px; font-weight: 800; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    .controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .timer-box {
+      display: flex; align-items: center; gap: 6px; padding: 4px 9px;
+      border-radius: 9px; background: var(--surface-soft); border: 1px solid var(--border);
+    }
+    #timer-display { font-family: ui-monospace, Consolas, monospace; font-size: 14px; font-weight: 800; min-width: 48px; color: var(--blue); }
+    #timer-display.warn { color: var(--amber); }
+    #timer-display.over { color: var(--rose); }
+    .btn {
+      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-soft); color: var(--text); font-size: 11.8px; font-weight: 700; cursor: pointer;
+    }
+    .btn.btn-sm { padding: 4px 8px; font-size: 11px; }
+    .btn.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .btn.emerald { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+
+    .progress-track { position: fixed; top: 58px; left: 0; right: 0; height: 3px; background: var(--border); z-index: 41; }
+    .progress-fill { height: 100%; width: 6%; background: linear-gradient(90deg, var(--rose), var(--violet), var(--blue)); transition: width 0.2s; }
+
+    .layout { display: flex; padding-top: 62px; }
+    .sidebar {
+      position: fixed; top: 62px; bottom: 0; left: 0; width: 280px; overflow-y: auto;
+      background: var(--surface); border-right: 1px solid var(--border); padding: 14px 12px;
+    }
+    .side-section { font-size: 10.2px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.75px; color: var(--muted); margin: 12px 0 6px; }
+    .side-section:first-child { margin-top: 0; }
+    .speaker-filters { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip {
+      padding: 4px 8px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface-soft); color: var(--muted); font-size: 10.8px; font-weight: 700; cursor: pointer;
+    }
+    .chip.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .nav-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 6px 8px; border-radius: 8px; text-decoration: none; color: var(--body);
+      font-size: 11.6px; font-weight: 600; margin-bottom: 2px; border: 1px solid transparent;
+    }
+    .nav-item:hover { background: var(--surface-soft); }
+    .nav-item.active { background: rgba(3, 105, 161, 0.12); color: var(--blue); border-color: rgba(3, 105, 161, 0.35); font-weight: 800; }
+    .nav-item.live-nav { border-left: 3px solid var(--rose); }
+    .nav-item.hidden-by-filter { display: none; }
+    .nav-tag { font-size: 10px; font-family: ui-monospace, Consolas, monospace; padding: 1px 6px; border-radius: 999px; background: var(--surface-soft); color: var(--muted); }
+
+    .main { margin-left: 280px; flex: 1; max-width: 1060px; padding: 20px 26px 60px; }
+    .hero-card, .panel, .slide-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px 22px; margin-bottom: 18px; box-shadow: var(--shadow);
+    }
+    .hero-card { border-top: 4px solid var(--violet); }
+    .hero-kicker { font-size: 11px; font-weight: 800; color: var(--blue); letter-spacing: 0.5px; }
+    .hero-card h1 { font-size: 22px; font-weight: 800; margin: 6px 0 8px; }
+    .hero-card p { font-size: 13.5px; color: var(--body); }
+    .hero-meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 14px; }
+    .hero-pill { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 12px; color: var(--body); }
+    .hero-pill strong { display: block; font-size: 10.5px; text-transform: uppercase; color: var(--blue); margin-bottom: 2px; }
+
+    .panel h2 { font-size: 16px; font-weight: 800; margin-bottom: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.4px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--surface-soft); font-weight: 800; color: var(--text); }
+    td code { white-space: nowrap; }
+
+    .checklist { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .checklist label { display: flex; gap: 9px; align-items: flex-start; font-size: 12.6px; cursor: pointer; background: var(--surface-soft); padding: 8px 11px; border-radius: 9px; border: 1px solid var(--border); }
+    .copy-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 10px; border-radius: 8px; background: var(--surface-soft); border: 1px solid var(--border); font-size: 12px; font-family: ui-monospace, Consolas, monospace; margin-top: 6px; }
+
+    .slide-card { scroll-margin-top: 74px; border-left: 5px solid var(--blue); transition: opacity 0.2s; }
+    .slide-card.p-dl { border-left-color: var(--rose); }
+    .slide-card.p-ml { border-left-color: var(--amber); }
+    .slide-card.p-live { border-left-color: var(--violet); }
+    .slide-card.p-gov { border-left-color: var(--emerald); }
+    .slide-card.dimmed { opacity: 0.2; }
+
+    .slide-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px; }
+    .slide-num { font-size: 10.6px; font-weight: 800; color: var(--muted); letter-spacing: 0.5px; }
+    .slide-title { font-size: 18px; font-weight: 800; margin-top: 2px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge { padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; border: 1px solid var(--border); background: var(--surface-soft); }
+    .b-speaker { color: var(--blue); border-color: rgba(3, 105, 161, 0.4); }
+    .b-time { font-family: ui-monospace, Consolas, monospace; color: var(--muted); }
+    .b-live { background: rgba(190, 18, 60, 0.12); color: var(--rose); border-color: rgba(190, 18, 60, 0.45); }
+
+    .cue-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .cue-box { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px; font-size: 12.2px; color: var(--body); }
+    .cue-label { font-size: 10.4px; font-weight: 800; text-transform: uppercase; color: var(--blue); margin-bottom: 4px; }
+    .links-inline { display: flex; flex-wrap: wrap; gap: 8px; }
+    .links-inline a { font-size: 11.6px; font-weight: 700; color: var(--blue); text-decoration: underline; }
+
+    .speech-block { font-size: calc(14.5px * var(--font-scale)); color: var(--text); margin-bottom: 12px; }
+    .speech-block p { margin-bottom: 9px; }
+    .pause { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: rgba(180, 83, 9, 0.13); color: var(--amber); margin: 0 3px; }
+    .transition-line { padding: 8px 12px; border-radius: 9px; background: rgba(4, 120, 87, 0.09); border-left: 3px solid var(--emerald); font-weight: 600; color: var(--text); }
+
+    .live-steps { padding-left: 20px; font-size: calc(14px * var(--font-scale)); margin-bottom: 10px; }
+    .live-steps li { margin-bottom: 9px; }
+    .step-action { font-size: 12px; font-weight: 800; color: var(--violet); margin-bottom: 2px; }
+    .plan-b { padding: 9px 12px; border-radius: 9px; background: rgba(180, 83, 9, 0.10); border: 1px solid rgba(180, 83, 9, 0.35); font-size: 12.4px; margin-bottom: 10px; }
+
+    .anchors { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .anchor-pill { font-size: 11px; font-weight: 700; font-family: ui-monospace, Consolas, monospace; padding: 3px 8px; border-radius: 6px; background: var(--surface-soft); border: 1px solid var(--border); color: var(--body); }
+
+    details.qa-box { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 9px; padding: 9px 13px; font-size: 12.8px; color: var(--body); }
+    details.qa-box summary { cursor: pointer; font-weight: 800; color: var(--amber); list-style: none; }
+    details.qa-box summary::before { content: "🎯 Anticiper le jury IA : "; }
+    details.qa-box[open] summary { margin-bottom: 6px; }
+
+    .slide-nav-foot { display: flex; justify-content: space-between; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+    code { font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; background: var(--code-bg); color: var(--code-fg); padding: 1px 5px; border-radius: 5px; }
+
+    @media (max-width: 960px) { .sidebar { display: none; } .main { margin-left: 0; padding: 16px; } .cue-grid { grid-template-columns: 1fr; } }
+    @media print {
+      .topbar, .progress-track, .sidebar, .slide-nav-foot, .btn, .controls { display: none !important; }
+      .layout { padding-top: 0; } .main { margin-left: 0; max-width: 100%; padding: 0; }
+      .slide-card { break-before: page; box-shadow: none; }
+      details.qa-box { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">CLIA · ORAL IA</span>
+      <div>
+        <div class="brand-title">Script Oral IA Intégral (16 Slides · M1 1–4 · M2 5–8 · M3 9–12 · M4 13–16)</div>
+        <div class="brand-sub">Master IGOV · UM5 FS Rabat · Encadré par Pr. Sara Diouani · Volet Intelligence Artificielle (ML &amp; DL)</div>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="timer-box" title="Chronomètre 15 min (06:00 Live #1-2 · 07:45 Live #3-4 · 15:00 Fin)">
+        <span id="timer-display">00:00</span>
+        <button class="btn btn-sm primary" id="btn-timer-toggle">▶ Start</button>
+        <button class="btn btn-sm" id="btn-timer-reset">↺</button>
+      </div>
+      <button class="btn" id="btn-font-dec">A−</button>
+      <button class="btn" id="btn-font-inc">A+</button>
+      <button class="btn" id="btn-theme">🌙 Sombre</button>
+      <button class="btn emerald" onclick="window.print()">🖨️ Imprimer / PDF</button>
+    </div>
+  </header>
+
+  <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="side-section">Filtrer par orateur</div>
+      <div class="speaker-filters">
+        <button class="chip active" data-speaker="all">Tous (16)</button>
+        <button class="chip" data-speaker="m1">M1 · Abdelilah (1–4)</button>
+        <button class="chip" data-speaker="m2">M2 · Abdelaziz (5–8)</button>
+        <button class="chip" data-speaker="m3">M3 · Hamid (9–12)</button>
+        <button class="chip" data-speaker="m4">M4 · Nouhaila (13–16)</button>
+      </div>
+      <div class="side-section">Préparation</div>
+      <a class="nav-item" href="#overview"><span>📋 Minutage &amp; Répartition</span><span class="nav-tag">15:00</span></a>
+      <a class="nav-item" href="#prep"><span>⚙️ Protocole T−15 min</span><span class="nav-tag">Check</span></a>
+      <div class="side-section">Slides IA 01 → 16</div>
+      <div id="sidebar-slides"></div>
+      <div class="side-section">Défense Jury</div>
+      <a class="nav-item" href="#qa-bank"><span>🛡️ Questions Pièges IA</span><span class="nav-tag">Q&amp;A</span></a>
+    </aside>
+
+    <main class="main">
+      <section class="hero-card" id="overview">
+        <span class="hero-kicker">MASTER IGOV · UM5 FS RABAT · PROJET CLIA MINI-SAAS (VOLET INTELLIGENCE ARTIFICIELLE)</span>
+        <h1>Conducteur Oral Slide par Slide — Haute Pertinence &amp; Perplexité Scientifique (ML &amp; DL)</h1>
+        <p>Synchronisé exactement sur <code>docs/CLIA_Presentation_AI_16_Slides.pptx</code> (16 slides sur fond clair · 4 tests temps réel IA + Collaboration SSE/RBAC · Studio 3D IA 10/10 · Audit AI Act / Loi 09-08). Raccourcis clavier : <code>←</code> / <code>→</code>.</p>
+        <div class="hero-meta-grid">
+          <div class="hero-pill"><strong>Encadrement Académique</strong>Professeure Sara Diouani · Faculté des Sciences de Rabat (UM5)</div>
+          <div class="hero-pill"><strong>Répartition 4 × 4 Slides</strong>M1 Abdelilah (1–4) · M2 Abdelaziz (5–8) · M3 Hamid (9–12) · M4 Nouhaila (13–16)</div>
+          <div class="hero-pill"><strong>Cible Chronométrique</strong>15 min 00 s exactes (Live #1–#2 à 06:00 · Live #3–#4 à 07:45 · Clôture à 14:05)</div>
+          <div class="hero-pill"><strong>Outils Live de Soutenance</strong>Portail <code>/demo</code> (2 onglets SSE) · <code>/drift</code> · <code>ai-3d-studio.html</code></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>⏱️ Répartition Équilibrée M1 → M4 (4 Slides / Orateur · 15 min 00 s exactes)</h2>
+        <table>
+          <thead><tr><th>Orateur</th><th>Slides</th><th>Thèmes IA &amp; Démonstrations</th><th>Durée</th><th>Chrono</th></tr></thead>
+          <tbody>
+            <tr><td><strong>M1 · Abdelilah Zaitouni</strong></td><td><strong>01 – 04</strong></td><td>Ouverture &amp; KPI IA, Stratégie IA Bi-Modale (ADR-04/05/06), Data Engineering FOCUS (4 320 h / 600 S3), Bus RabbitMQ CloudEvents &amp; DLQ</td><td><code>3 min 25 s</code></td><td><code>00:00 → 03:25</code></td></tr>
+            <tr><td><strong>M2 · Abdelaziz Afrakla</strong></td><td><strong>05 – 08</strong></td><td>DL Multimodal &amp; Extraction ICE/TTC, DLP Loi 09-08 C3, ONNX INT8 &amp; HITL Shannon, <strong>⚡ LIVE #1 (DL/DLP/HITL) &amp; LIVE #2 (Collab SSE/RBAC)</strong></td><td><code>4 min 20 s</code></td><td><code>03:25 → 07:45</code></td></tr>
+            <tr><td><strong>M3 · Hamid Ait Cheik</strong></td><td><strong>09 – 12</strong></td><td><strong>⚡ LIVE #3 (Autoencoder + Drift) &amp; LIVE #4 (Collab FinOps RBAC)</strong>, Benchmark 3 Modèles Anti-Noisy Neighbor, Forecast J+30 &amp; Tiering S3 RFM</td><td><code>4 min 10 s</code></td><td><code>07:45 → 11:55</code></td></tr>
+            <tr><td><strong>M4 · Nouhaila Salami</strong></td><td><strong>13 – 16</strong></td><td>Data Drift Statistique KS + PSI, Coffre PDF 4 Tests &amp; Option 1, Studio 3D IA (10/10 PASS), Audit AI Act / Limites V1 &amp; Trajectoire V2</td><td><code>3 min 05 s</code></td><td><code>11:55 → 15:00</code></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="panel" id="prep">
+        <h2>⚙️ Protocole Pré-Soutenance IA (T − 15 min) &amp; Commandes 1-Clic</h2>
+        <div class="checklist" id="prep-checklist">
+          <label><input type="checkbox" data-id="ai_chk1" /><span><strong>Démarrer la passerelle IA locale (100 % hors-ligne)</strong> : exécuter <code>python services/api-gateway/local_server.py --host 127.0.0.1 --port 8000</code> et vérifier <code>HTTP 200</code> sur <code>/demo</code> et <code>/drift</code>.</span></label>
+          <label><input type="checkbox" data-id="ai_chk2" /><span><strong>Ouvrir 2 onglets côte à côte pour la Collaboration Temps Réel SSE (Live #2 &amp; #4)</strong> : Onglet A connecté en <strong>Sanae Benali</strong> (<code>sanae.benali@societe-ee.ma</code> / <code>1234</code>, <code>tenant_user</code>) · Onglet B connecté en <strong>Karim Tazi</strong> (<code>karim.tazi@societe-ee.ma</code> / <code>1234</code>, <code>compliance_officer, finops_admin</code>).</span></label>
+          <label><input type="checkbox" data-id="ai_chk3" /><span><strong>Pré-ouvrir l'Onglet 3 (Studio 3D IA)</strong> : ouvrir <code>AI_LOCAL_LIVRABLES/STUDIO_3D_TESTS_AI_LOCAL.html</code> (vérifier <code>API LIVE :8000</code> ou mode autonome) et l'Onglet 4 (<code>http://127.0.0.1:8000/drift</code>).</span></label>
+          <label><input type="checkbox" data-id="ai_chk4" /><span><strong>Vérifier le dossier PDF</strong> : <code>data/sample_pdfs/societe-ee/FAC-2026-2055_Societe_EE_Maintenance_HT.pdf</code> prêt si le jury demande une preuve live de l'Onglet 5.</span></label>
+        </div>
+        <div class="copy-row"><span><strong>Serveur IA Local :</strong> python services/api-gateway/local_server.py --host 127.0.0.1 --port 8000</span><button class="btn btn-sm" onclick="copyTxt('python services/api-gateway/local_server.py --host 127.0.0.1 --port 8000', this)">Copier</button></div>
+        <div class="copy-row"><span><strong>Onglet A (Comptable junior) :</strong> sanae.benali@societe-ee.ma  |  mdp: 1234</span><button class="btn btn-sm" onclick="copyTxt('sanae.benali@societe-ee.ma', this)">Copier</button></div>
+        <div class="copy-row"><span><strong>Onglet B (DAF / Conformité) :</strong> karim.tazi@societe-ee.ma  |  mdp: 1234</span><button class="btn btn-sm" onclick="copyTxt('karim.tazi@societe-ee.ma', this)">Copier</button></div>
+        <div class="copy-row"><span><strong>Rejouer Benchmarks IA CLI :</strong> python -m unittest tests.test_sprint2_ai_finops -v</span><button class="btn btn-sm" onclick="copyTxt('python -m unittest tests.test_sprint2_ai_finops -v', this)">Copier</button></div>
+      </section>
+
+      <!-- ================= SLIDE 01 (M1) ================= -->
+      <article class="slide-card" id="slide-01" data-slide="1" data-speakers="m1" data-label="01 · Titre &amp; KPI IA">
+        <div class="slide-head">
+          <div><div class="slide-num">SLIDE 01 / 16 · OUVERTURE &amp; CONTRAT SCIENTIFIQUE IA</div><h3 class="slide-title">PROJET CLIA Mini-SaaS — Architecture &amp; Preuves IA Bi-Modale (ML &amp; DL)</h3></div>
+          <div class="badges"><span class="badge b-speaker">M1 · Abdelilah Zaitouni (1–4)</span><span class="badge b-time">0 min 45 s · 00:00 → 00:45</span></div>
+        </div>
+        <div class="cue-grid">
+          <div class="cue-box"><div class="cue-label">👁️ Pointage visuel</div>Balayer les 4 KPI IA (<code>-74,74 %</code>, <code>F1 = 0,8732</code>, <code>MAPE 4,46 %</code>, <code>10/10 PASS</code>), puis montrer à droite la capture live du Studio 3D IA en mode clair.</div>
+          <div class="cue-box"><div class="cue-label">🔗 Liens directs</div><div class="links-inline"><a href="https://clia-demo.onrender.com/demo" target="_blank">/demo</a><a href="https://zaitouniabdel-ui.github.io/cloud-ia-minisaas/ai-3d-studio.html?autorun=1" target="_blank">Studio 3D IA</a><a href="https://zaitouniabdel-ui.github.io/cloud-ia-minisaas/drift-report.html" target="_blank">/drift</a></div></div>
+        </div>
+        <div class="speech-block">
+          <p>Madame la Professeure <strong>Sara Diouani</strong>, Mesdames et Messieurs les membres du jury, bonjour.</p>
+          <p>Intégrer de l'Intelligence Artificielle dans un SaaS multi-locataires de comptabilité ne consiste pas à greffer un appel d'API générative opaque sur une base partagée : dans un contexte soumis au <strong>RGPD, à la Loi marocaine n° 09-08 et à l'AI Act</strong>, l'exigence véritable est de concevoir une IA <strong>souveraine, quantifiable, explicable et économiquement austère</strong> — exécutable intégralement sur CPU à <strong>0,00 €</strong>.</p>
+          <p>C'est l'ambition que nous soutenons aujourd'hui dans le cadre du <strong>Master IGOV (UM5 FS Rabat)</strong> à quatre voix équitables — quatre diapositives par orateur : moi-même <strong>Abdelilah Zaitouni (M1)</strong> pour la stratégie IA, les données et le bus événementiel ; <strong>Abdelaziz Afrakla (M2)</strong> pour le pilier Deep Learning et les deux premiers tests live ; <strong>Hamid Ait Cheik (M3)</strong> pour les tests live ML/Collaboration et les modèles FinOps ; et <strong>Nouhaila Salami (M4)</strong> pour le Data Drift, le coffre PDF IA, le Studio 3D 10/10 et l'analyse critique V2.</p>
+          <p>Quatre métriques empiriques ouvrent notre démonstration <span class="pause">pointage KPI</span> : <strong><code>-74,74 %</code> de compression poids ONNX INT8</strong> avec une fidélité cosinus de <code>0,99988</code> ; <strong><code>F1 = 0,8732</code> et <code>PR-AUC = 1,0</code></strong> sur notre Autoencoder anti-<em>Noisy Neighbor</em> ; <strong><code>MAPE = 4,46 %</code></strong> sur nos prévisions budgétaires J+30 associées à <code>-32,67 %</code> d'économie S3 RFM ; et <strong><code>10/10 PASS</code></strong> dans notre Studio 3D IA dédié.</p>
+          <p class="transition-line">Commençons par l'arbitrage fondateur qui structure toute notre ingénierie : pourquoi une IA Bi-Modale spécialisée sans LLM massif ni GPU ?</p>
+        </div>
+        <div class="anchors"><span class="anchor-pill">-74,74 % INT8 · cos 0,99988</span><span class="anchor-pill">F1 0,8732 · PR-AUC 1,0</span><span class="anchor-pill">MAPE 4,46 % · -32,67 % S3</span><span class="anchor-pill">10/10 Studio 3D IA</span></div>
+        <details class="qa-box"><summary>Pourquoi ne pas avoir utilisé un grand modèle de langage (LLM) pour classer les documents et analyser les coûts ?</summary>Un LLM externe (OpenAI/Gemini) transférerait des CIN et IBAN hors territoire national (non conforme Loi 09-08 / CNDP) et introduirait un coût par token imprévisible ; un LLM local exigerait 8 à 16 Go de VRAM/RAM. Notre IA Bi-Modale spécialisée (ONNX INT8 + scikit-learn) tient dans moins de 1 Go RAM sur CPU standard avec latence milliseconde et déterminisme auditable.</details>
+      </article>
+
+      <!-- ================= SLIDE 02 (M1) ================= -->
+      <article class="slide-card" id="slide-02" data-slide="2" data-speakers="m1" data-label="02 · Stratégie IA Bi-Modale">
+        <div class="slide-head">
+          <div><div class="slide-num">SLIDE 02 / 16 · ARCHITECTURE IA BI-MODALE · ADR-04 / ADR-05 / ADR-06</div><h3 class="slide-title">Pourquoi une IA Bi-Modale Spécialisée (DL + ML) Sans LLM ni GPU ?</h3></div>
+          <div class="badges"><span class="badge b-speaker">M1 · Abdelilah Zaitouni (1–4)</span><span class="badge b-time">0 min 55 s · 00:45 → 01:40</span></div>
+        </div>
+        <div class="cue-grid">
+          <div class="cue-box"><div class="cue-label">👁️ Pointage visuel</div>Opposer les 3 ADR à gauche (ADR-04 ONNX, ADR-05 HITL, ADR-06 FOCUS) aux deux piliers spécialisés à droite (Rose = Deep Learning, Ambre = Machine Learning).</div>
+          <div class="cue-box"><div class="cue-label">🔗 Modules code</div><div class="links-inline"><a href="https://github.com/zaitouniabdel-ui/cloud-ia-minisaas/tree/main/services/dl-multimodal" target="_blank">services/dl-multimodal</a><a href="https://github.com/zaitouniabdel-ui/cloud-ia-minisaas/tree/main/services/finops-ml" target="_blank">services/finops-ml</a></div></div>
+        </div>
+        <div class="speech-block">
+          <p>En ingénierie IA, la pertinence d'une architecture se mesure à l'adéquation entre la nature mathématique du signal et la famille de modèles retenue. Dans CLIA, nous traitons deux problèmes fondamentalement orthogonaux, ce qui a dicté notre séparation en <strong>IA Bi-Modale</strong> formalisée par trois <em>Architecture Decision Records</em>.</p>
+          <p>Premier axe — <strong>ADR-04, le Pilier Deep Learning</strong> <span class="pause">pointer cadre rose</span> : face à des entrées non structurées et hétérogènes (PDF natifs, scans OCR, tags visuels OpenCLIP), nous utilisons une classification multimodale couplée à un scanner DLP Loi 09-08 et à une inférence <strong>CPU quantifiée ONNX INT8</strong>, écartant PyTorch GPU FP32 (coûteux) et les API externes (non souveraines).</p>
+          <p>Deuxième garde-fou — <strong>ADR-05, la supervision humaine HITL</strong> : aucun classifieur n'est infaillible sur un ticket de caisse froissé. Plutôt qu'une automatisation aveugle, nous combinons confiance maximale <code>p_max &lt; 0,80</code> et entropie normalisée de Shannon <code>H_norm &gt; 0,45</code> pour router automatiquement les cas incertains vers un arbitre DAF/DPO.</p>
+          <p>Troisième axe — <strong>ADR-06, le Pilier Machine Learning FinOps</strong> <span class="pause">pointer cadre ambre</span> : pour les séries temporelles tabulaires de ressources et d'accès S3, les arbres boostés par histogrammes et un Autoencoder compact surclassent les règles statiques rigides tout en restant 100 % exécutables sur CPU sous 1 Go de RAM.</p>
+          <p class="transition-line">Un modèle IA ne vaut que par la rigueur de ses données : examinons le socle de données multi-secteurs et le modèle économique FOCUS qui alimentent nos algorithmes.</p>
+        </div>
+        <div class="anchors"><span class="anchor-pill">ADR-04 ONNX INT8 CPU</span><span class="anchor-pill">ADR-05 HITL Shannon</span><span class="anchor-pill">ADR-06 FinOps FOCUS</span><span class="anchor-pill">&lt; 1 Go RAM IA · 0 €</span></div>
+        <details class="qa-box"><summary>Pourquoi séparer physiquement services/dl-multimodal et services/finops-ml ?</summary>Leurs cycles de charge et contraintes diffèrent : le worker DL traite des événements asynchrones temps réel à l'upload documentaire (latence ms), tandis que les modèles ML FinOps s'exécutent en fenêtres périodiques/CronJobs sur des séries Prometheus/OpenCost. Ce découplage permet un scaling indépendant et un isolement mémoire strict.</details>
+      </article>
+
+      <!-- ================= SLIDE 03 (M1) ================= -->
+      <article class="slide-card" id="slide-03" data-slide="3" data-speakers="m1" data-label="03 · Données &amp; FOCUS">
+        <div class="slide-head">
+          <div><div class="slide-num">SLIDE 03 / 16 · DATA ENGINEERING MULTI-SECTEURS &amp; MODÈLE FOCUS</div><h3 class="slide-title">Jeux de Données Multi-Locataires (4 320 h · 600 S3 · 12 PDFs) &amp; FOCUS</h3></div>
+          <div class="badges"><span class="badge b-speaker">M1 · Abdelilah Zaitouni (1–4)</span><span class="badge b-time">0 min 55 s · 01:40 → 02:35</span></div>
+        </div>
+        <div class="cue-grid">
+          <div class="cue-box"><div class="cue-label">👁️ Pointage visuel</div>Pointer sur la courbe 60 jours à droite les 3 signatures saisonnières distinctes, la ligne verticale <code>Split Drift J30</code> et les triangles rouges d'anomalies <em>Noisy Neighbor</em>.</div>
+          <div class="cue-box"><div class="cue-label">🔗 Artefact</div><code>services/finops-ml/generate_synthetic_data.py</code> (<code>seed=42</code> déterministe).</div>
+        </div>
+        <div class="speech-block">
+          <p>Pour entraîner et benchmarker nos modèles sans exposer de données bancaires réelles ni sacrifier le réalisme statistique, nous avons construit un générateur multi-secteurs déterministe (<code>seed=42</code>) modélisant trois entreprises clientes aux dynamiques radicalement différentes <span class="pause">pointer graphique droit</span>.</p>
+          <p><strong>Société E&amp;E</strong> suit une onde B2B de bureau du lundi au vendredi (<code>500m</code> CPU, budget <code>16 $</code>) ; <strong>Opérateur Télécom A</strong> présente une forte volumétrie ponctuée de pics de facturation en fin de mois dès le 26 et d'une probabilité accrue d'anomalies <em>Noisy Neighbor</em> (<code>3,2 %</code>) ; enfin, <strong>Restaurant B</strong> concentre son activité en soirée et du vendredi au dimanche, accumulant des archives de tickets Z idéales pour le tiering S3 froid.</p>
+          <p>Au total, le corpus comprend <strong><code>4 320</code> observations horaires</strong> sur 60 jours — scindées proprement en fenêtre de référence J1–J30 et courante J31–J60 — complétées par <strong><code>600</code> objets S3 RFM</strong> et <strong><code>12</code> PDFs corporate</strong> (factures, bilans, paies et contrats porteurs de PII marocaines).</p>
+          <p>Chaque observation est valorisée selon le standard ouvert <strong>FinOps FOCUS</strong> par deux équations transparentes : le coût horaire <code>C_t(h)</code> (vCPU, RAM, tier S3, inférences) et le gaspillage <strong>Idle <code>W_t(h)</code></strong> (<code>30,25 $</code> cumulés sur 30 jours), qui fournit le signal d'optimisation direct à nos modèles ML.</p>
+          <p class="transition-line">Voyons maintenant comment ces données et décisions IA circulent de façon fiable sans jamais se perdre en cas de panne.</p>
+        </div>
+        <div class="anchors"><span class="anchor-pill">4 320 h × 3 profils</span><span class="anchor-pill">600 objets S3 RFM</span><span class="anchor-pill">FOCUS C_t(h) &amp; Idle W_t(h)</span><span class="anchor-pill">seed=42 reproductible</span></div>
+        <details class="qa-box"><summary>Un jeu de données synthétique ne biaise-t-il pas l'évaluation des modèles ?</summary>Un générateur paramétrique contrôlé est au contraire indispensable en validation initiale pour injecter des anomalies étiquetées vérifiables (vérité terrain exacte pour calculer Precision, Recall, F1 et PR-AUC) et reproduire 100 % des benchmarks en CI. En Slide 16, la connexion directe au flux Prometheus réel est notre Priorité 1 V2.</details>
+      </article>
+
+      <!-- ================= SLIDE 04 (M1) ================= -->
+      <article class="slide-card" id="slide-04" data-slide="4" data-speakers="m1" data-label="04 · Bus CloudEvents &amp; DLQ">
+        <div class="slide-head">
+          <div><div class="slide-num">SLIDE 04 / 16 · ORCHESTRATION ÉVÉNEMENTIELLE IA · CLOUDEVENTS V1.0</div><h3 class="slide-title">Découplage Asynchrone des Workers IA : RabbitMQ Quorum &amp; DLQ</h3></div>
+          <div class="badges"><span class="badge b-speaker">M1 · Abdelilah Zaitouni (1–4)</span><span class="badge b-time">0 min 50 s · 02:35 → 03:25</span></div>
+        </div>
+        <div class="cue-grid">
+          <div class="cue-box"><div class="cue-label">👁️ Pointage visuel</div>Suivre les 4 boîtes du flux (MinIO → RabbitMQ → Workers IA → Quorum DLQ), puis pointer sur la capture droite le bloc <strong>S3 : <code>message_loss_pct: 0.0</code></strong>.</div>
+          <div class="cue-box"><div class="cue-label">🔗 Preuve</div><code>contracts/cloudevents/*.schema.json</code> · <code>/api/v1/chaos/audit</code>.</div>
+        </div>
+        <div class="speech-block">
+          <p>En production IA, coupler un upload utilisateur directement à un worker d'inférence par un appel HTTP synchrone est une erreur d'architecture critique : au moindre pic ou redémarrage de pod, la requête expire et le document n'est jamais audité par le DLP.</p>
+          <p>Nous avons donc interposé un bus événementiel <strong>RabbitMQ 4.0.5</strong> avec <strong>files Quorum Raft</strong> et <strong>Dead-Letter Queue (<code>clia.dlq</code>)</strong>. Pourquoi RabbitMQ plutôt qu'Apache Kafka ? Kafka et son runtime JVM auraient englouti une part disproportionnée de notre budget mémoire de 3,5 Go, alors que RabbitMQ s'exécute dans <strong>147 MiB réels</strong> tout en offrant un routage AMQP fin et une durabilité garantie avant acquittement.</p>
+          <p>Tous nos échanges IA respectent le standard CNCF <strong>CloudEvents v1.0</strong> validé strictement par trois schémas JSON en intégration continue : <code>clia.doc.uploaded.v1</code> à l'ingestion, <code>clia.dl.hitl.review.v1</code> en cas d'incertitude DL, et <code>clia.finops.anomaly.v1</code> lors d'une alerte <em>Noisy Neighbor</em>.</p>
+          <p>La capture Chaos de droite en apporte la preuve empirique <span class="pause">pointer S3</span> : lors d'une panne simulée du worker DL (<code>replicas=0</code>), les <strong>5 messages émis sont intégralement préservés en <code>clia.dlq</code> puis rejoués au retour avec <code>0,0 %</code> de perte</strong>.</p>
+          <p class="transition-line">Le socle de données et le bus asynchrone étant posés, je cède la parole à <strong>Abdelaziz (M2)</strong> pour le pilier Deep Learning, la conformité Loi 09-08, ONNX INT8 et nos deux premiers tests en temps réel.</p>
+        </div>
+        <div class="anchors"><span class="anchor-pill">RabbitMQ 147 MiB vs Kafka</span><span class="anchor-pill">3 CloudEvents JSON Schema</span><span class="anchor-pill">Chaos S3 : 0,0 % perte</span></div>
+        <details class="qa-box"><summary>Pourquoi valider les CloudEvents par JSON Schema plutôt que par simple typage Python ?</summary>Dans une architecture microservices polyglotte (MinIO, RabbitMQ, API Gateway, workers DL et ML), JSON Schema fournit un contrat neutre et versionné qui casse immédiatement la CI si un producteur modifie ou omet un champ obligatoire comme tenant_id ou normalized_entropy.</details>
+      </article>
+
+      <!-- ================= SLIDE 05 (M2) ================= -->
+      <article class="slide-card p-dl" id="slide-05" data-slide="5" data-speakers="m2" data-label="05 · DL Multimodal (DL-1)">
+        <div class="slide-head">
+          <div><div class="slide-num">SLIDE 05 / 16 · PILIER DEEP LEARNING MULTIMODAL · TEST DL-1</div><h3 class="slide-title">Classification Comptable Multimodale &amp; Extraction HT/TTC/TVA/ICE</h3></div>
+          <div class="badges"><span class="badge b-speaker">M2 · Abdelaziz Afrakla (5–8)</span><span class="badge b-time">0 min 50 s · 03:25 → 04:15</span></div>
+        </div>
+        <div class="cue-grid">
+          <div class="cue-box"><div class="cue-label">👁️ Pointage visuel</div>Pointer la capture live DL-1 à droite : badge vert <code>STORE_CLASSIFIED · PASS</code>, métriques extraites (<code>Facturation · C1 · 0,91 · 60 000 MAD · ICE 001528941000042</code>) et réponse JSON réelle.</div>
+          <div class="cue-box"><div class="cue-label">🔗 Lien direct Test DL-1</div><div class="links-inline"><a href="https://clia-demo.onrender.com/demo" target="_blank">/demo (Onglet 1)</a><a href="https://zaitouniabdel-ui.github.io/cloud-ia-minisaas/ai-3d-studio.html?autorun=1" target="_blank">Studio 3D (DL-1)</a></div></div>
+        </div>
+        <div class="speech-block">
+          <p>Merci Abdelilah. Entrons dans le premier pilier de notre IA Bi-Modale : le <strong>Deep Learning Multimodal</strong> implémenté dans <code>dlp_multimodal.py</code>.</p>
+          <p>Dans un cabinet comptable ou une PME, les pièces arrivent sous deux natures : des PDF vectoriels natifs et des scans ou photos de tickets. Notre pipeline fusionne en un vecteur textuel et sémantique unifié <strong>PyMuPDF</strong> (lecture zéro-disque des PDF), <strong>RapidOCR</strong> (reconnaissance optique sur CPU) et les tags visuels <strong>OpenCLIP</strong> — écartant les API OCR propriétaires payantes comme AWS Textract pour préserver notre budget 0 € et notre souveraineté.</p>
+          <p>Sur cette représentation fusionnée, le moteur applique une <strong>taxonomie double axe</strong> : cinq domaines métier (<em>Facturation, Comptabilité, Paie_RH, Juridique_Fiscal, Technique</em>) croisés avec quatre niveaux de sensibilité (<code>C0</code> à <code>C3</code>), puis exécute une extraction comptable marocaine complète : numéro de facture, montants <code>HT / TVA / TTC</code> avec recalcul croisé automatique, devise et <strong>ICE marocain à 15 chiffres</strong>.</p>
+          <p>Regardez la capture live de droite issue de l'exécution réelle <code>POST /api/v1/documents/ingest</code> <span class="pause">pointer capture</span> : la facture <code>FAC-2026-3099</code> de Société E&amp;E est classée <strong><code>Facturation</code> (C1, confiance <code>0,91</code>)</strong>, l'ICE <code>001528941000042</code> est extrait sans jamais déclencher de faux positif carte bancaire, et l'objet est stocké tagué dans <code>tenant-societe-ee-hot</code>.</p>
+          <p class="transition-line">Que se passe-t-il lorsque le document entrant contient des données personnelles critiques soumises à la Loi 09-08 ? C'est l'objet de la diapositive suivante.</p>
+        </div>
+        <div class="anchors"><span class="anchor-pill">PyMuPDF + RapidOCR + OpenCLIP</span><span class="anchor-pill">5 Domaines × C0..C3</span><span class="anchor-pill">60 000 MAD · ICE 15 car.</span></div>
+        <details class="qa-box"><summary>Comment évitez-vous que l'ICE marocain à 15 chiffres ne soit confondu avec un numéro de carte bancaire ?</summary>Dans detect_pii_rgpd_09_08(), toute séquence de 13 à 19 chiffres doit d'abord ne pas être précédée du préfixe contextuel ICE dans les 6 caractères précédents, puis satisfaire la somme de contrôle modulo 10 de l'algorithme de Luhn — garantissant zéro faux positif sur les factures B2B.</details>
+      </article>
+
+      <!-- ================= SLIDE 06 (M2) ================= -->
+      <article class="slide-card p-dl" id="slide-06" data-slide="6" data-speakers="m2" data-label="06 · DLP Loi 09-08 (DL-2)">
+        <div class="slide-head">
+          <div><div class="slide-num">SLIDE 06 / 16 · CONFORMITÉ IA SOUVERAINE · RGPD &amp; LOI 09-08 · TEST DL-2</div><h3 class="slide-title">Scanner DLP PII (CIN, IBAN MA, Luhn) &amp; Quarantaine Atomique C3</h3></div>
+          <div class="badges"><span class="badge b-speaker">M2 · Abdelaziz Afrakla (5–8)</span><span class="badge b-time">0 min 50 s · 04:15 → 05:05</span></div>
+        </div>
+        <div class="cue-grid">
+          <div class="cue-box"><div class="cue-label">👁️ Pointage visuel</div>Pointer sur la capture DL-2 à droite le badge rouge <code>QUARANTINE C3 · 100% BLOQUÉ</code>, les 3 types PII (<code>CIN_MAROC, PHONE_MA, RIB_IBAN</code>) et le champ <code>redacted_preview</code> anonymisé.</div>
+          <div class="cue-box"><div class="cue-label">🔗 Lien direct Test DL-2</div><div class="links-inline"><a href="https://clia-demo.onrender.com/demo" target="_blank">/demo (Onglet 1)</a><a href="https://zaitouniabdel-ui.github.io/cloud-ia-minisaas/ai-3d-studio.html?autorun=1" target="_blank">Studio 3D (DL-2)</a></div></div>
+        </div>
+        <div class="speech-block">
+          <p>En gouvernance IGOV, une plateforme IA qui se contente d'afficher un avertissement après coup échoue face au <strong>RGPD (Art. 5 &amp; 32)</strong> et à la <strong>Loi marocaine n° 09-08 (CNDP)</strong>. La protection doit être <strong>préventive, locale et atomique</strong>.</p>
+          <p>Notre scanner DLP souverain combine cinq détecteurs spécialisés pour le contexte marocain et européen : la <strong>CIN marocaine</strong> (<code>[A-Z]{1,2}\d{5,6}</code>), l'<strong>IBAN MA ISO 13616 sur 28 caractères</strong> et le RIB 24 chiffres, les cartes bancaires validées mathématiquement par l'<strong>algorithme de Luhn</strong>, ainsi que les téléphones <code>+212</code> et adresses e-mail.</p>
+          <p>Pourquoi avoir conçu un moteur DLP 100 % local plutôt que d'appeler un service DLP Cloud managé ? Parce qu'envoyer une copie de CIN ou de bulletin de paie vers une API tierce hors territoire national violerait précisément le principe de souveraineté encadré par la CNDP.</p>
+          <p>La capture live DL-2 à droite prouve le mécanisme en direct <span class="pause">pointer capture</span> : dès la soumission d'un contrat OCR Télécom A contenant une CIN, un IBAN MA et un numéro <code>+212</code>, la pièce est élevée en <strong>sensibilité <code>C3</code></strong>, déplacée atomiquement vers <strong><code>tenant-telecom-a-quarantine</code></strong>, et la fonction <code>redact_pii()</code> remplace chaque span sensible par <code>[REDACTED_CIN_MAROC]</code> et <code>[REDACTED_RIB_IBAN]</code> avant tout stockage aval.</p>
+          <p class="transition-line">Restent deux défis majeurs du Deep Learning en production : exécuter ces modèles sans GPU et gérer les documents ambigus. Voyons ONNX INT8 et le routage HITL.</p>
+        </div>
+        <div class="anchors"><span class="anchor-pill">CIN + IBAN MA 28c + Luhn</span><span class="anchor-pill">redact_pii() [REDACTED_*]</span><span class="anchor-pill">Quarantaine atomique C3</span></div>
+        <details class="qa-box"><summary>Que deviennent les PII masquées si un utilisateur d'une autre entreprise tente d'accéder à la quarantaine ?</summary>La quarantaine est isolée par locataire (tenant-telecom-a-quarantine) et protégée par la double barrière JWT + PostgreSQL FORCE RLS : toute requête cross-tenant reçoit un rejet immédiat HTTP 403 Forbidden, comme vérifié dans le test DL-2.</details>
+      </article>
+
+      <!-- ================= SLIDE 07 (M2) ================= -->
+      <article class="slide-card p-dl" id="slide-07" data-slide="7" data-speakers="m2" data-label="07 · ONNX INT8 &amp; HITL">
+        <div class="slide-head">
+          <div><div class="slide-num">SLIDE 07 / 16 · SOBRIÉTÉ DL CPU (ADR-04) &amp; INCERTITUDE HITL (ADR-05)</div><h3 class="slide-title">Quantification FP32 → ONNX INT8 (-74,74 %) &amp; Routage HITL Shannon</h3></div>
+          <div class="badges"><span class="badge b-speaker">M2 · Abdelaziz Afrakla (5–8)</span><span class="badge b-time">0 min 55 s · 05:05 → 06:00</span></div>
+        </div>
+        <div class="cue-grid">
+          <div class="cue-box"><div class="cue-label">👁️ Pointage visuel</div>Graphe gauche : barres <code>1 552,0 Ko → 392,0 Ko (-74,74 %)</code> + encadré <code>Fidélité 0,99988</code>. Graphe droit : zone rouge HITL vs zone verte AUTO avec le point <code>Ticket flou</code> vs <code>Facture E&amp;E</code>.</div>
+          <div class="cue-box"><div class="cue-label">🔗 Lien direct Benchmark</div><div class="links-inline"><a href="https://zaitouniabdel-ui.github.io/cloud-ia-minisaas/ai-3d-studio.html?test=dl-4" target="_blank">/api/v1/dl/benchmark</a><a href="https://zaitouniabdel-ui.github.io/cloud-ia-minisaas/ai-3d-studio.html?autorun=1" target="_blank">Studio 3D (DL-3/4)</a></div></div>
+        </div>
+        <div class="speech-block">
+          <p>Deux innovations mathématiques dans <code>onnx_int8_hitl.py</code> rendent notre pilier Deep Learning à la fois sobre et digne de confiance.</p>
+          <p>D'abord, la <strong>quantification symétrique par canal FP32 vers ONNX INT8</strong> <span class="pause">pointer graphe gauche</span> : chaque colonne de poids est projetée sur l'intervalle entier signé <code>[-127, 127]</code> via un facteur d'échelle propre au canal. Sur un batch de 64 documents (tête Transformer <code>384 → 1024 → 4</code>), l'empreinte des poids chute de <strong><code>1 552,00 Ko</code> à <code>392,02 Ko</code> — soit <code>-74,74 %</code> de réduction mémoire</strong> (très au-delà de notre cible SLO de 40 %) — tout en conservant une <strong>fidélité cosinus des logits de <code>0,99988</code></strong>, soit moins de <code>0,012 %</code> d'écart directionnel, pour un coût CPU virtuel de <code>0,00008 $</code> pour 10 000 factures.</p>
+          <p>Ensuite, le <strong>routage d'incertitude HITL par entropie de Shannon</strong> <span class="pause">pointer graphe droit</span> : au-delà de la confiance maximale <code>p_max</code>, nous calculons l'entropie normalisée <code>H_norm = −(1 / ln K) · Σ p_c ln(p_c)</code>. Dès que <code>p_max &lt; 0,80</code> <em>ou</em> <code>H_norm &gt; 0,45</code> — typiquement sur un ticket scanné flou à <code>0,65</code> — le modèle s'interdit de décider seul et émet un CloudEvent <code>clia.dl.hitl.review.v1</code> pour arbitrage humain.</p>
+          <p class="transition-line">Passons immédiatement à la preuve vivante : exécutons devant vous nos deux premiers tests en temps réel — Deep Learning HITL et Travail Collaboratif SSE/RBAC !</p>
+        </div>
+        <div class="anchors"><span class="anchor-pill">1 552 → 392,02 Ko (-74,74 %)</span><span class="anchor-pill">Cosinus 0,99988 · $0,00008/10k</span><span class="anchor-pill">p_max &lt; 0,80 | H_norm &gt; 0,45</span></div>
+        <details class="qa-box"><summary>Pourquoi utiliser la quantification par canal (per-channel) plutôt que par tenseur (per-tensor) ?</summary>En quantification per-tensor, une seule valeur aberrante dans un neurone écrase la résolution de tous les autres canaux. Le facteur d'échelle par canal préserve la dynamique fine de chaque neurone de sortie, expliquant notre fidélité cosinus exceptionnelle de 0,99988.</details>
+      </article>
+
+      <!-- ================= SLIDE 08 (M2 — LIVE #1 & #2) ================= -->
+      <article class="slide-card p-live" id="slide-08" data-slide="8" data-speakers="m2" data-label="08 · ⚡ LIVE #1-2 DL+Collab">
+        <div class="slide-head">
+          <div><div class="slide-num">SLIDE 08 / 16 · ⚡ DÉMONSTRATIONS EN TEMPS RÉEL #1 &amp; #2 (DL + COLLABORATION)</div><h3 class="slide-title">⚡ LIVE #1 (DL/DLP/HITL) &amp; LIVE #2 (Travail Collaboratif SSE/RBAC)</h3></div>
+          <div class="badges"><span class="badge b-live">⚡ EXÉCUTÉ EN DIRECT</span><span class="badge b-speaker">M2 · Abdelaziz Afrakla (5–8)</span><span class="badge b-time">1 min 45 s · 06:00 → 07:45</span></div>
+        </div>
+        <div class="cue-grid">
+          <div class="cue-box"><div class="cue-label">🎯 Setup 2 Onglets Live (Société E&amp;E)</div>Onglet A : <code>sanae.benali@societe-ee.ma</code> (<code>tenant_user</code>) · Onglet B : <code>karim.tazi@societe-ee.ma</code> (<code>compliance_officer, finops_admin</code>) · mdp <code>1234</code>.</div>
+          <div class="cue-box"><div class="cue-label">🔗 Lancer directement</div><div class="links-inline"><a href="https://clia-demo.onrender.com/demo" target="_blank">⚡ /demo Local</a><a href="https://clia-demo.onrender.com/demo" target="_blank">Render Live</a><a href="https://zaitouniabdel-ui.github.io/cloud-ia-minisaas/ai-3d-studio.html?autorun=1" target="_blank">Studio 3D IA</a></div></div>
+        </div>
+        <ol class="live-steps">
+          <li><div class="step-action">⚡ TEST LIVE IA-1 — Onglet 1 : cliquer « ⚡ Facture propre » (E&amp;E) → « 🛡️ Scan PII 09-08 » (Télécom A) → « ❓ Pièce ambiguë » (Resto B)</div><strong>Abdelaziz :</strong> « Premier test en direct : sur l'Onglet 1, nous soumettons trois documents réels. La facture propre passe en <strong><code>STORE_CLASSIFIED</code></strong> avec extraction <code>86 400 MAD</code> et <code>ICE</code> ; le scan PII Télécom A bascule instantanément en <strong><code>QUARANTINE C3</code></strong> avec masquage <code>[REDACTED_*]</code> ; enfin, le ticket flou Restaurant B déclenche <strong><code>HITL_REVIEW</code></strong> (<code>p_max &lt; 0,80</code>) avec émission du CloudEvent <code>clia.dl.hitl.review.v1</code> visible dans le JSON. »</li>
+          <li><div class="step-action">⚡ TEST LIVE COLLAB-1 — Afficher les 2 onglets E&amp;E côte à côte (Sanae à gauche, Karim à droite) : Sanae poste un commentaire SSE</div><strong>Abdelaziz :</strong> « Second test en direct, centré sur le <strong>travail collaboratif en temps réel</strong> : à gauche, Sanae (Comptable) commente la facture classée par le DL : <em>« @Karim vérifié en temps réel via SSE »</em>. Regardez à droite : la notification et le commentaire apparaissent <strong>instantanément sans rechargement</strong> chez Karim grâce au flux <code>Server-Sent Events</code>, tandis que Restaurant B reçoit zéro événement. »</li>
+          <li><div class="step-action">Sanae clique « ✓ Valider compta » (HTTP 403) → Karim clique « ✓ Approuver HITL / Valider compta » (HTTP 200)</div><strong>Abdelaziz :</strong> « Maintenant, prouvons la séparation RBAC : Sanae (<code>tenant_user</code>) clique sur Valider — le serveur oppose immédiatement <strong><code>HTTP 403 Forbidden</code></strong>. À droite, Karim (<code>compliance_officer / DAF</code>) clique sur Approuver : la pièce passe en <strong><code>VALIDEE_COMPTA (200 OK)</code></strong> et l'état se synchronise en temps réel sur l'écran de Sanae ! »</li>
+          <li><div class="step-action">Passer la main à Hamid (M3) pour les Tests Live #3 &amp; #4 sur l'Onglet 2</div><strong>Abdelaziz :</strong> « Je passe maintenant la main à <strong>Hamid (M3)</strong> qui poursuit en direct sur l'Onglet 2 avec nos deux tests Machine Learning FinOps et Gouvernance Collaborative. »</li>
+        </ol>
+        <div class="plan-b"><strong>🛡️ Plan B instantané :</strong> En cas d'imprévu navigateur, commenter la capture live HD intégrée sur la Slide 8 (prouvant HTTP 200/403 HITL + SSE + RBAC) ou exécuter <code>DL-3</code> et <code>CO-1</code> dans <code>ai-3d-studio.html</code>.</div>
+        <details class="qa-box"><summary>Pourquoi utiliser SSE plutôt que WebSockets pour la collaboration IA temps réel ?</summary>Nos flux collaboratifs sont des notifications serveur vers clients (commentaires, validations HITL, alertes FinOps) déclenchées par des POST REST authentifiés JWT. SSE fonctionne sur HTTP standard text/event-stream, traverse sans friction les proxies TLS, se reconnecte nativement et consomme beaucoup moins de ressources qu'un broker WebSockets.</details>
+      </article>
+
+      <!-- ================= SLIDE 09 (M3 — LIVE #3 & #4) ================= -->
+      <article class="slide-card p-live" id="slide-09" data-slide="9" data-speakers="m3" data-label="09 · ⚡ LIVE #3-4 ML+Collab">
+        <div class="slide-head">
+          <div><div class="slide-num">SLIDE 09 / 16 · ⚡ DÉMONSTRATIONS EN TEMPS RÉEL #3 &amp; #4 (ML FINOPS + COLLAB)</div><h3 class="slide-title">⚡ LIVE #3 (ML Noisy Neighbor + Drift) &amp; LIVE #4 (Collab FinOps RBAC)</h3></div>
+          <div class="badges"><span class="badge b-live">⚡ EXÉCUTÉ EN DIRECT</span><span class="badge b-speaker">M3 · Hamid Ait Cheik (9–12)</span><span class="badge b-time">1 min 45 s · 07:45 → 09:30</span></div>
+        </div>
+        <div class="cue-grid">
+          <div class="cue-box"><div class="cue-label">🎯 Cible Live #3 &amp; #4</div>Onglet 2 (<code>Gouvernance FinOps Prédictive &amp; ML</code>) sur les 2 onglets Sanae (junior) vs Karim (DAF) + <code>/drift</code>.</div>
+          <div class="cue-box"><div class="cue-label">🔗 Lancer directement</div><div class="links-inline"><a href="https://clia-demo.onrender.com/demo" target="_blank">⚡ /demo (Onglet 2)</a><a href="https://zaitouniabdel-ui.github.io/cloud-ia-minisaas/drift-report.html" target="_blank">/drift Live</a><a href="https://zaitouniabdel-ui.github.io/cloud-ia-minisaas/ai-3d-studio.html?autorun=1" target="_blank">Studio 3D IA</a></div></div>
+        </div>
+        <ol class="live-steps">
+          <li><div class="step-action">⚡ TEST LIVE IA-2 — Onglet 2 : cliquer « ⚡ Simuler Pic Facturation (Noisy Neighbor) » puis « ⚡ Injecter Dérive (+90 %) »</div><strong>Hamid :</strong> « Merci Abdelaziz. Troisième test en direct, dédié au <strong>Machine Learning FinOps</strong> : sur l'Onglet 2, notre tableau confirme la promotion de <strong><code>autoencoder_onnx</code></strong> (<code>F1 = 0,8732</code>, <code>PR-AUC = 1,0</code>). Je déclenche une simulation de pic CPU sur <strong>Télécom A</strong> : le modèle détecte l'anomalie, émet un CloudEvent <code>clia.finops.anomaly.v1</code> valide, et le JSON prouve que les voisins Société E&amp;E et Restaurant B restent <strong><code>ISOLATED_STABLE</code></strong>. Juste en dessous, j'injecte une dérive de <code>+90 %</code> : le détecteur KS+PSI bascule instantanément de <code>STABLE</code> à <strong><code>DRIFT DETECTED (SEVERE)</code></strong>. »</li>
+          <li><div class="step-action">⚡ TEST LIVE COLLAB-2 — Onglet A (Sanae) tente « Appliquer Right-Sizing » (403) → Onglet B (Karim DAF) clique « ⚡ Appliquer Right-Sizing OpenTofu » + « ❄️ Appliquer Tiering S3 ILM »</div><strong>Hamid :</strong> « Quatrième et dernier test en direct — la <strong>gouvernance FinOps collaborative sous RBAC</strong> : si Sanae (comptable junior) tente d'appliquer les quotas Right-Sizing, l'API oppose un <strong><code>HTTP 403</code></strong>. En revanche, lorsque Karim (DAF, <code>finops_admin</code>) clique sur <strong>Appliquer Right-Sizing OpenTofu</strong>, les quotas passent en direct à <code>375m / 398Mi</code>, la prévision J+30 chute immédiatement de <strong><code>15,43 $</code> à <code>12,25 $</code> (<code>-3,18 $/mois</code>)</strong>, puis le clic sur <strong>Tiering S3 ILM</strong> active <code>-23,91 %</code> d'économie — le tout synchronisé instantanément par SSE sur le poste de Sanae ! »</li>
+          <li><div class="step-action">Revenir sur PowerPoint (Slide 10)</div><strong>Hamid :</strong> « Nos quatre démonstrations live (ML, DL et Collaboration temps réel) étant validées, décortiquons maintenant les choix scientifiques derrière nos trois moteurs Machine Learning. »</li>
+        </ol>
+        <div class="plan-b"><strong>🛡️ Plan B instantané :</strong> Commenter la capture live HD de la Slide 9 (prouvant <code>autoencoder_onnx</code>, <code>ISOLATED_STABLE</code>, <code>DRIFT +90 %</code>, <code>HTTP 403</code> junior vs <code>APPLIED $12.25</code> DAF) ou lancer <code>▶ ML (4/4)</code> dans le Studio 3D IA.</div>
+        <details class="qa-box"><summary>Pourquoi l'application du Right-Sizing génère-t-elle un diff OpenTofu plutôt que de patcher directement le pod Kubernetes ?</summary>Patcher un pod à chaud crée une dérive (configuration drift) écrasée au prochain déploiement GitOps. En produisant un diff déclaratif variables.tf validé par le DAF (RBAC finops_admin), l'optimisation ML reste auditée, versionnée et reproductible.</details>
+      </article>
+
+      <!-- ================= SLIDE 10 (M3) ================= -->
+      <article class="slide-card p-ml" id="slide-10" data-slide="10" data-speakers="m3" data-label="10 · Benchmark Noisy-N.">
+        <div class="slide-head">
+          <div><div class="slide-num">SLIDE 10 / 16 · MACHINE LEARNING NON SUPERVISÉ · BENCHMARK 3 MODÈLES (CLIA-22)</div><h3 class="slide-title">Détection Anti-Noisy Neighbor : IF vs LOF vs Autoencoder ONNX</h3></div>
+          <div class="badges"><span class="badge b-speaker">M3 · Hamid Ait Cheik (9–12)</span><span class="badge b-time">0 min 50 s · 09:30 → 10:20</span></div>
+        </div>
+        <div class="cue-grid">
+          <div class="cue-box"><div class="cue-label">👁️ Pointage visuel</div>Graphe gauche : barres <code>Precision / Recall / F1 / PR-AUC</code> montrant la domination nette de l'Autoencoder ambre. Graphe droit : latence <code>1,39 ms</code> &amp; <code>FPR 0,61 %</code> vs <code>159,4 ms</code> (IF) et <code>83,4 ms</code> (LOF).</div>
+          <div class="cue-box"><div class="cue-label">🔗 Lien direct</div><div class="links-inline"><a href="https://zaitouniabdel-ui.github.io/cloud-ia-minisaas/ai-3d-studio.html?test=ml-1" target="_blank">/api/v1/finops/anomalies</a><a href="https://zaitouniabdel-ui.github.io/cloud-ia-minisaas/ai-3d-studio.html?autorun=1" target="_blank">Studio 3D (ML-1)</a></div></div>
+        </div>
+        <div class="speech-block">
+          <p>Pour la détection d'anomalies <em>Noisy Neighbor</em>, nous n'avons pas choisi un algorithme par intuition : nous avons organisé un <strong>benchmark chronologique rigoureux sans fuite temporelle</strong> sur 4 320 heures (<code>65 %</code> d'entraînement normal pur sur 2 735 h, <code>StandardScaler</code> ajusté uniquement sur le train, puis évaluation sur 1 512 heures futures incluant 31 anomalies CPU, RAM Leak et rafales S3).</p>
+          <p>Pourquoi évaluer en <strong>F1-Score, PR-AUC et FPR</strong> plutôt qu'en Accuracy ? Parce qu'avec seulement <code>2 %</code> d'anomalies, un classifieur trivial obtiendrait 98 % d'Accuracy tout en ratant 100 % des incidents !</p>
+          <p>Les résultats à droite sont sans appel <span class="pause">pointer graphique</span> : <strong>Isolation Forest</strong> partitionne axe par axe et échoue sur les anomalies multivariées corrélées (<code>F1 = 0,5000</code>, <code>159,4 ms</code>) ; <strong>LOF</strong> capte la densité locale (<code>Recall = 1,0</code>, <code>F1 = 0,7045</code>) mais souffre de sa complexité quadratique (<code>83,4 ms</code>, <code>FPR = 1,76 %</code>). Notre <strong>Autoencoder goulot <code>6 → 4 → 2 → 4 → 6</code></strong> (seuil MSE au <code>P99,5 = 0,44921</code>) apprend la variété non-linéaire du trafic normal et s'impose sur tous les critères : <strong><code>F1 = 0,8732</code>, <code>PR-AUC = 1,0000</code>, <code>FPR = 0,61 %</code> en <code>1,394 ms</code></strong> — 114 fois plus rapide qu'Isolation Forest.</p>
+          <p class="transition-line">Après la détection réactive des pics, voyons comment nous anticipons les coûts à 30 jours et réduisons le gaspillage Idle.</p>
+        </div>
+        <div class="anchors"><span class="anchor-pill">Split chrono 65/35 (0 leak)</span><span class="anchor-pill">AE 6→4→2→4→6 (P99,5)</span><span class="anchor-pill">F1 0,8732 · FPR 0,61 % · 1,39 ms</span></div>
+        <details class="qa-box"><summary>Pourquoi entraîner l'Autoencoder uniquement sur les observations normales (apprentissage semi-supervisé / nouveauté) ?</summary>En production multi-tenant, de nouveaux types d'anomalies apparaissent sans étiquettes préalables. En entraînant l'Autoencoder exclusivement sur le régime sain (y=0), tout motif hors distribution engendre une erreur de reconstruction MSE supérieure au seuil P99,5 et est détecté même s'il n'a jamais été vu auparavant.</details>
+      </article>
+
+      <!-- ================= SLIDE 11 (M3) ================= -->
+      <article class="slide-card p-ml" id="slide-11" data-slide="11" data-speakers="m3" data-label="11 · Prévision J+30 &amp; RS">
+        <div class="slide-head">
+          <div><div class="slide-num">SLIDE 11 / 16 · SÉRIES TEMPORELLES FINOPS &amp; RIGHT-SIZING (CLIA-23)</div><h3 class="slide-title">Prévision Budgétaire J+30 (HGB Quantile) &amp; Right-Sizing P95 × 1,20</h3></div>
+          <div class="badges"><span class="badge b-speaker">M3 · Hamid Ait Cheik (9–12)</span><span class="badge b-time">0 min 50 s · 10:20 → 11:10</span></div>
+        </div>
+        <div class="cue-grid">
+          <div class="cue-box"><div class="cue-label">👁️ Pointage visuel</div>Graphe gauche : courbe bleue <code>p50</code> et enveloppe bleu clair <code>IC 90 % [p05, p95]</code>. Graphe droit : barres ambre vs vert prouvant le passage sous budget après Right-Sizing (<code>-$13,20/m</code>).</div>
+          <div class="cue-box"><div class="cue-label">🔗 Lien direct</div><div class="links-inline"><a href="https://zaitouniabdel-ui.github.io/cloud-ia-minisaas/ai-3d-studio.html?test=ml-2" target="_blank">/finops/forecast</a><a href="https://zaitouniabdel-ui.github.io/cloud-ia-minisaas/ai-3d-studio.html?autorun=1" target="_blank">Studio 3D (ML-2)</a></div></div>
+        </div>
+        <div class="speech-block">
+          <p>Prévoir un budget Cloud utile à un DAF exige non pas un chiffre ponctuel isolé, mais une <strong>prévision probabiliste bornée</strong> accompagnée d'un levier d'action immédiat.</p>
+          <p>Nous avons choisi trois régresseurs <strong><code>HistGradientBoostingRegressor</code> à perte quantile</strong> (<code>q = 0,05</code>, <code>0,50</code> et <code>0,95</code>) alimentés par sept features temporelles et exogènes (<code>day_index</code>, jour de semaine, week-end, <code>lag_1d</code>, <code>lag_7d</code>, <code>rolling_7d</code> et croissance <code>storage_gb</code>). Pourquoi HGB Quantile plutôt que Prophet, ARIMA ou LSTM ? Sur 60 jours d'historique, un LSTM sur-apprendrait, ARIMA gère mal les variables exogènes non-linéaires, alors que HGB Quantile est nativement rapide sur CPU, fournit un <strong>intervalle de confiance 90 % sans bootstrap coûteux</strong> et atteint un <strong>MAPE moyen backtesté sur 14 jours de <code>4,46 %</code></strong> (plus de trois fois meilleur que notre objectif SLO de 15 %).</p>
+          <p>En complément <span class="pause">pointer graphe droit</span>, le module calcule le <strong>Right-Sizing déterministe <code>P95 × 1,20</code></strong> sur le trafic normal — absorbant les pics légitimes sans <em>OOMKill</em> tout en récupérant <strong><code>13,20 $/mois</code></strong> cumulés sur les 3 entreprises (<code>-3,18 $</code> E&amp;E, <code>-5,92 $</code> Télécom A, <code>-4,10 $</code> Restaurant B), ramenant Télécom A et Restaurant B sous alerte <em>Burn-Rate</em>.</p>
+          <p class="transition-line">Complétons le triptyque Machine Learning FinOps par l'optimisation prédictive du stockage objet S3.</p>
+        </div>
+        <div class="anchors"><span class="anchor-pill">HGB Quantile q05/q50/q95</span><span class="anchor-pill">MAPE moyen 4,46 % (≤ 15 %)</span><span class="anchor-pill">P95 × 1,20 : -$13,20/mois</span></div>
+        <details class="qa-box"><summary>Comment gérez-vous la propagation d'erreur dans la prévision récursive multi-pas J+1 → J+30 ?</summary>À chaque pas journalier, lag_1d, lag_7d et rolling_7d sont mis à jour de façon glissante à partir de la médiane p50 tandis que storage_gb suit la pente moyenne observée, et les quantiles p05/p95 bornent explicitement l'incertitude cumulée afin que le DAF voie immédiatement la largeur du risque budgétaire.</details>
+      </article>
+
+      <!-- ================= SLIDE 12 (M3) ================= -->
+      <article class="slide-card p-ml" id="slide-12" data-slide="12" data-speakers="m3" data-label="12 · Tiering S3 RFM">
+        <div class="slide-head">
+          <div><div class="slide-num">SLIDE 12 / 16 · MACHINE LEARNING STOCKAGE OBJET · RFM &amp; ILM (CLIA-24)</div><h3 class="slide-title">Tiering S3 Prédictif (HistGradientBoostingClassifier) &amp; Seuil Économique</h3></div>
+          <div class="badges"><span class="badge b-speaker">M3 · Hamid Ait Cheik (9–12)</span><span class="badge b-time">0 min 45 s · 11:10 → 11:55</span></div>
+        </div>
+        <div class="cue-grid">
+          <div class="cue-box"><div class="cue-label">👁️ Pointage visuel</div>Graphe gauche : barres empilées <code>Hot / Warm / Cold</code> par entreprise (600 objets). Graphe droit : barres d'économie dépassant la ligne pointillée <code>SLO ≥ 25 %</code> avec <strong>Restaurant B à <code>-32,67 %</code></strong>.</div>
+          <div class="cue-box"><div class="cue-label">🔗 Lien direct</div><div class="links-inline"><a href="https://clia-demo.onrender.com/demo" target="_blank">/demo (Onglet 2)</a><a href="https://zaitouniabdel-ui.github.io/cloud-ia-minisaas/ai-3d-studio.html?autorun=1" target="_blank">Studio 3D (ML-3)</a></div></div>
+        </div>
+        <div class="speech-block">
+          <p>Les politiques ILM classiques déplacent tous les fichiers après un délai arbitraire de 30 ou 90 jours — une règle naïve qui migre à perte de petits fichiers soumis à des frais de transition ou des bilans qui seront relus lors de la clôture fiscale.</p>
+          <p>Dans <code>s3_tiering_ml.py</code>, nous entraînons un <strong><code>HistGradientBoostingClassifier</code></strong> sur huit features <strong>RFM</strong> de 600 objets MinIO (âge, récence, fréquences 7 j et 30 j, hits API GET, taille, type MIME et sensibilité) pour prédire la probabilité calibrée <code>P(accès J+30)</code>. Deux métriques valident le modèle : un <strong><code>ROC-AUC = 0,8764</code></strong> et surtout un <strong><code>Brier Score = 0,1433</code></strong>, garantissant des probabilités fiables.</p>
+          <p>Pourquoi la calibration est-elle capitale ? Parce que <code>P(accès)</code> entre directement dans notre <strong>inéquation d'espérance de coût</strong> : un objet (<code>≥ 128 Ko</code>) ne migre en <code>Warm</code> (<code>-45,6 %</code>) ou <code>Cold</code> (<code>-82,6 %</code>) que si l'économie mensuelle dépasse strictement les frais de transition plus l'espérance de coût de lecture.</p>
+          <p>Résultat mesuré à droite <span class="pause">pointer graphe</span> : <strong><code>-26,07 %</code> d'économie globale</strong> et un pic à <strong><code>-32,67 %</code> sur Restaurant B</strong> dont 41 archives de tickets Z basculent proprement vers le tier Cold.</p>
+          <p class="transition-line">Je cède maintenant la parole à <strong>Nouhaila (M4)</strong> pour la surveillance MLOps Data Drift, le coffre PDF IA, notre Studio 3D 10/10 et la conclusion critique V2.</p>
+        </div>
+        <div class="anchors"><span class="anchor-pill">ROC-AUC 0,8764 · Brier 0,1433</span><span class="anchor-pill">Espérance coût ILM ≥ 128 Ko</span><span class="anchor-pill">-26,07 % global · -32,67 % Resto B</span></div>
+        <details class="qa-box"><summary>Pourquoi imposer une taille minimale de 128 Ko pour la transition vers le tier Cold ?</summary>Les tarifications S3 Standard-IA/Glacier facturent un plancher minimal de 128 Ko par objet plus un coût fixe de transition : migrer de minuscules fichiers JSON ou métadonnées augmenterait la facture au lieu de la réduire.</details>
+      </article>
+
+      <!-- ================= SLIDE 13 (M4) ================= -->
+      <article class="slide-card p-gov" id="slide-13" data-slide="13" data-speakers="m4" data-label="13 · Data Drift KS+PSI">
+        <div class="slide-head">
+          <div><div class="slide-num">SLIDE 13 / 16 · MLOPS &amp; SURVEILLANCE DATA DRIFT (CLIA-27)</div><h3 class="slide-title">Détection Statistique de Dérive : Kolmogorov-Smirnov (KS) + PSI</h3></div>
+          <div class="badges"><span class="badge b-speaker">M4 · Nouhaila Salami (13–16)</span><span class="badge b-time">0 min 45 s · 11:55 → 12:40</span></div>
+        </div>
+        <div class="cue-grid">
+          <div class="cue-box"><div class="cue-label">👁️ Pointage visuel</div>Comparer les 2 captures réelles superposées à droite : en haut <code>STABLE (16,7 %)</code> sur fenêtre normale, en bas <code>DRIFT DETECTED (SEVERE)</code> après injection <code>+90 %</code>.</div>
+          <div class="cue-box"><div class="cue-label">🔗 Lien direct Drift</div><div class="links-inline"><a href="https://zaitouniabdel-ui.github.io/cloud-ia-minisaas/drift-report.html" target="_blank">/drift Local</a><a href="https://zaitouniabdel-ui.github.io/cloud-ia-minisaas/drift-report.html?inject=1" target="_blank">Render /drift</a><a href="https://zaitouniabdel-ui.github.io/cloud-ia-minisaas/ai-3d-studio.html?autorun=1" target="_blank">Studio 3D (ML-4)</a></div></div>
+        </div>
+        <div class="speech-block">
+          <p>Merci Hamid. Déployer un modèle performant à J0 ne suffit pas : en MLOps, un changement de régime applicatif ou tarifaire engendre un <strong><em>Data Drift</em> (Covariate Shift)</strong> qui dégrade silencieusement la précision des prédictions.</p>
+          <p>Dans <code>drift_report.py</code>, nous couplons délibérément deux outils statistiques complémentaires sur nos six features FinOps, sans aucune licence APM payante. Le <strong>test de Kolmogorov-Smirnov (<code>ks_2samp</code>)</strong> est non-paramétrique et détecte finement tout décalage de fonction de répartition (<code>p &lt; 0,01</code>) ; toutefois, sur de grands échantillons (<code>2 160</code> lignes), KS peut signaler des écarts statistiquement significatifs mais opérationnellement négligeables. C'est pourquoi nous le doublons du <strong>Population Stability Index (PSI)</strong> sur 10 quantiles, directement lisible : <code>&lt; 0,10</code> STABLE, <code>0,10–0,25</code> MODERATE, <code>≥ 0,25</code> SEVERE.</p>
+          <p>Regardez les deux captures live générées par <code>/drift</code> <span class="pause">pointer haut puis bas</span> : en fenêtre normale (en haut), cinq features sur six sont stables (<code>PSI CPU = 0,0049</code>) et seul <code>hourly_cost_usd</code> passe en <code>MODERATE</code> du fait de la croissance organique du stockage — statut global <strong><code>STABLE</code></strong>. Dès que l'on injecte une dérive de <code>+90 %</code> (en bas), le PSI franchit <code>0,25</code> et le rapport bascule immédiatement en <strong><code>DRIFT DETECTED (SEVERE)</code></strong>, signalant l'obligation de ré-entraîner le modèle.</p>
+          <p class="transition-line">Au-delà des séries FinOps, vérifions comment nous sécurisons et testons automatiquement les PDF en amont du pipeline IA.</p>
+        </div>
+        <div class="anchors"><span class="anchor-pill">KS non-paramétrique + PSI 10 bins</span><span class="anchor-pill">Normal 16,7 % STABLE</span><span class="anchor-pill">Injection +90 % SEVERE</span></div>
+        <details class="qa-box"><summary>Pourquoi déclencher l'alerte globale dataset_drift_detected à 30 % des features plutôt qu'à la première feature en dérive ?</summary>Comme le montre notre propre fenêtre normale (hourly_cost_usd en MODERATE par croissance organique S3), une seule variable peut dériver légèrement sans compromettre le modèle global. Le seuil de 30 % (≥ 2 features sur 6) évite les faux ré-entraînements coûteux tout en déclenchant immédiatement dès qu'une dérive structurelle survient.</details>
+      </article>
+
+      <!-- ================= SLIDE 14 (M4) ================= -->
+      <article class="slide-card p-gov" id="slide-14" data-slide="14" data-speakers="m4" data-label="14 · Coffre PDF &amp; Option 1">
+        <div class="slide-head">
+          <div><div class="slide-num">SLIDE 14 / 16 · ANALYSE AUTOMATISÉE PDF &amp; CLOISONNEMENT IA (CO-2)</div><h3 class="slide-title">Coffre PDF Sécurisé : 4 Tests Automatisés &amp; Matrice Option 1</h3></div>
+          <div class="badges"><span class="badge b-speaker">M4 · Nouhaila Salami (13–16)</span><span class="badge b-time">0 min 45 s · 12:40 → 13:25</span></div>
+        </div>
+        <div class="cue-grid">
+          <div class="cue-box"><div class="cue-label">👁️ Pointage visuel</div>Pointer sur la capture droite les 4 cases cochées (<code>SHA-256</code>, <code>Structure/Anti-JS</code>, <code>Extraction</code>, <code>RGPD/09-08</code>), le verdict <code>4/4 PASS</code> et le blocage rouge <code>/storage/ 403</code>.</div>
+          <div class="cue-box"><div class="cue-label">🔗 Lien direct Coffre PDF</div><div class="links-inline"><a href="https://clia-demo.onrender.com/demo" target="_blank">/demo (Onglet 5)</a><a href="https://zaitouniabdel-ui.github.io/cloud-ia-minisaas/ai-3d-studio.html?autorun=1" target="_blank">Studio 3D (CO-2)</a></div></div>
+        </div>
+        <div class="speech-block">
+          <p>En sécurité IA, la première surface d'attaque d'un pipeline documentaire est le fichier entrant lui-même : PDF malformé, binaire altéré ou script embarqué.</p>
+          <p>Notre moteur <code>pdf_engine.py</code> soumet chaque fichier déposé à une batterie de <strong>quatre tests automatisés</strong> avant et après stockage isolé dans <code>/storage/{company_id}/{user_id}/{document_id}.pdf</code> : contrôle cryptographique <strong>SHA-256</strong> en temps constant (<code>hmac.compare_digest</code>), validation structurelle <code>%PDF-</code>/<code>%%EOF</code> doublée d'une détection anti-vecteurs actifs (<code>/JavaScript</code>, <code>/Launch</code>, <code>/OpenAction</code>), extraction des métadonnées et du texte destinés au classifieur DL, et audit de conformité <strong>RGPD / Loi 09-08</strong>.</p>
+          <p>Chaque rapport JSON est scellé au <strong>triplet <code>(document_id, user_id, company_id)</code></strong> et gouverné par notre modèle <strong>Option 1</strong> : au sein de Société E&amp;E, Sanae (propriétaire) et Karim (superviseur conformité/DAF) accèdent au PDF et au rapport via une <strong>URL présignée HMAC (TTL 120 s)</strong> en <code>HTTP 200</code>, tandis qu'un pair non superviseur (Rachid), un utilisateur d'une autre entreprise (Télécom A) ou un appel direct sur <code>/storage/...</code> essuient un <strong><code>HTTP 403 Forbidden</code></strong> systématique.</p>
+          <p class="transition-line">Pour offrir au jury une preuve visuelle et vérifiable en un clic de l'ensemble de ces briques IA, nous avons développé un Studio 3D dédié.</p>
+        </div>
+        <div class="anchors"><span class="anchor-pill">4/4 Tests PDF + Anti-/JS</span><span class="anchor-pill">Rapport scellé au triplet</span><span class="anchor-pill">Option 1 + HMAC TTL 120 s</span></div>
+        <details class="qa-box"><summary>Pourquoi utiliser hmac.compare_digest() pour vérifier le checksum SHA-256 et la signature HMAC ?</summary>Une comparaison classique == s'arrête au premier octet différent, ouvrant théoriquement une attaque par canal auxiliaire temporel (timing attack). compare_digest() s'exécute en temps constant, conformément aux bonnes pratiques cryptographiques.</details>
+      </article>
+
+      <!-- ================= SLIDE 15 (M4) ================= -->
+      <article class="slide-card p-gov" id="slide-15" data-slide="15" data-speakers="m4" data-label="15 · Studio 3D IA 10/10">
+        <div class="slide-head">
+          <div><div class="slide-num">SLIDE 15 / 16 · VISUALISATION &amp; VALIDATION E2E · STUDIO 3D IA</div><h3 class="slide-title">Studio de Démonstration 3D des Tests IA (10/10 PASS · Live &amp; Hors-Ligne)</h3></div>
+          <div class="badges"><span class="badge b-speaker">M4 · Nouhaila Salami (13–16)</span><span class="badge b-time">0 min 40 s · 13:25 → 14:05</span></div>
+        </div>
+        <div class="cue-grid">
+          <div class="cue-box"><div class="cue-label">👁️ Pointage visuel</div>Montrer en haut de la capture les badges verts <code>Tests IA : 10 / 10 PASS</code> (<code>DL : 4/4</code>, <code>ML : 4/4</code>, <code>Collab/PDF : 2/2</code>), l'amphithéâtre 3D à 4 couches IA et l'inspecteur <em>Attendu vs Observé</em> à droite.</div>
+          <div class="cue-box"><div class="cue-label">🔗 Ouvrir Studio 3D</div><div class="links-inline"><a href="https://zaitouniabdel-ui.github.io/cloud-ia-minisaas/ai-3d-studio.html?autorun=1" target="_blank">Studio 3D IA Local (10/10)</a><a href="https://clia-demo.onrender.com/3d" target="_blank">/3d Serveur</a></div></div>
+        </div>
+        <div class="speech-block">
+          <p>Pour rendre immédiatement lisibles les interactions entre nos douze composants IA, nous avons conçu un <strong>Studio de Démonstration 3D dédié aux Tests IA</strong> (<code>ai-3d-studio.html</code>) <span class="pause">pointer capture droite</span>.</p>
+          <p>Son moteur de projection 3D en <strong>Canvas HTML5 natif sans aucune dépendance CDN</strong> fonctionne à 60 images par seconde même sans connexion Wi-Fi en salle, et organise la plateforme en quatre niveaux superposés : entrées multimodales &amp; collaboration SSE, pilier Deep Learning, pilier Machine Learning FinOps, puis persistance isolée S3/RLS/DLQ et OpenTofu.</p>
+          <p>Un simple clic sur <strong>« Lancer TOUS les Tests IA (10/10) »</strong> enchaîne les quatre tests Deep Learning, les quatre tests Machine Learning et les deux scénarios Collaboration SSE &amp; Coffre PDF, vérifie chaque assertion <em>Attendu vs Observé</em> sur les payloads JSON réels et passe le tableau de bord en <strong><code>10 / 10 PASS</code></strong> — avec connexion automatique au serveur live <code>:8000</code> et mode autonome fidèle si le fichier est ouvert hors-ligne.</p>
+          <p class="transition-line">Terminons en ingénieurs exigeants par notre audit critique des limites de la V1 IA et la feuille de route V2.</p>
+        </div>
+        <div class="anchors"><span class="anchor-pill">Canvas 3D natif · 0 CDN</span><span class="anchor-pill">4 DL + 4 ML + 2 Collab = 10/10</span><span class="anchor-pill">Live API + Autonome hors-ligne</span></div>
+        <details class="qa-box"><summary>En quoi ce Studio 3D IA diffère-t-il d'une simple animation décorative ?</summary>Il n'anime pas un scénario figé : en mode API Live, chaque test envoie de véritables requêtes HTTP authentifiées JWT (ingest, benchmark INT8, anomalies, forecast, apply-rightsizing, drift +90 %) et échoue en rouge FAIL si une seule assertion (F1, MAPE, 403, cosinus) dévie de la spécification.</details>
+      </article>
+
+      <!-- ================= SLIDE 16 (M4) ================= -->
+      <article class="slide-card p-gov" id="slide-16" data-slide="16" data-speakers="m4" data-label="16 · Limites V1 &amp; V2 IA">
+        <div class="slide-head">
+          <div><div class="slide-num">SLIDE 16 / 16 · GOUVERNANCE IGOV / AI ACT, LIMITES V1 &amp; FEUILLE DE ROUTE V2</div><h3 class="slide-title">Bilan Critique de la Stack IA &amp; Priorités d'Industrialisation V2</h3></div>
+          <div class="badges"><span class="badge b-speaker">M4 · Nouhaila Salami (13–16)</span><span class="badge b-time">0 min 55 s · 14:05 → 15:00</span></div>
+        </div>
+        <div class="cue-grid">
+          <div class="cue-box"><div class="cue-label">👁️ Pointage visuel</div>Balayer les 6 lignes du tableau de haut en bas : <strong>P1 Critique (rose)</strong> → <strong>P2 Majeur (ambre)</strong> → <strong>P3 Évolutif (bleu)</strong>, puis le bandeau vert de bilan final.</div>
+          <div class="cue-box"><div class="cue-label">🔗 Bilan Vérifié</div><code>0,00 € · 10/10 Studio 3D · 41/41 TDD · F1 0,8732 · MAPE 4,46 % · -74,74 % INT8</code></div>
+        </div>
+        <div class="speech-block">
+          <p>L'honnêteté scientifique d'un ingénieur consiste à nommer clairement les frontières de sa V1 pour tracer une V2 crédible. Nous avons hiérarchisé six chantiers IA.</p>
+          <p>En <strong>Priorité 1 — industrialisation critique</strong> : premièrement, remplacer nos séries synthétiques déterministes par une ingestion continue des métriques réelles Prometheus/OpenCost sur fenêtre glissante 90 jours ; deuxièmement, substituer à notre classifieur heuristique/benchmark tensoriel un export réel <strong>ONNX Runtime INT8 VNNI/AVX2</strong> de <strong>CamemBERT/DeBERTa-v3 NER</strong> couplé aux poids complets RapidOCR et OpenCLIP ViT-B/32 ; troisièmement, automatiser le ré-entraînement <strong>CI/CT</strong> via <strong>MLflow Model Registry</strong> dès qu'un Drift <code>PSI ≥ 0,25</code> est détecté.</p>
+          <p>En <strong>Priorité 2</strong> : renforcer l'auditabilité AI Act et CNDP par l'explicabilité locale <strong>SHAP</strong> sur nos modèles FinOps/RFM et par la calibration post-hoc (<em>Temperature Scaling</em>) enrichie en <em>Active Learning</em> par les arbitrages HITL des DAF.</p>
+          <p>En <strong>Priorité 3</strong> : ouvrir, sur un nœud ARM 24 Go, un assistant <strong>RAG souverain local</strong> optionnel (petit modèle quantifié GGUF <code>Q4_K_M</code> strictement filtré par <code>FORCE RLS</code>).</p>
+          <p>Madame la Professeure <strong>Sara Diouani</strong>, Mesdames et Messieurs du jury : avec <strong>0,00 €</strong>, <strong>10/10 au Studio 3D IA</strong>, <strong>41/41 tests TDD verts</strong>, <strong><code>-74,74 %</code> ONNX INT8</strong>, <strong><code>F1 = 0,8732</code></strong>, <strong><code>MAPE = 4,46 %</code></strong> et une <strong>conformité native Loi 09-08</strong>, CLIA démontre qu'une IA souveraine, collaborative et frugale est pleinement à portée d'ingénierie. Merci pour votre attention — nous sommes à votre entière disposition pour vos questions.</p>
+        </div>
+        <div class="anchors"><span class="anchor-pill">P1 : Prometheus · ONNX VNNI · CI/CT</span><span class="anchor-pill">P2 : SHAP XAI · Active Learning</span><span class="anchor-pill">P3 : RAG GGUF Q4_K_M RLS</span></div>
+        <details class="qa-box"><summary>Comment la boucle Active Learning en V2 exploiterait-elle les arbitrages HITL actuels ?</summary>Chaque décision humaine (final_label, decision, reviewer_sub) est déjà journalisée proprement dans PostgreSQL (table hitl_reviews sous FORCE RLS). En V2, ces cas à forte entropie arbitrés par les experts forment le lot d'échantillons le plus informatif pour ré-affiner (fine-tuning) le classifieur DL et recalibrer le seuil p_max.</details>
+      </article>
+
+      <!-- SYNTHESIS Q&A BANK -->
+      <section class="panel" id="qa-bank">
+        <h2>🛡️ Mémo Défense — 6 Questions Pièges IA du Jury &amp; Réponses Chirurgicales</h2>
+        <table>
+          <thead><tr><th>Axe IA</th><th>Question Piège</th><th>Réponse d'Expert (15 s)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>ONNX INT8</strong></td><td>Pourquoi la latence NumPy INT8 (58 ms) est-elle supérieure au FP32 (6,9 ms) dans le benchmark Python ?</td><td>En pur NumPy CPU sans instructions SIMD matérielles VNNI, le cast int8→int32 simule la quantification ; le benchmark prouve de manière exacte la <strong>réduction mémoire poids (-74,74 %)</strong> et la <strong>fidélité cosinus (0,99988)</strong>, tandis que le gain vitesse ~2,1× s'exprime sous <code>ONNX Runtime AVX2/VNNI</code> en V2 (P1).</td></tr>
+            <tr><td><strong>Anomalies ML</strong></td><td>Pourquoi Autoencoder plutôt que Prophet ou Z-Score sur le CPU seul ?</td><td>Un Z-Score univarié rate les anomalies combinées (ex. rafale S3 + léger throttling RAM sans pic CPU isolé). L'Autoencoder (<code>6→4→2→4→6</code>) apprend la corrélation conjointe des 6 variables et atteint <code>PR-AUC = 1,0</code> et <code>FPR = 0,61 %</code>.</td></tr>
+            <tr><td><strong>Calibration S3</strong></td><td>À quoi sert le Brier Score (<code>0,1433</code>) en plus du ROC-AUC (<code>0,8764</code>) ?</td><td>ROC-AUC ne mesure que le tri relatif. Or notre formule ILM multiplie <code>P(accès)</code> par le coût de lecture : il faut des probabilités bien calibrées, ce que vérifie le Brier Score.</td></tr>
+            <tr><td><strong>Entropie HITL</strong></td><td>Quelle différence entre <code>p_max &lt; 0,80</code> et <code>H_norm &gt; 0,45</code> ?</td><td><code>p_max</code> regarde uniquement la meilleure classe ; <code>H_norm</code> mesure la dispersion sur toutes les classes restantes (ex. <code>[0,81 ; 0,19 ; 0 ; 0]</code> vs <code>[0,80 ; 0,07 ; 0,07 ; 0,06]</code>). Les combiner sécurise les cas frontières.</td></tr>
+            <tr><td><strong>Data Drift</strong></td><td>Quelle différence entre Data Drift et Concept Drift ?</td><td>Le Data Drift (<code>P(X)</code> change, surveillé ici par KS+PSI) est détectable sans étiquettes ; le Concept Drift (<code>P(Y|X)</code> change) nécessite les retours vérité terrain (arbitrages HITL / factures réelles), prévus en boucle V2.</td></tr>
+            <tr><td><strong>Souveraineté</strong></td><td>En quoi CLIA répond-elle à la fois à l'AI Act et à la Loi 09-08 ?</td><td>Zéro transfert PII hors cluster (CPU local), détection native CIN/IBAN MA, quarantaine atomique C3, supervision humaine HITL documentée, cloisonnement <code>FORCE RLS</code> et Option 1.</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const cards = Array.from(document.querySelectorAll('.slide-card'));
+    const sidebarBox = document.getElementById('sidebar-slides');
+    let currentIdx = 0;
+
+    cards.forEach((card, idx) => {
+      const a = document.createElement('a');
+      a.className = 'nav-item' + (card.classList.contains('p-live') ? ' live-nav' : '');
+      a.href = `#${card.id}`;
+      a.dataset.speakers = card.dataset.speakers || '';
+      a.innerHTML = `<span>${card.dataset.label}</span><span class="nav-tag">${String(idx+1).padStart(2,'0')}</span>`;
+      sidebarBox.appendChild(a);
+
+      const foot = document.createElement('div');
+      foot.className = 'slide-nav-foot';
+      const prev = document.createElement('button');
+      prev.className = 'btn btn-sm';
+      prev.textContent = idx > 0 ? `← Slide ${String(idx).padStart(2,'0')}` : '↑ Sommaire';
+      prev.onclick = () => idx > 0 ? goTo(idx - 1) : document.getElementById('overview').scrollIntoView({ behavior: 'smooth' });
+      const next = document.createElement('button');
+      next.className = 'btn btn-sm primary';
+      next.textContent = idx < cards.length - 1 ? `Slide ${String(idx+2).padStart(2,'0')} →` : '🛡️ Questions Pièges →';
+      next.onclick = () => idx < cards.length - 1 ? goTo(idx + 1) : document.getElementById('qa-bank').scrollIntoView({ behavior: 'smooth' });
+      foot.append(prev, next);
+      card.appendChild(foot);
+    });
+
+    const navLinks = Array.from(sidebarBox.querySelectorAll('.nav-item'));
+    function highlight(i) {
+      navLinks.forEach((el, j) => el.classList.toggle('active', j === i));
+      document.getElementById('progress-fill').style.width = `${Math.round(((i+1)/cards.length)*100)}%`;
+    }
+    function goTo(i) { if (i<0 || i>=cards.length) return; currentIdx = i; cards[i].scrollIntoView({ behavior: 'smooth', block: 'start' }); highlight(i); }
+    highlight(0);
+
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => { if (en.isIntersecting) { currentIdx = Number(en.target.dataset.slide) - 1; highlight(currentIdx); } });
+    }, { rootMargin: '-20% 0px -65% 0px' });
+    cards.forEach(c => io.observe(c));
+
+    document.addEventListener('keydown', e => {
+      if (['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (e.key === 'ArrowRight' || e.key === 'j') goTo(Math.min(cards.length - 1, currentIdx + 1));
+      if (e.key === 'ArrowLeft' || e.key === 'k') goTo(Math.max(0, currentIdx - 1));
+    });
+
+    document.querySelectorAll('.chip[data-speaker]').forEach(chip => {
+      chip.onclick = () => {
+        document.querySelectorAll('.chip[data-speaker]').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        const sp = chip.dataset.speaker;
+        cards.forEach((c, i) => {
+          const ok = sp === 'all' || (c.dataset.speakers || '').split(' ').includes(sp);
+          c.classList.toggle('dimmed', !ok);
+          navLinks[i].classList.toggle('hidden-by-filter', !ok);
+        });
+      };
+    });
+
+    let sec = 0, tid = null;
+    const tDisp = document.getElementById('timer-display'), tBtn = document.getElementById('btn-timer-toggle');
+    function drawTimer() {
+      tDisp.textContent = `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+      tDisp.classList.toggle('warn', sec >= 780 && sec < 900);
+      tDisp.classList.toggle('over', sec >= 900);
+    }
+    tBtn.onclick = () => { if (tid) { clearInterval(tid); tid = null; tBtn.textContent = '▶ Reprendre'; } else { tid = setInterval(() => { sec++; drawTimer(); }, 1000); tBtn.textContent = '⏸ Pause'; } };
+    document.getElementById('btn-timer-reset').onclick = () => { if (tid) { clearInterval(tid); tid = null; } sec = 0; drawTimer(); tBtn.textContent = '▶ Start'; };
+
+    let fScale = 1.0;
+    document.getElementById('btn-font-inc').onclick = () => { fScale = Math.min(1.35, +(fScale+0.08).toFixed(2)); document.documentElement.style.setProperty('--font-scale', fScale); };
+    document.getElementById('btn-font-dec').onclick = () => { fScale = Math.max(0.82, +(fScale-0.08).toFixed(2)); document.documentElement.style.setProperty('--font-scale', fScale); };
+    const thBtn = document.getElementById('btn-theme');
+    thBtn.onclick = () => {
+      const nxt = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', nxt);
+      thBtn.textContent = nxt === 'light' ? '🌙 Sombre' : '☀️ Clair';
+    };
+
+    document.querySelectorAll('#prep-checklist input[type="checkbox"]').forEach(cb => {
+      const k = 'clia_ai_oral_' + cb.dataset.id;
+      cb.checked = localStorage.getItem(k) === '1';
+      cb.onchange = () => localStorage.setItem(k, cb.checked ? '1' : '0');
+    });
+    window.copyTxt = (txt, btn) => {
+      navigator.clipboard?.writeText(txt).then(() => { const old = btn.textContent; btn.textContent = '✓ Copié'; setTimeout(() => btn.textContent = old, 1200); });
+    };
+  </script>
+</body>
+</html>

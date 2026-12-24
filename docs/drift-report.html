@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLIA Mini-SaaS — Rapport Data Drift MLOps (KS + PSI · Evidently Compatible)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Inter, "Segoe UI", system-ui, sans-serif; background: #f8fafc; color: #0f172a; padding: 26px; line-height: 1.55; }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; background: #fff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 16px 20px; margin-bottom: 18px; box-shadow: 0 2px 10px rgba(15,23,42,.05); border-top: 4px solid #0369a1; }
+    .topbar h1 { font-size: 20px; font-weight: 800; }
+    .topbar p { font-size: 12.6px; color: #475569; margin-top: 3px; }
+    .nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nav a, .btn { padding: 7px 13px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f1f5f9; color: #0f172a; font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer; }
+    .btn.ok { background: #047857; color: #fff; border-color: #047857; }
+    .btn.danger { background: #be123c; color: #fff; border-color: #be123c; }
+    .status-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px 18px; margin-bottom: 16px; }
+    .pill { display: inline-block; padding: 5px 14px; border-radius: 999px; font-weight: 800; font-size: 13px; }
+    .pill.stable { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .pill.drift { background: #ffe4e6; color: #9f1239; border: 1px solid #fda4af; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 10px rgba(15,23,42,.05); margin-bottom: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.2px; }
+    th, td { padding: 11px 14px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { background: #0f172a; color: #fff; font-weight: 700; }
+    tr:nth-child(even) td { background: #f8fafc; }
+    code { font-family: Consolas, monospace; background: #eef2ff; color: #312e81; padding: 2px 6px; border-radius: 5px; font-size: 12px; }
+    .sev-STABLE { color: #047857; font-weight: 800; }
+    .sev-MODERATE { color: #b45309; font-weight: 800; }
+    .sev-SEVERE { color: #be123c; font-weight: 800; }
+    .meta { font-size: 12.5px; color: #475569; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; padding: 12px 16px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <h1>CLIA — Rapport Data Drift MLOps (Kolmogorov-Smirnov + PSI)</h1>
+        <p>Moteur <code>observability/evidently/drift_report.py</code> (compatible Evidently AI) · 2 160 h Référence (J1–J30) vs 2 160 h Courant (J31–J60)</p>
+      </div>
+      <div class="nav">
+        <a href="ai-3d-studio.html?test=ml-4">🌐 Studio 3D IA (ML-4)</a>
+        <a href="https://clia-demo.onrender.com/demo" target="_blank">⚡ Portail Live (Render)</a>
+        <a href="ai-glossaire.html">📘 Glossaire IA</a>
+        <a href="ai-script-oral.html">🎤 Script Oral IA</a>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <div>
+        <span>Statut global du dataset : </span>
+        <span id="status-pill" class="pill stable">STABLE</span>
+        <span id="status-meta" style="margin-left:10px;font-size:13px;color:#334155"></span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button id="btn-normal" class="btn ok">✓ Fenêtre Normale (J31–J60 · STABLE)</button>
+        <button id="btn-inject" class="btn danger">⚡ Injecter Dérive (+90 % · SEVERE)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr><th>Feature Surveillée</th><th>Moyenne Réf (J1–J30)</th><th>Moyenne Courante</th><th>Test KS (p-value)</th><th>PSI (10 quantiles)</th><th>Sévérité</th></tr>
+        </thead>
+        <tbody id="drift-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="meta">
+      <strong>Règles de décision MLOps CLIA-27 :</strong>
+      <code>PSI &lt; 0,10</code> = <span class="sev-STABLE">STABLE</span> ·
+      <code>0,10 ≤ PSI &lt; 0,25</code> ou <code>KS p &lt; 0,01</code> = <span class="sev-MODERATE">MODERATE</span> ·
+      <code>PSI ≥ 0,25</code> = <span class="sev-SEVERE">SEVERE</span>.
+      L'alerte globale <code>dataset_drift_detected = true</code> est levée dès que la part des features en dérive atteint <code>≥ 30 %</code> (≥ 2/6 features), déclenchant le signal de ré-entraînement MLflow (trajectoire V2).
+    </div>
+  </div>
+
+  <script>
+    const SCENARIOS = {
+      normal: {
+        detected: false, share: 16.7, label: "Fenêtre normale (2 160 vs 2 160 lignes · Part en dérive : 16,7 % < 30 %)",
+        rows: [
+          ["cpu_used_cores", "0.19323", "0.18962", "0.0227 (p=0.634846)", "0.0049", "STABLE"],
+          ["ram_used_gib", "0.24204", "0.24051", "0.0194 (p=0.808942)", "0.0020", "STABLE"],
+          ["cpu_throttling_ratio", "0.01876", "0.01881", "0.0269 (p=0.417504)", "0.0101", "STABLE"],
+          ["s3_put_ops", "10.28657", "8.10417", "0.0255 (p=0.485684)", "0.0125", "STABLE"],
+          ["ai_inferences", "8.55509", "7.44954", "0.0185 (p=0.852839)", "0.0084", "STABLE"],
+          ["hourly_cost_usd", "0.02602", "0.02591", "0.0843 (p=0.000000)", "0.1076", "MODERATE"]
+        ]
+      },
+      severe: {
+        detected: true, share: 50.0, label: "Dérive +90 % injectée sur CPU / Throttling / Coût (Part en dérive : 50,0 % ≥ 30 %)",
+        rows: [
+          ["cpu_used_cores", "0.19323", "0.36028", "0.5213 (p=0.000000)", "3.9412", "SEVERE"],
+          ["ram_used_gib", "0.24204", "0.24051", "0.0194 (p=0.808942)", "0.0020", "STABLE"],
+          ["cpu_throttling_ratio", "0.01876", "0.03574", "0.6148 (p=0.000000)", "4.2815", "SEVERE"],
+          ["s3_put_ops", "10.28657", "8.10417", "0.0255 (p=0.485684)", "0.0125", "STABLE"],
+          ["ai_inferences", "8.55509", "7.44954", "0.0185 (p=0.852839)", "0.0084", "STABLE"],
+          ["hourly_cost_usd", "0.02602", "0.04923", "0.8417 (p=0.000000)", "6.1140", "SEVERE"]
+        ]
+      }
+    };
+
+    function render(mode) {
+      const sc = SCENARIOS[mode];
+      const pill = document.getElementById("status-pill");
+      pill.textContent = sc.detected ? "DRIFT DETECTED" : "STABLE";
+      pill.className = "pill " + (sc.detected ? "drift" : "stable");
+      document.getElementById("status-meta").textContent = sc.label;
+      document.getElementById("drift-tbody").innerHTML = sc.rows.map(r =>
+        `<tr><td><code>${r[0]}</code></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><strong>${r[4]}</strong></td><td class="sev-${r[5]}">${r[5]}</td></tr>`
+      ).join("");
+    }
+    document.getElementById("btn-normal").onclick = () => render("normal");
+    document.getElementById("btn-inject").onclick = () => render("severe");
+    const qs = new URLSearchParams(location.search);
+    render(qs.get("inject") === "1" ? "severe" : "normal");
+  </script>
+</body>
+</html>
