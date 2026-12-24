@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLIA Mini-SaaS — Ouverture du Portail Live (Render)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, "Segoe UI", system-ui, sans-serif;
+      background: #f8fafc; color: #0f172a; min-height: 100vh;
+      display: grid; place-items: center; padding: 20px;
+    }
+    .card {
+      max-width: 620px; width: 100%; background: #fff; border: 1px solid #cbd5e1;
+      border-top: 4px solid #0369a1; border-radius: 16px; padding: 28px 26px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); text-align: center;
+    }
+    .spinner {
+      width: 38px; height: 38px; border: 4px solid #e2e8f0; border-top-color: #0369a1;
+      border-radius: 50%; margin: 0 auto 16px; animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    h1 { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+    p { font-size: 13.5px; color: #475569; line-height: 1.55; margin-bottom: 16px; }
+    .url-box {
+      font-family: Consolas, monospace; font-size: 12.2px; background: #f1f5f9;
+      border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 12px; color: #0369a1;
+      word-break: break-all; margin-bottom: 18px;
+    }
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    a.btn {
+      padding: 9px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 700;
+      text-decoration: none; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a;
+    }
+    a.btn.primary { background: #0369a1; color: #fff; border-color: #0369a1; }
+    a.btn.violet { background: #6d28d9; color: #fff; border-color: #6d28d9; }
+    .note { font-size: 11.5px; color: #64748b; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="spinner"></div>
+    <h1 id="title">Ouverture du Portail Live CLIA (Render)…</h1>
+    <p id="desc">Redirection automatique en cours vers le serveur Cloud CLIA. Si l'instance Render Free sort de veille, le premier chargement peut prendre 20 à 40 secondes.</p>
+    <div class="url-box" id="target-url">https://clia-demo.onrender.com/demo</div>
+    <div class="btns">
+      <a id="btn-go" class="btn primary" href="https://clia-demo.onrender.com/demo">⚡ Ouvrir maintenant ↗</a>
+      <a class="btn violet" href="ai-3d-studio.html?autorun=1">🌐 Studio 3D IA (10/10)</a>
+      <a class="btn" href="drift-report.html">📊 Data Drift KS+PSI</a>
+      <a class="btn" href="http://127.0.0.1:8000/demo">🛡️ Plan B Local (:8000)</a>
+    </div>
+    <p class="note">Page-pont instantanée GitHub Pages (HTTP 200 &lt; 80 ms) — garantit l'ouverture sans timeout depuis Microsoft PowerPoint.</p>
+  </div>
+  <script>
+    const qs = new URLSearchParams(location.search);
+    const target = qs.get("target") === "3d"
+      ? "https://clia-demo.onrender.com/3d"
+      : "https://clia-demo.onrender.com/demo";
+    if (qs.get("target") === "3d") {
+      document.getElementById("title").textContent = "Ouverture du Studio 3D Live CLIA (Render)…";
+    }
+    document.getElementById("target-url").textContent = target;
+    document.getElementById("btn-go").href = target;
+    setTimeout(() => { window.location.replace(target); }, 450);
+  </script>
+</body>
+</html>
