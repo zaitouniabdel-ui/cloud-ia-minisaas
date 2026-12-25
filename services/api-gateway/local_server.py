@@ -27,6 +27,14 @@ if GW_DIR not in sys.path:
     sys.path.insert(0, GW_DIR)
 
 from app.auth import TenantAuthError, assert_tenant_match, extract_tenant_context  # noqa: E402
+from app.cloud_recette_audit import (  # noqa: E402
+    audit_caas_k3d_helm_docker,
+    audit_hosting_and_devsecops,
+    audit_iac_kyverno_netpol,
+    audit_postgres_force_rls,
+    audit_storage_minio_r2,
+    run_tdd_unittest,
+)
 from app.pdf_engine import (  # noqa: E402
     PayloadTooLargeError,
     UnsupportedMediaTypeError,
@@ -156,9 +164,26 @@ def create_server(
         def log_message(self, format: str, *args: Any) -> None:
             return
 
+        def _send_cors_headers(self) -> None:
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, HEAD, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
+            self.send_header(
+                "Access-Control-Expose-Headers",
+                "X-Document-Id, X-Document-SHA256, X-Company-Id, X-Report-Id, X-Report-SHA256",
+            )
+
+        def do_OPTIONS(self) -> None:
+            self.send_response(204)
+            self._send_cors_headers()
+            self.send_header("Content-Length", "0")
+            self.send_header("Connection", "close")
+            self.end_headers()
+
         def _send_json(self, code: int, payload: dict[str, Any]) -> None:
             raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
             self.send_response(code)
+            self._send_cors_headers()
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(raw)))
             self.send_header("Connection", "close")
@@ -168,6 +193,7 @@ def create_server(
         def _send_html(self, code: int, body: str) -> None:
             raw = body.encode("utf-8")
             self.send_response(code)
+            self._send_cors_headers()
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(raw)))
             self.send_header("Connection", "close")
@@ -183,6 +209,7 @@ def create_server(
             extra_headers: dict[str, str] | None = None,
         ) -> None:
             self.send_response(code)
+            self._send_cors_headers()
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
             self.send_header("X-Content-Type-Options", "nosniff")
@@ -229,6 +256,7 @@ def create_server(
 
                 self.close_connection = True
                 self.send_response(200)
+                self._send_cors_headers()
                 self.send_header("Content-Type", "text/event-stream; charset=utf-8")
                 self.send_header("Cache-Control", "no-cache")
                 self.send_header("X-Accel-Buffering", "no")
@@ -259,6 +287,7 @@ def create_server(
 
         def _send_head_only(self, code: int, content_type: str, content_length: int = 0) -> None:
             self.send_response(code)
+            self._send_cors_headers()
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(content_length))
             self.send_header("Connection", "close")
@@ -279,6 +308,8 @@ def create_server(
                 "/3d-cloud",
                 "/cloud-3d",
                 "/cloud-3d-e2e.html",
+                "/recette-cloud",
+                "/cahier-recette-cloud.html",
                 "/drift",
             ):
                 self._send_head_only(200, "text/html; charset=utf-8")
@@ -330,6 +361,14 @@ def create_server(
                     self._send_json(404, {"detail": "Studio 3D Cloud Computing introuvable."})
                 return
 
+            if path in ("/recette-cloud", "/cahier-recette-cloud.html"):
+                rec_path = ROOT / "docs/cahier-recette-cloud.html"
+                if rec_path.exists():
+                    self._send_html(200, rec_path.read_text(encoding="utf-8"))
+                else:
+                    self._send_json(404, {"detail": "Cahier de Recette Cloud introuvable."})
+                return
+
             if path == "/drift":
                 drift_html = ROOT / "data/generated/evidently_drift_report.html"
                 if drift_html.exists():
@@ -353,6 +392,26 @@ def create_server(
 
             if path == "/api/v1/chaos/audit":
                 self._send_json(200, service.run_chaos_audit())
+                return
+
+            if path == "/api/v1/recette/caas":
+                self._send_json(200, audit_caas_k3d_helm_docker(ROOT))
+                return
+
+            if path == "/api/v1/recette/iac-policies":
+                self._send_json(200, audit_iac_kyverno_netpol(ROOT))
+                return
+
+            if path == "/api/v1/recette/postgres-rls":
+                self._send_json(200, audit_postgres_force_rls(ROOT))
+                return
+
+            if path == "/api/v1/recette/storage-dr":
+                self._send_json(200, audit_storage_minio_r2(ROOT))
+                return
+
+            if path == "/api/v1/recette/devsecops":
+                self._send_json(200, audit_hosting_and_devsecops(ROOT))
                 return
 
             # Interdiction absolue de tout acces direct au repertoire de stockage prive
@@ -724,6 +783,13 @@ def create_server(
                         actor_sub=ctx.subject,
                         actor_ctx=ctx,
                     )
+                    self._send_json(200, res)
+                    return
+
+                if path == "/api/v1/recette/run-tdd":
+                    if "platform_admin" not in ctx.roles:
+                        raise PermissionError("Role platform_admin requis pour executer la suite TDD serveur.")
+                    res = run_tdd_unittest(ROOT, full=bool(body.get("full", False)))
                     self._send_json(200, res)
                     return
 

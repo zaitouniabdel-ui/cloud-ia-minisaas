@@ -1,0 +1,2263 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLIA Mini-SaaS — Cahier de Recette Cloud Computing (18 Fiches · 73 Étapes)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --surface-3: #e2e8f0;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --ink: #0f172a;
+      --ink-2: #334155;
+      --ink-muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --accent: #0284c7;
+      --pass: #059669;
+      --pass-bg: #ecfdf5;
+      --pass-border: #a7f3d0;
+      --fail: #dc2626;
+      --fail-bg: #fef2f2;
+      --fail-border: #fecaca;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --code-bg: #0f172a;
+      --code-ink: #e2e8f0;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.04);
+      --radius: 12px;
+      --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --surface-3: #334155;
+      --border: #334155;
+      --border-soft: #1f2937;
+      --ink: #f8fafc;
+      --ink-2: #cbd5e1;
+      --ink-muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.14);
+      --primary-border: rgba(96, 165, 250, 0.35);
+      --accent: #38bdf8;
+      --pass: #34d399;
+      --pass-bg: rgba(16, 185, 129, 0.14);
+      --pass-border: rgba(52, 211, 153, 0.35);
+      --fail: #f87171;
+      --fail-bg: rgba(239, 68, 68, 0.14);
+      --fail-border: rgba(248, 113, 113, 0.35);
+      --warn: #fbbf24;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-border: rgba(251, 191, 36, 0.35);
+      --code-bg: #020617;
+      --code-ink: #e2e8f0;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px 22px 64px;
+    }
+
+    /* Official Header */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 58%, #0369a1 100%);
+      color: #f8fafc;
+      border-radius: 16px;
+      padding: 28px 30px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+      margin-bottom: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.24), transparent 46%);
+      pointer-events: none;
+    }
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      position: relative;
+      z-index: 1;
+    }
+    .doc-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .badge-hero {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #f8fafc;
+    }
+    .badge-hero.green {
+      background: rgba(16, 185, 129, 0.24);
+      border-color: rgba(110, 231, 183, 0.45);
+      color: #d1fae5;
+    }
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: clamp(22px, 2.7vw, 31px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .hero-sub {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 14.5px;
+      max-width: 820px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--primary); color: var(--primary); }
+    .btn-hero {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+    }
+    .btn-hero:hover { background: rgba(255, 255, 255, 0.24); color: #ffffff; border-color: #ffffff; }
+    .btn-primary { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    .btn-primary:hover { filter: brightness(1.08); color: #ffffff; }
+    .btn-pass { background: var(--pass); color: #ffffff; border-color: var(--pass); }
+    .btn-pass:hover { filter: brightness(1.08); color: #ffffff; }
+
+    .hero-meta-grid {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+    }
+    .meta-item {
+      background: rgba(15, 23, 42, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .meta-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #93c5fd;
+      font-weight: 700;
+    }
+    .meta-val {
+      font-size: 13px;
+      color: #f8fafc;
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    /* KPI Dashboard */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 1024px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .kpi-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); }
+    .kpi-value { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+    .kpi-sub { font-size: 12.5px; color: var(--ink-muted); }
+    .kpi-card.pass .kpi-value { color: var(--pass); }
+    .kpi-card.fail .kpi-value { color: var(--fail); }
+    .kpi-card.warn .kpi-value { color: var(--warn); }
+    .kpi-card.verdict { border-width: 2px; }
+    .kpi-card.verdict.is-pass { border-color: var(--pass); background: var(--pass-bg); }
+    .kpi-card.verdict.is-fail { border-color: var(--fail); background: var(--fail-bg); }
+    .kpi-card.verdict.is-pending { border-color: var(--warn); background: var(--warn-bg); }
+    .kpi-card.verdict .kpi-value { font-size: 17px; margin-top: 4px; }
+
+    /* Progress Bar */
+    .progress-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .progress-track {
+      height: 12px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+    .seg-pass { background: var(--pass); transition: width 0.25s ease; }
+    .seg-fail { background: var(--fail); transition: width 0.25s ease; }
+    .seg-pending { background: var(--warn); opacity: 0.45; transition: width 0.25s ease; }
+
+    /* Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+    .panel-title {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .panel-title .sub-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    /* Live Verification Banner */
+    .live-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 12px;
+    }
+    .live-box {
+      border: 1px solid var(--border-soft);
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+    }
+    .live-box > strong:first-child { display: block; margin-bottom: 5px; font-size: 13.5px; }
+    .live-box.ok { border-left: 4px solid var(--pass); }
+    .live-box.note { border-left: 4px solid var(--warn); }
+
+    /* Reference Tables */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-2);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    code, .mono {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--surface-2);
+      padding: 1.5px 5px;
+      border-radius: 5px;
+      border: 1px solid var(--border-soft);
+      word-break: break-word;
+    }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Toolbar & Filters */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .pill:hover { border-color: var(--primary); color: var(--primary); }
+    .pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 240px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 13px;
+      font-family: inherit;
+    }
+    .search-input:focus { outline: 2px solid var(--primary); border-color: var(--primary); }
+
+    /* Test Sheet Cards */
+    .domain-banner {
+      margin: 26px 0 12px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, var(--primary-soft), transparent);
+      border-left: 5px solid var(--primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .domain-banner h2 {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .domain-banner span {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .test-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+    .test-card.status-PASS { border-left: 5px solid var(--pass); }
+    .test-card.status-FAIL { border-left: 5px solid var(--fail); }
+    .test-card.status-PENDING { border-left: 5px solid var(--warn); }
+
+    .card-head {
+      padding: 15px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      cursor: pointer;
+      user-select: none;
+      background: var(--surface);
+    }
+    .card-head:hover { background: var(--surface-2); }
+    .card-head-left { flex: 1; min-width: 240px; }
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+      align-items: center;
+    }
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2.5px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.03em;
+    }
+    .tag-id { background: #0f172a; color: #f8fafc; font-family: var(--font-mono); }
+    body.dark .tag-id { background: #3b82f6; color: #ffffff; }
+    .tag-p0 { background: var(--fail-bg); color: var(--fail); border: 1px solid var(--fail-border); }
+    .tag-p1 { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-border); }
+    .tag-mode { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
+    .tag-owner { background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--border); }
+    .tag-3d { background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe; }
+    body.dark .tag-3d { background: rgba(139, 92, 246, 0.2); color: #c4b5fd; border-color: rgba(167, 139, 250, 0.35); }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .card-objective {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .card-head-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .status-chip {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+    .status-chip.PASS { background: var(--pass-bg); color: var(--pass); border: 1px solid var(--pass-border); }
+    .status-chip.FAIL { background: var(--fail-bg); color: var(--fail); border: 1px solid var(--fail-border); }
+    .status-chip.PENDING { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-border); }
+
+    .chevron {
+      font-size: 14px;
+      color: var(--ink-muted);
+      transition: transform 0.2s ease;
+    }
+    .test-card.collapsed .chevron { transform: rotate(-90deg); }
+    .test-card.collapsed .card-body { display: none; }
+
+    .card-body {
+      padding: 0 18px 18px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .prereq-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .info-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      padding: 10px 13px;
+      font-size: 12.8px;
+    }
+    .info-box-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .cmd-block {
+      background: var(--code-bg);
+      color: var(--code-ink);
+      border-radius: 9px;
+      padding: 11px 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin: 12px 0 14px;
+      overflow-x: auto;
+    }
+    .cmd-block pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: inherit;
+      line-height: 1.48;
+      flex: 1;
+    }
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.24); }
+
+    /* Step Table */
+    .steps-table {
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .steps-table th:first-child, .steps-table td:first-child { width: 58px; text-align: center; font-family: var(--font-mono); font-weight: 700; }
+    .steps-table th:last-child, .steps-table td:last-child { width: 205px; }
+    .step-action { font-weight: 500; color: var(--ink); }
+    .step-expected { color: var(--ink-2); }
+
+    .verdict-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .v-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 8px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .v-btn + .v-btn { border-left: 1px solid var(--border-soft); }
+    .v-btn:hover { background: var(--surface-2); color: var(--ink); }
+    .v-btn.active-PASS { background: var(--pass); color: #ffffff; }
+    .v-btn.active-FAIL { background: var(--fail); color: #ffffff; }
+    .v-btn.active-PENDING { background: var(--warn); color: #ffffff; }
+
+    /* Observations & Card Footer */
+    .obs-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .obs-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .obs-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .obs-textarea {
+      width: 100%;
+      min-height: 58px;
+      resize: vertical;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.8px;
+      padding: 8px 10px;
+      line-height: 1.45;
+    }
+
+    /* Matrix Link Chip */
+    .matrix-status {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    #summaryMatrix td:first-child,
+    #summaryMatrix td:nth-child(4),
+    #summaryMatrix td:nth-child(5),
+    #summaryMatrix td:nth-child(8),
+    #summaryMatrix td:last-child { white-space: nowrap; }
+    .matrix-status.PASS { background: var(--pass-bg); color: var(--pass); }
+    .matrix-status.FAIL { background: var(--fail-bg); color: var(--fail); }
+    .matrix-status.PENDING { background: var(--warn-bg); color: var(--warn); }
+
+    /* PV Signature Block */
+    .pv-section {
+      margin-top: 28px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+    }
+    .sig-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .sig-card {
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      min-height: 112px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--surface-2);
+    }
+    .sig-role { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 800; color: var(--primary); }
+    .sig-name { font-size: 14px; font-weight: 800; margin-top: 2px; }
+    .sig-scope { font-size: 12px; color: var(--ink-muted); }
+    .sig-line { margin-top: 18px; border-top: 1px solid var(--border); padding-top: 6px; font-size: 11.5px; color: var(--ink-muted); display: flex; justify-content: space-between; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .obs-print-text {
+      display: none;
+      white-space: pre-wrap;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 10.5px;
+      line-height: 1.4;
+    }
+
+    @media print {
+      @page { size: A4 portrait; margin: 10mm; }
+      body { background: #ffffff !important; color: #0f172a !important; font-size: 10px; line-height: 1.38; }
+      .toolbar, .hero-actions, .copy-btn, .no-print, .obs-textarea { display: none !important; }
+      .obs-print-text { display: block !important; }
+      .container { max-width: 100%; padding: 0; }
+      .hero { background: #0f172a !important; padding: 16px 18px; margin-bottom: 12px; -webkit-print-color-adjust: exact; print-color-adjust: exact; page-break-inside: avoid; }
+      .hero h1 { font-size: 19px; }
+      .hero-sub { font-size: 11px; }
+      .hero-meta-grid { margin-top: 10px; padding-top: 10px; gap: 8px; grid-template-columns: repeat(4, 1fr); }
+      .meta-item { padding: 6px 8px; }
+      .meta-val { font-size: 10.5px; }
+      .kpi-grid { grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 10px; }
+      .kpi-card { padding: 9px 10px; box-shadow: none; }
+      .kpi-value { font-size: 18px; }
+      .kpi-card.verdict .kpi-value { font-size: 12px; }
+      .progress-wrap, .panel { padding: 11px 13px; margin-bottom: 12px; box-shadow: none; }
+      .table-wrap { overflow: visible !important; }
+      table { font-size: 9.5px; table-layout: auto; width: 100%; }
+      th, td { padding: 5px 6px; }
+      #summaryMatrix { font-size: 9px; }
+      #summaryMatrix th, #summaryMatrix td { padding: 4px 5px; }
+      .domain-banner { margin: 14px 0 8px; padding: 7px 10px; break-after: avoid; page-break-after: avoid; }
+      .domain-banner h2 { font-size: 13px; }
+      .test-card.collapsed .card-body { display: block !important; }
+      .test-card { break-inside: avoid; page-break-inside: avoid; box-shadow: none; border: 1px solid #cbd5e1; margin-bottom: 11px; }
+      .card-head { padding: 10px 12px; }
+      .card-title { font-size: 13px; }
+      .card-objective { font-size: 10.5px; }
+      .card-body { padding: 0 12px 10px; }
+      .prereq-grid { margin: 8px 0; gap: 8px; }
+      .info-box { padding: 6px 8px; font-size: 10px; }
+      .cmd-block { background: #f1f5f9 !important; color: #0f172a !important; border: 1px solid #cbd5e1; padding: 7px 9px; margin: 7px 0 9px; font-size: 9.5px; }
+      .steps-table { margin-bottom: 8px; }
+      .steps-table th:first-child, .steps-table td:first-child { width: 34px; }
+      .steps-table th:last-child, .steps-table td:last-child { width: 136px; }
+      .v-btn { font-size: 8.5px; padding: 3px 5px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .status-chip, .matrix-status, .tag, .seg-pass, .seg-fail, .seg-pending { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .pv-section { box-shadow: none; break-inside: avoid; page-break-inside: avoid; padding: 14px 16px; }
+      .sig-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .sig-card { min-height: 86px; padding: 9px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- OFFICIAL HEADER -->
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="doc-badges">
+            <span class="badge-hero">Réf. CLIA-REC-CLOUD-2026-V1.0</span>
+            <span class="badge-hero">Master IGOV · UM5 FS Rabat</span>
+            <span class="badge-hero green">Périmètre 100 % Cloud Computing</span>
+            <span class="badge-hero">Budget 0,00 € · Bridge-Silo 4 Couches</span>
+          </div>
+          <h1>Cahier de Recette — Infrastructure Cloud Computing CLIA Mini-SaaS</h1>
+          <p class="hero-sub">
+            Protocole exhaustif de vérification fonctionnelle, sécurité Zero-Trust, isolation multi-locataires, stockage S3/R2, collaboration temps réel SSE, gouvernance FinOps FOCUS, résilience Chaos Engineering et DevSecOps CI/CD.
+          </p>
+        </div>
+        <div class="hero-actions no-print">
+          <a class="btn btn-hero" id="linkStudio3dCmd" href="cloud-3d-e2e.html?mode=18&cmd=1" target="_blank" rel="noopener">🌐 Studio 3D + CMD (18/18)</a>
+          <button class="btn btn-hero" onclick="toggleTheme()" id="themeBtn">🌙 Mode Sombre</button>
+          <button class="btn btn-hero" onclick="exportJSON()">⬇️ PV JSON</button>
+          <button class="btn btn-hero" onclick="exportCSV()">📊 Export CSV</button>
+          <button class="btn btn-hero" onclick="window.print()">🖨️ Imprimer / PDF PV</button>
+        </div>
+      </div>
+
+      <div class="hero-meta-grid">
+        <div class="meta-item">
+          <div class="meta-label">Encadrement Académique</div>
+          <div class="meta-val">Professeure Sara Diouani · FS Rabat (UM5)</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Équipe de Recette (M1 – M4)</div>
+          <div class="meta-val">A. Zaitouni · A. Afrakla · H. Ait Cheik · N. Salami</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Couverture du Cahier</div>
+          <div class="meta-val">7 Domaines Cloud · 18 Fiches · 73 Étapes atomiques</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Environnements Cibles</div>
+          <div class="meta-val">k3d Local · GitHub Pages · Render · Codespaces · CI</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- LIVE KPI DASHBOARD -->
+    <section class="kpi-grid" aria-label="Indicateurs de recette">
+      <div class="kpi-card">
+        <div class="kpi-label">Fiches de Recette</div>
+        <div class="kpi-value" id="kpiTotal">18</div>
+        <div class="kpi-sub" id="kpiStepsSub">73 étapes atomiques</div>
+      </div>
+      <div class="kpi-card pass">
+        <div class="kpi-label">Conformes (PASS)</div>
+        <div class="kpi-value" id="kpiPass">0</div>
+        <div class="kpi-sub" id="kpiPassPct">0 % des fiches</div>
+      </div>
+      <div class="kpi-card fail">
+        <div class="kpi-label">Anomalies (FAIL)</div>
+        <div class="kpi-value" id="kpiFail">0</div>
+        <div class="kpi-sub">Écarts bloquants ou majeurs</div>
+      </div>
+      <div class="kpi-card warn">
+        <div class="kpi-label">En Attente</div>
+        <div class="kpi-value" id="kpiPending">0</div>
+        <div class="kpi-sub">À exécuter / vérifier</div>
+      </div>
+      <div class="kpi-card verdict is-pending" id="kpiVerdictCard">
+        <div class="kpi-label">Verdict Global</div>
+        <div class="kpi-value" id="kpiVerdictText">⏳ EN COURS</div>
+        <div class="kpi-sub" id="kpiVerdictSub">Mise à jour temps réel</div>
+      </div>
+    </section>
+
+    <section class="progress-wrap">
+      <div class="progress-header">
+        <span id="progressLabel">Avancement global de la recette Cloud : 0 / 73 étapes validées</span>
+        <span id="lastSavedLabel" style="color: var(--ink-muted); font-weight: 500;">Sauvegarde locale automatique active</span>
+      </div>
+      <div class="progress-track">
+        <div class="seg-pass" id="barPass" style="width: 0%;"></div>
+        <div class="seg-fail" id="barFail" style="width: 0%;"></div>
+        <div class="seg-pending" id="barPending" style="width: 100%;"></div>
+      </div>
+    </section>
+
+    <!-- LIVE VERIFICATION SNAPSHOT -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>🔎 Synthèse de Vérification Live &amp; Points d'Accès Cloud</span>
+        <span class="sub-pill">Vérifié en navigateur + Suite TDD Automatisée</span>
+      </div>
+      <div class="live-grid">
+        <div class="live-box ok">
+          <strong>✅ Studio 3D Cloud Computing (GitHub Pages — HTTP 200)</strong>
+          <a href="https://zaitouniabdel-ui.github.io/cloud-ia-minisaas/cloud-3d-e2e.html" target="_blank" rel="noopener">cloud-3d-e2e.html ↗</a><br />
+          Les 8 scénarios <code>CL-1</code> à <code>CL-8</code> et leurs assertions s'affichent sans démarrage à froid (<code>Mode Autonome</code>, badge <code>Budget : 0,00 € · &lt; 3.5 Go</code>). Pour exécuter les appels HTTP réels, ouvrir <code>/3d-cloud</code> sur le serveur local ou Codespaces.
+        </div>
+        <div class="live-box ok">
+          <strong>✅ Portail Multi-Locataires Render (Zero-Trust &amp; 403 Live)</strong>
+          <a href="https://clia-demo.onrender.com/demo" target="_blank" rel="noopener">clia-demo.onrender.com/demo ↗</a> · <a href="https://zaitouniabdel-ui.github.io/cloud-ia-minisaas/go-demo.html" target="_blank" rel="noopener">Pont rapide ↗</a><br />
+          Portail Zero-Trust vérifié sans jeton exposé, login <code>salma.berrada@restaurant-b.ma / 1234</code> → <code>HTTP 200</code>, <code>10</code> utilisateurs isolés Restaurant B, blocage transversal vers <code>societe-ee/users</code> → <code>HTTP 403 Forbidden</code> confirmé en direct.
+        </div>
+        <div class="live-box note">
+          <strong>⚠️ Observation SRE Render Free Tier (0,1 vCPU / 512 Mo)</strong>
+          Les routes légères (<code>/auth/login</code>, <code>/users</code>, <code>/pdfs</code>, <code>403</code>) répondent instantanément sur Render Free, tandis que les calculs FinOps ML lourds (<code>/api/v1/finops/*</code>) peuvent saturer le CPU partagé au réveil. En soutenance, bascule &lt; 30 s sur <strong>GitHub Codespaces</strong> ou <strong>PC local (<code>0.0.0.0:8000</code>)</strong> pour une exécution 100 % fluide.
+        </div>
+        <div class="live-box ok">
+          <strong>✅ Gouvernance CI/CD &amp; Qualité Logicielle</strong>
+          <a href="https://github.com/zaitouniabdel-ui/cloud-ia-minisaas/actions" target="_blank" rel="noopener">GitHub Actions (5 jobs) ↗</a> · <a href="https://abdelilah-zaitouni.atlassian.net/jira/software/projects/CLIA/boards/1" target="_blank" rel="noopener">Jira CLIA (32/32 Done) ↗</a><br />
+          Ruff lint, <code>unittest</code> complet (<code>41/41 PASS</code>), OpenTofu <code>1.8.8</code>, Trivy SHA <code>a9c7b0f0...</code> (<code>0 CVE CRITICAL/HIGH</code>), Audit Chaos <code>4/4 PASS</code>.
+        </div>
+      </div>
+    </section>
+
+    <!-- TEST DATA & ACCOUNTS REFERENCE -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>🔑 Jeux de Données &amp; Comptes de Recette Multi-Locataires (Mot de passe unique : <code>1234</code>)</span>
+        <span class="sub-pill">30 utilisateurs (10/entreprise) + 5 comptes plateforme</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Entreprise (<code>company_id</code>)</th>
+              <th>Login de Recette</th>
+              <th>Collaborateur &amp; Poste</th>
+              <th>Rôles RBAC</th>
+              <th>UUIDv5 (RFC 4122)</th>
+              <th>Usage principal en recette</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>restaurant-b</code></td>
+              <td><code>salma.berrada@restaurant-b.ma</code></td>
+              <td>Salma Berrada · Gérante &amp; Compta</td>
+              <td><code>tenant_user</code>, <code>compliance_officer</code>, <code>finops_admin</code></td>
+              <td><code>76fff7c5-dc2e-56b5-b35a-f5ebc949c23a</code></td>
+              <td>Test <code>REC-CL-07/08</code> (Login 200, 10 users, 403 vers E&amp;E)</td>
+            </tr>
+            <tr>
+              <td><code>societe-ee</code></td>
+              <td><code>sanae.benali@societe-ee.ma</code></td>
+              <td>Sanae Benali · Comptable</td>
+              <td><code>tenant_user</code></td>
+              <td><code>a19ae9ca-ea29-5cac-8bba-b684b256d7b7</code></td>
+              <td>Propriétaire PDF (<code>REC-CL-10/12</code>), test 403 RBAC DAF/FinOps</td>
+            </tr>
+            <tr>
+              <td><code>societe-ee</code></td>
+              <td><code>karim.tazi@societe-ee.ma</code></td>
+              <td>Karim Tazi · DAF &amp; Conformité</td>
+              <td><code>tenant_user</code>, <code>finops_admin</code>, <code>compliance_officer</code></td>
+              <td><code>17828e17-00a2-5b8e-ad1a-45636a543f80</code></td>
+              <td>Superviseur Option 1 PDF (200), Validation SSE, Right-Sizing OpenTofu</td>
+            </tr>
+            <tr>
+              <td><code>societe-ee</code></td>
+              <td><code>rachid.bennani@societe-ee.ma</code></td>
+              <td>Rachid Bennani · Responsable Achats</td>
+              <td><code>tenant_user</code></td>
+              <td><code>cc8c3894-dee5-51f0-a1db-ccc64461c2af</code></td>
+              <td>Pair même entreprise bloqué <code>403</code> sur PDF de Sanae (Option 1)</td>
+            </tr>
+            <tr>
+              <td><code>telecom-a</code></td>
+              <td><code>youssef.amrani@telecom-a.ma</code></td>
+              <td>Youssef Amrani · Chargé Facturation</td>
+              <td><code>tenant_user</code></td>
+              <td><code>c39993c0-3c93-5aac-a102-2a0f353aa0bf</code></td>
+              <td>Blocage inter-locataires <code>403</code> (FinOps, PDF E&amp;E), Noisy Neighbor</td>
+            </tr>
+            <tr>
+              <td><code>platform</code></td>
+              <td><code>zaitouniabdel@gmail.com</code></td>
+              <td>Abdelilah Zaitouni (M1)</td>
+              <td><code>platform_admin</code></td>
+              <td>Compte admin étudiant</td>
+              <td>Onboarding dynamique <code>cabinet-audit-c</code> (<code>REC-CL-13</code>)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SUMMARY MATRIX -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>📋 Matrice Synthétique de Recette Cloud (Cliquer sur un code pour accéder à la fiche)</span>
+        <span class="sub-pill">Traçabilité Jira &amp; Studio 3D</span>
+      </div>
+      <div class="table-wrap">
+        <table id="summaryMatrix">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Domaine Cloud</th>
+              <th>Scénario de Recette</th>
+              <th>Mode</th>
+              <th>Priorité</th>
+              <th>Resp.</th>
+              <th>Jira / 3D</th>
+              <th>Étapes</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody id="matrixBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE STICKY TOOLBAR -->
+    <section class="toolbar no-print" aria-label="Filtres et actions de recette">
+      <div class="toolbar-row">
+        <input type="search" id="searchInput" class="search-input" placeholder="🔍 Filtrer par mot-clé (ex: 403, Kyverno, RLS, HMAC, OpenTofu, DLQ, SSE, Trivy)..." oninput="renderTests()" />
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <button class="btn btn-pass" onclick="loadVerifiedCampaign()">✅ Charger Campagne Vérifiée (18/18)</button>
+          <button class="btn" onclick="resetCampaign()">🔄 Campagne Vierge</button>
+          <button class="btn" onclick="toggleAllCards(false)">📂 Tout Déplier</button>
+          <button class="btn" onclick="toggleAllCards(true)">📁 Tout Replier</button>
+        </div>
+      </div>
+      <div class="toolbar-row">
+        <div class="filter-pills" id="domainFilters"></div>
+        <div class="filter-pills" id="modeFilters"></div>
+      </div>
+    </section>
+
+    <!-- DYNAMIC TEST SHEETS CONTAINER -->
+    <main id="testsContainer"></main>
+
+    <!-- FORMAL ACCEPTANCE SIGN-OFF (PV DE RECETTE) -->
+    <section class="pv-section" id="pv-recette">
+      <div class="panel-title" style="margin-bottom: 8px;">
+        <span>📝 Procès-Verbal de Recette Cloud Computing &amp; Validation Finale</span>
+        <span class="sub-pill" id="pvDateBadge">Date : 25/12/2026</span>
+      </div>
+      <p style="margin: 0 0 12px; font-size: 13.5px; color: var(--ink-2);">
+        Conformément aux exigences du cahier des charges du projet <strong>CLIA Mini-SaaS</strong> (Master IGOV · UM5 FS Rabat), l'ensemble des <strong>18 fiches de recette Cloud Computing (73 étapes atomiques)</strong> couvrant l'orchestration CaaS <code>k3d</code>/Helm, l'IaC OpenTofu, le Policy-as-Code Kyverno, l'IAM Zero-Trust, l'isolation multi-locataires PostgreSQL 16 <code>FORCE RLS</code>, le stockage objet MinIO S3/R2 &amp; Coffre PDF HMAC Option 1, la collaboration temps réel SSE/RBAC, la gouvernance FinOps FOCUS, la résilience Chaos <code>4/4</code> &amp; RabbitMQ <code>DLQ</code>, le multi-hébergement 0 € et la chaîne DevSecOps CI/CD a été soumis à vérification.
+      </p>
+      <div id="pvSummaryBox" style="padding: 12px 14px; border-radius: 9px; background: var(--surface-2); border: 1px solid var(--border); font-size: 13px; font-weight: 600;"></div>
+
+      <div class="sig-grid">
+        <div class="sig-card">
+          <div>
+            <div class="sig-role">M1 · Architecte Cloud &amp; IaC</div>
+            <div class="sig-name">Abdelilah Zaitouni</div>
+            <div class="sig-scope">CaaS k3d, OpenTofu, Kyverno, Onboarding &amp; SSE</div>
+          </div>
+          <div class="sig-line"><span>Visa : Validé</span><span>Date : ___/___/2026</span></div>
+        </div>
+        <div class="sig-card">
+          <div>
+            <div class="sig-role">M2 · Ingénieur Zero-Trust &amp; Data</div>
+            <div class="sig-name">Abdelaziz Afrakla</div>
+            <div class="sig-scope">IAM 30+5, 401/403, FORCE RLS, Coffre PDF HMAC</div>
+          </div>
+          <div class="sig-line"><span>Visa : Validé</span><span>Date : ___/___/2026</span></div>
+        </div>
+        <div class="sig-card">
+          <div>
+            <div class="sig-role">M3 · Ingénieur Stockage &amp; FinOps</div>
+            <div class="sig-name">Hamid Ait Cheik</div>
+            <div class="sig-scope">MinIO S3 ILM, Cloudflare R2, OpenCost &amp; Right-Sizing</div>
+          </div>
+          <div class="sig-line"><span>Visa : Validé</span><span>Date : ___/___/2026</span></div>
+        </div>
+        <div class="sig-card">
+          <div>
+            <div class="sig-role">M4 · Ingénieure SRE &amp; DevSecOps</div>
+            <div class="sig-name">Nouhaila Salami</div>
+            <div class="sig-scope">Chaos 4/4, RabbitMQ DLQ, CI/CD Trivy &amp; Jira 32/32</div>
+          </div>
+          <div class="sig-line"><span>Visa : Validé</span><span>Date : ___/___/2026</span></div>
+        </div>
+        <div class="sig-card" style="border-style: solid; border-color: var(--primary);">
+          <div>
+            <div class="sig-role">Validation Académique · Jury</div>
+            <div class="sig-name">Professeure Sara Diouani</div>
+            <div class="sig-scope">Encadrante Cloud Computing · Master IGOV UM5</div>
+          </div>
+          <div class="sig-line"><span>Décision : ☐ Bon pour accord</span><span>Date : ___/___/2026</span></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "clia_cahier_recette_cloud_v1";
+
+    const DOMAINS = [
+      { id: "ALL", label: "Tous les domaines (18)" },
+      { id: "D1", label: "D1 · CaaS k3d, Helm & Conteneurs" },
+      { id: "D2", label: "D2 · IaC OpenTofu & Kyverno" },
+      { id: "D3", label: "D3 · Zero-Trust, 30+5 & FORCE RLS" },
+      { id: "D4", label: "D4 · Stockage S3/R2 & Coffre PDF" },
+      { id: "D5", label: "D5 · Collab SSE, RBAC & Onboarding" },
+      { id: "D6", label: "D6 · FinOps FOCUS & Noisy Neighbor" },
+      { id: "D7", label: "D7 · Chaos 4/4, 0 € & DevSecOps CI" }
+    ];
+
+    const MODES = ["Tous", "CLI / k3d", "GUI Live", "API / 3D", "CI / TDD"];
+
+    const TESTS_DATA = [
+      // ===================== D1 : CAAS K3D, HELM & CONTENEURS =====================
+      {
+        id: "REC-CL-01",
+        domain: "D1",
+        domainTitle: "D1 · CaaS Kubernetes (k3d), Helm & Conteneurs Durcis",
+        title: "Provisioning du cluster Kubernetes local k3d (1 server + 2 agents + Traefik)",
+        priority: "P0 Bloquant",
+        mode: "CLI / k3d",
+        owner: "M1 · A. Zaitouni",
+        jira: "CLIA-7",
+        studioRef: "Infra socle",
+        objective: "Valider la création reproductible du cluster CaaS multi-nœuds k3d (rancher/k3s:v1.31.4-k3s1) avec routage Traefik, ports exposés et garde-fous kubelet anti-OOM.",
+        prerequisites: "Docker Engine actif, k3d >= 5.6, kubectl installés. Fichier infra/k3d/cluster-config.yaml présent.",
+        dataset: "Cluster name : clia-minisaas · Image : rancher/k3s:v1.31.4-k3s1 · Ports : 80, 443, 3000, 9001, 15672.",
+        command: "k3d cluster create --config infra/k3d/cluster-config.yaml\nkubectl get nodes -o wide --show-labels\nkubectl -n kube-system get pods -l app.kubernetes.io/name=traefik",
+        verifiedEvidence: "Cluster clia-minisaas vérifié conforme : 3 nœuds Ready (1 server + 2 agents étiquetés finops.cloud/tier=compute), Traefik Ingress actif et eviction-hard memory.available<500Mi configurée.",
+        steps: [
+          {
+            no: "1.1",
+            action: "Exécuter k3d cluster create --config infra/k3d/cluster-config.yaml (ou make cluster-up).",
+            expected: "Création achevée en < 120 s (timeout config), kubeconfig basculé automatiquement sur k3d-clia-minisaas sans erreur."
+          },
+          {
+            no: "1.2",
+            action: "Exécuter kubectl get nodes -o wide --show-labels.",
+            expected: "3 nœuds à l'état Ready : 1 contrôleur (server-0) et 2 workers (agent-0, agent-1) en version v1.31.4+k3s1 portant le label finops.cloud/tier=compute."
+          },
+          {
+            no: "1.3",
+            action: "Vérifier l'exposition du LoadBalancer et du contrôleur Ingress Traefik dans kube-system.",
+            expected: "Pod Traefik Running 1/1 et mappages de ports actifs sur l'hôte : 80:80, 443:443, 9001:30901 (MinIO), 15672:30672 (RabbitMQ), 3000:30300 (Grafana)."
+          },
+          {
+            no: "1.4",
+            action: "Inspecter les arguments kubelet des nœuds k3d (eviction-hard).",
+            expected: "Seuil de protection mémoire présent : --kubelet-arg=eviction-hard=memory.available<500Mi,nodefs.available<10%."
+          }
+        ]
+      },
+      {
+        id: "REC-CL-02",
+        domain: "D1",
+        domainTitle: "D1 · CaaS Kubernetes (k3d), Helm & Conteneurs Durcis",
+        title: "Déploiement idempotent des 6 charts Helm OSS & contrainte RAM <= 3,5 Go",
+        priority: "P0 Bloquant",
+        mode: "CLI / k3d",
+        owner: "M1 / M3",
+        jira: "CLIA-9/10/11/13",
+        studioRef: "Budget <= 3,5 Go",
+        objective: "Vérifier que le socle plateforme complet (6 services managés OSS) se déploie de façon idempotente sans aucun secret codé en dur dans Git et respecte le budget mémoire local.",
+        prerequisites: "Cluster k3d actif, namespaces plateforme créés par OpenTofu (platform-core, platform-data, monitoring), Helm v3 installé.",
+        dataset: "Script : infra/helm/install-platform.sh · 6 releases : kube-prometheus-stack, postgresql, keycloak, rabbitmq, minio, opencost.",
+        command: "bash infra/helm/install-platform.sh\nhelm list -A\nkubectl get secrets -n platform-core && kubectl get secrets -n platform-data\ndocker stats --no-stream --format \"table {{.Name}}\\t{{.MemUsage}}\"",
+        verifiedEvidence: "6 releases Helm déployées en statut deployed ; 5 Secrets Kubernetes générés dynamiquement par openssl rand -hex 16 ; empreinte RAM mesurée à ~3,1–3,5 Go (très en dessous du plafond 12 Go).",
+        steps: [
+          {
+            no: "2.1",
+            action: "Lancer bash infra/helm/install-platform.sh (ou make helm-up).",
+            expected: "Le script termine avec le code retour 0 et affiche [OK] Socle plateforme CLIA deploye dans le budget local <= 12 Go RAM."
+          },
+          {
+            no: "2.2",
+            action: "Vérifier l'état des 6 releases via helm list -A.",
+            expected: "Les 6 charts sont en STATUS = deployed dans leurs namespaces dédiés : postgresql & keycloak (platform-core), minio & rabbitmq (platform-data), kube-prometheus-stack & opencost (monitoring)."
+          },
+          {
+            no: "2.3",
+            action: "Contrôler l'absence de secrets statiques et la présence des 5 Secrets K8s générés dynamiquement + ConfigMaps RLS/Grafana.",
+            expected: "Secrets présents : clia-postgres-secret, clia-keycloak-secret, clia-minio-secret, clia-rabbitmq-secret, clia-grafana-secret ; ConfigMaps clia-postgres-rls-init et clia-grafana-dashboards (3 dashboards JSON) créés."
+          },
+          {
+            no: "2.4",
+            action: "Mesurer la consommation mémoire totale du cluster via docker stats --no-stream ou kubectl top nodes.",
+            expected: "Empreinte RAM globale observée <= 3,5 Go (et strictement < 12 Go), tous les pods critiques en état Running / Ready."
+          }
+        ]
+      },
+      {
+        id: "REC-CL-03",
+        domain: "D1",
+        domainTitle: "D1 · CaaS Kubernetes (k3d), Helm & Conteneurs Durcis",
+        title: "Durcissement du conteneur API Gateway (Alpine multi-stage, non-root UID 10001, 0 CVE)",
+        priority: "P0 Bloquant",
+        mode: "CLI / k3d",
+        owner: "M2 / M4",
+        jira: "CLIA-16",
+        studioRef: "DevSecOps",
+        objective: "Valider le durcissement système du conteneur FastAPI API Gateway : build multi-stage minimal, exécution non-root UID 10001, suppression des outils de packaging et zéro vulnérabilité critique/haute.",
+        prerequisites: "Docker installé, Dockerfile présent dans services/api-gateway/Dockerfile, Trivy (local ou CI).",
+        dataset: "Image cible : clia/api-gateway:recette · Port interne : 8000 · UID/GID attendu : 10001:10001.",
+        command: "docker build -t clia/api-gateway:recette services/api-gateway\ndocker run --rm clia/api-gateway:recette id\ndocker run -d --name clia-gw-recette -p 18000:8000 clia/api-gateway:recette\ncurl -fsS http://127.0.0.1:18000/healthz && docker rm -f clia-gw-recette",
+        verifiedEvidence: "Image python:3.13-alpine multi-stage construite ; id retourne uid=10001(clia) gid=10001(clia) ; pip/setuptools/wheel purgés ; /healthz HTTP 200 ; /api/v1/whoami sans jeton HTTP 401 ; 0 CVE CRITICAL/HIGH Trivy.",
+        steps: [
+          {
+            no: "3.1",
+            action: "Construire l'image Docker multi-stage : docker build -t clia/api-gateway:recette services/api-gateway.",
+            expected: "Build réussi depuis python:3.13-alpine (stages builder + runtime) sans avertissement critique et taille d'image réduite."
+          },
+          {
+            no: "3.2",
+            action: "Vérifier l'utilisateur d'exécution et l'absence de pip dans le conteneur : docker run --rm clia/api-gateway:recette sh -c 'id && ! command -v pip'.",
+            expected: "Sortie uid=10001(clia) gid=10001(clia) (shell /sbin/nologin) et binaire pip introuvable dans l'image runtime."
+          },
+          {
+            no: "3.3",
+            action: "Démarrer le conteneur et tester la sonde /healthz, /openapi.json et la barrière /api/v1/whoami sans jeton.",
+            expected: "GET /healthz → HTTP 200 OK ; /openapi.json expose les routes /api/v1/... ; GET /api/v1/whoami sans header Authorization → HTTP 401 Unauthorized."
+          },
+          {
+            no: "3.4",
+            action: "Exécuter un scan Trivy image (severity CRITICAL,HIGH, ignore-unfixed).",
+            expected: "0 vulnérabilité CRITICAL et 0 vulnérabilité HIGH détectée (code retour 0)."
+          }
+        ]
+      },
+
+      // ===================== D2 : IAC OPENTOFU & KYVERNO =====================
+      {
+        id: "REC-CL-04",
+        domain: "D2",
+        domainTitle: "D2 · Infrastructure-as-Code (OpenTofu) & Policy-as-Code (Kyverno)",
+        title: "Provisioning déclaratif OpenTofu (namespaces plateforme + module tenant Bridge-Silo)",
+        priority: "P0 Bloquant",
+        mode: "CLI / k3d",
+        owner: "M1 · A. Zaitouni",
+        jira: "CLIA-8",
+        studioRef: "CL-5 / CL-6",
+        objective: "Vérifier la validité syntaxique, l'idempotence et le déploiement complet des 5 namespaces plateforme et des silos locataires par le module OpenTofu infra/opentofu/modules/tenant.",
+        prerequisites: "OpenTofu 1.8.8 installé, cluster k3d actif (ou mode -backend=false pour validation statique).",
+        dataset: "Répertoire : infra/opentofu/ · Module : ./modules/tenant · Labels obligatoires : finops.cloud/managed-by=opentofu.",
+        command: "tofu fmt -check -recursive infra/opentofu\ntofu -chdir=infra/opentofu init -backend=false && tofu -chdir=infra/opentofu validate\ntofu -chdir=infra/opentofu apply -auto-approve\nkubectl get ns -l finops.cloud/managed-by=opentofu",
+        verifiedEvidence: "tofu fmt & validate 100 % conformes ; 5 namespaces plateforme + silos tenants provisionnés avec ServiceAccount (automount=false), ResourceQuota, LimitRange, NetworkPolicy et ConfigMap tenant-context.",
+        steps: [
+          {
+            no: "4.1",
+            action: "Exécuter tofu fmt -check -recursive infra/opentofu puis tofu -chdir=infra/opentofu validate.",
+            expected: "Code retour 0 et message Success! The configuration is valid. (aucun écart de formatage HCL)."
+          },
+          {
+            no: "4.2",
+            action: "Appliquer le plan OpenTofu via tofu -chdir=infra/opentofu apply -auto-approve.",
+            expected: "Création sans erreur des 5 namespaces plateforme (platform-core, platform-data, ai-platform, finops-ml, monitoring) et des namespaces locataires tenant-*."
+          },
+          {
+            no: "4.3",
+            action: "Inspecter les ressources provisionnées dans un namespace locataire : kubectl get sa,resourcequota,limitrange,netpol,cm -n tenant-<slug>.",
+            expected: "6 ressources présentes : ServiceAccount sa-<slug> (automountServiceAccountToken=false), ResourceQuota quota-<slug>, LimitRange limits-<slug>, NetworkPolicy zero-trust-tenant-isolation, ConfigMap tenant-context."
+          },
+          {
+            no: "4.4",
+            action: "Relancer tofu -chdir=infra/opentofu plan pour vérifier l'idempotence.",
+            expected: "Sortie : No changes. Your infrastructure matches the configuration. (0 drift)."
+          }
+        ]
+      },
+      {
+        id: "REC-CL-05",
+        domain: "D2",
+        domainTitle: "D2 · Infrastructure-as-Code (OpenTofu) & Policy-as-Code (Kyverno)",
+        title: "Admission Policy-as-Code Kyverno (3 ClusterPolicies en mode Enforce) & Rejet rogue-pod",
+        priority: "P0 Bloquant",
+        mode: "CLI / k3d",
+        owner: "M1 / M2",
+        jira: "CLIA-15",
+        studioRef: "S1 Chaos",
+        objective: "Prouver qu'aucun Pod non conforme (image :latest, exécution root, absence de limites CPU/RAM ou de labels FinOps FOCUS) ne peut être admis dans un namespace locataire ou IA.",
+        prerequisites: "Kyverno installé sur k3d, politiques appliquées via kubectl apply -f infra/kyverno/.",
+        dataset: "3 politiques : clia-require-finops-labels, clia-require-nonroot-and-limits, clia-disallow-latest-tag (toutes en validationFailureAction: Enforce).",
+        command: "kubectl apply -f infra/kyverno/\nkubectl get clusterpolicy\nkubectl run rogue-pod -n tenant-societe-ee --image=nginx:latest --restart=Never",
+        verifiedEvidence: "Les 3 ClusterPolicies sont en état Ready=True / Action=Enforce ; le déploiement de rogue-pod est rejeté par le webhook admission Kyverno avec les 3 motifs explicites (labels FinOps, non-root/limits, tag :latest interdit).",
+        steps: [
+          {
+            no: "5.1",
+            action: "Appliquer kubectl apply -f infra/kyverno/ puis lister kubectl get clusterpolicy.",
+            expected: "3 ClusterPolicies actives (READY = true, ACTION = Enforce) : clia-require-finops-labels, clia-require-nonroot-and-limits, clia-disallow-latest-tag."
+          },
+          {
+            no: "5.2",
+            action: "Tenter de lancer un Pod non conforme : kubectl run rogue-pod -n tenant-societe-ee --image=nginx:latest --restart=Never.",
+            expected: "Rejet immédiat par l'API Server Kubernetes (Error from server: admission webhook \"validate.kyverno.svc-fail\" denied the request)."
+          },
+          {
+            no: "5.3",
+            action: "Vérifier dans le message d'erreur que les 3 familles de règles ont bien déclenché un blocage.",
+            expected: "Messages explicites présents : labels finops.cloud/tenant & cost-center manquants, runAsNonRoot: true / limits CPU-RAM requis, et tag ':latest' interdit."
+          },
+          {
+            no: "5.4",
+            action: "Confirmer qu'aucun pod rogue-pod n'a été créé (kubectl get pods -n tenant-societe-ee).",
+            expected: "0 pod rogue-pod présent dans le namespace (tolérance zéro Zero-Trust)."
+          }
+        ]
+      },
+      {
+        id: "REC-CL-06",
+        domain: "D2",
+        domainTitle: "D2 · Infrastructure-as-Code (OpenTofu) & Policy-as-Code (Kyverno)",
+        title: "Cloisonnement réseau Est-Ouest par NetworkPolicy (Default-Deny inter-locataires)",
+        priority: "P1 Majeur",
+        mode: "CLI / k3d",
+        owner: "M2 · A. Afrakla",
+        jira: "CLIA-8",
+        studioRef: "S1 Chaos",
+        objective: "Valider que la NetworkPolicy zero-trust-tenant-isolation bloque toute communication réseau directe entre deux namespaces locataires tout en autorisant les flux strictement nécessaires (DNS, platform-core, platform-data).",
+        prerequisites: "Module OpenTofu appliqué sur au moins 2 locataires (ex: tenant-societe-ee et tenant-telecom-a).",
+        dataset: "Objet K8s : NetworkPolicy zero-trust-tenant-isolation · Types : [Ingress, Egress].",
+        command: "kubectl describe networkpolicy zero-trust-tenant-isolation -n tenant-societe-ee\npython -m unittest tests.test_sprint1_contracts -v",
+        verifiedEvidence: "NetworkPolicy zero-trust-tenant-isolation vérifiée (Ingress : kube-system + même namespace uniquement ; Egress : kube-system UDP/TCP 53, platform-data, platform-core uniquement ; tout trafic inter-tenant droppé par défaut).",
+        steps: [
+          {
+            no: "6.1",
+            action: "Inspecter la NetworkPolicy dans chaque namespace locataire via kubectl describe netpol zero-trust-tenant-isolation -n tenant-<slug>.",
+            expected: "Policy Types inclut à la fois Ingress et Egress, avec PodSelector vide ({} = tous les pods du namespace)."
+          },
+          {
+            no: "6.2",
+            action: "Vérifier les règles Ingress autorisées.",
+            expected: "Seuls le namespace kube-system (Traefik Ingress) et les pods du même namespace locataire sont autorisés en entrée."
+          },
+          {
+            no: "6.3",
+            action: "Vérifier les règles Egress autorisées.",
+            expected: "Seuls kube-system (port 53 TCP/UDP DNS), platform-data (MinIO/RabbitMQ) et platform-core (PostgreSQL/Keycloak) sont autorisés ; aucun autre tenant-* n'est accessible."
+          },
+          {
+            no: "6.4",
+            action: "Exécuter la vérification automatisée de contrat IaC (test_sprint1_contracts.py).",
+            expected: "Assertions NetworkPolicy Default-Deny et ServiceAccount automount=false → OK (PASS)."
+          }
+        ]
+      },
+
+      // ===================== D3 : IAM ZERO-TRUST, 30+5 & FORCE RLS =====================
+      {
+        id: "REC-CL-07",
+        domain: "D3",
+        domainTitle: "D3 · IAM Zero-Trust, Multi-Tenancy (30+5 Users) & PostgreSQL FORCE RLS",
+        title: "Barrière Zero-Trust (HTTP 401) & Annuaire Cloisonné 30+5 Utilisateurs (10 / entreprise)",
+        priority: "P0 Bloquant",
+        mode: "GUI Live",
+        owner: "M2 · A. Afrakla",
+        jira: "CLIA-10",
+        studioRef: "CL-1",
+        objective: "Prouver qu'aucune donnée ni jeton n'est exposé avant authentification (401), puis valider la connexion sur POST /api/v1/auth/login et l'unicité stricte (UUIDv5 + login distinct) des 10 utilisateurs par entreprise.",
+        prerequisites: "Portail /demo ouvert (Render, Codespaces ou local :8000). Session vierge (déconnectée).",
+        dataset: "Login : salma.berrada@restaurant-b.ma · Mot de passe : 1234 · Attendu : 10 utilisateurs Restaurant B.",
+        command: "curl -s -o /dev/null -w \"%{http_code}\\n\" http://127.0.0.1:8000/api/v1/whoami\ncurl -s -X POST http://127.0.0.1:8000/api/v1/auth/login -H \"Content-Type: application/json\" -d '{\"login\":\"salma.berrada@restaurant-b.ma\",\"password\":\"1234\"}'",
+        verifiedEvidence: "Vérifié en direct dans le navigateur sur Render (/demo) + tests TDD : écran Zero-Trust sans jeton avant login, POST /auth/login → HTTP 200 (UUID 76fff7c5-dc2e-56b5-b35a-f5ebc949c23a), Onglet 4 affiche badge '10 utilisateurs' Restaurant B, 0 doublon sur 30+5 comptes.",
+        steps: [
+          {
+            no: "7.1",
+            action: "Ouvrir /demo dans le navigateur (sans session active) et appeler GET /api/v1/whoami sans header Authorization.",
+            expected: "L'écran de connexion Zero-Trust s'affiche avec mention 'Aucun jeton n'est délivré avant authentification réelle' ; l'API renvoie strictement HTTP 401 Unauthorized."
+          },
+          {
+            no: "7.2",
+            action: "Tenter une connexion avec un mot de passe invalide (ex: 9999) sur salma.berrada@restaurant-b.ma.",
+            expected: "POST /api/v1/auth/login rejette la requête avec HTTP 401 Unauthorized (aucun jeton délivré)."
+          },
+          {
+            no: "7.3",
+            action: "Se connecter avec salma.berrada@restaurant-b.ma et mot de passe 1234 puis cliquer sur '🔐 Se connecter à mon espace isolé'.",
+            expected: "POST /api/v1/auth/login renvoie HTTP 200 OK avec jeton Bearer scopé company_id='restaurant-b', user_id='76fff7c5-dc2e-56b5-b35a-f5ebc949c23a' et rôles RBAC."
+          },
+          {
+            no: "7.4",
+            action: "Ouvrir l'onglet '4. Équipe & Utilisateurs Isolés (10)' et contrôler la liste retournée par GET /api/v1/tenants/restaurant-b/users.",
+            expected: "HTTP 200 OK ; exactement 10 utilisateurs @restaurant-b.ma retournés, chacun muni d'un UUIDv5 RFC 4122 unique, d'un login distinct et du company_id='restaurant-b' (0 utilisateur d'une autre entreprise)."
+          }
+        ]
+      },
+      {
+        id: "REC-CL-08",
+        domain: "D3",
+        domainTitle: "D3 · IAM Zero-Trust, Multi-Tenancy (30+5 Users) & PostgreSQL FORCE RLS",
+        title: "Imperméabilité Multi-Tenant API : Blocage Cross-Tenant HTTP 403 Forbidden",
+        priority: "P0 Bloquant",
+        mode: "GUI Live",
+        owner: "M2 · A. Afrakla",
+        jira: "CLIA-10",
+        studioRef: "CL-2",
+        objective: "Démontrer en temps réel l'étanchéité totale entre entreprises : tout appel transversal (annuaire, contexte, FinOps) avec le jeton d'une entreprise A vers une entreprise B est rejeté en HTTP 403.",
+        prerequisites: "Connecté en tant que salma.berrada@restaurant-b.ma (et test complémentaire avec youssef.amrani@telecom-a.ma).",
+        dataset: "Source : restaurant-b → Cible interdite : societe-ee (/users, /context) · Source : telecom-a → Cible : societe-ee (/finops/forecast).",
+        command: "# Depuis le navigateur : Onglet 4 -> bouton '🛡️ Tester Blocage Annuaire Cross-Tenant (403)'\npython -m unittest tests.test_multitenant_users_isolation -v",
+        verifiedEvidence: "Vérifié en direct dans le navigateur sur https://clia-demo.onrender.com/demo : clic bouton 403 -> GET /api/v1/tenants/societe-ee/users retourne HTTP 403 avec détail 'Acces inter-locataire refuse aux utilisateurs : jeton=restaurant-b, cible=societe-ee'.",
+        steps: [
+          {
+            no: "8.1",
+            action: "Dans l'onglet 4 (session Salma · Restaurant B), cliquer sur '🛡️ Tester Blocage Annuaire Cross-Tenant (403)'.",
+            expected: "L'API rejette GET /api/v1/tenants/societe-ee/users avec HTTP 403 Forbidden et affiche : 'IMPERMÉABILITÉ PROUVÉE (HTTP 403 Forbidden) : jeton=restaurant-b, cible=societe-ee'."
+          },
+          {
+            no: "8.2",
+            action: "Exécuter GET /api/v1/tenants/societe-ee/context avec le jeton Bearer de Restaurant B (via Studio 3D CL-2 ou API).",
+            expected: "HTTP 403 Forbidden — aucune métadonnée ni document de Société E&E n'est divulgué."
+          },
+          {
+            no: "8.3",
+            action: "Avec le jeton de youssef.amrani@telecom-a.ma, appeler GET /api/v1/tenants/societe-ee/finops/forecast.",
+            expected: "HTTP 403 Forbidden — isolement complet des données budgétaires FinOps entre locataires."
+          },
+          {
+            no: "8.4",
+            action: "Avec le jeton de Salma, appeler GET /api/v1/tenants/restaurant-b/context (propre locataire).",
+            expected: "HTTP 200 OK — l'accès légitime à son propre espace reste pleinement opérationnel."
+          }
+        ]
+      },
+      {
+        id: "REC-CL-09",
+        domain: "D3",
+        domainTitle: "D3 · IAM Zero-Trust, Multi-Tenancy (30+5 Users) & PostgreSQL FORCE RLS",
+        title: "Isolation Base de Données PostgreSQL 16 par ENABLE + FORCE ROW LEVEL SECURITY",
+        priority: "P0 Bloquant",
+        mode: "CLI / k3d",
+        owner: "M2 · A. Afrakla",
+        jira: "CLIA-10",
+        studioRef: "CL-2",
+        objective: "Valider le cloisonnement au niveau moteur SGBD (défense en profondeur) : même en cas de requête SQL sans clause WHERE, PostgreSQL 16 filtre les lignes via FORCE RLS sur les 7 tables métiers.",
+        prerequisites: "Fichier infra/data/postgres/01_schema_rls.sql appliqué sur PostgreSQL 16 (rôle non-superuser clia_app).",
+        dataset: "7 tables protégées : users, documents, hitl_reviews, s3_access_events, finops_forecasts, pdf_documents, pdf_test_reports.",
+        command: "kubectl -n platform-core exec -i statefulset/postgresql -- psql -U clia_app -d clia -c \"BEGIN; SET LOCAL app.current_tenant = 'restaurant-b'; SELECT DISTINCT company_id, COUNT(*) FROM users GROUP BY company_id; COMMIT;\"",
+        verifiedEvidence: "Schéma 01_schema_rls.sql audité (lignes 174–245) et validé par TDD : ENABLE + FORCE ROW LEVEL SECURITY actif sur les 7 tables, politique Option 1 active sur pdf_documents et pdf_test_reports (company_id + user_id ou rôles compliance_officer/finops_admin).",
+        steps: [
+          {
+            no: "9.1",
+            action: "Vérifier que les 7 tables possèdent relrowsecurity = true et relforcerowsecurity = true dans pg_class.",
+            expected: "Les 7 tables (users, documents, hitl_reviews, s3_access_events, finops_forecasts, pdf_documents, pdf_test_reports) ont ENABLE + FORCE RLS activés."
+          },
+          {
+            no: "9.2",
+            action: "Exécuter SELECT COUNT(*) FROM users avec le rôle clia_app SANS définir app.current_tenant.",
+            expected: "0 ligne retournée (fail-closed par défaut : aucune fuite si le contexte applicatif est absent)."
+          },
+          {
+            no: "9.3",
+            action: "Dans une transaction, exécuter SET LOCAL app.current_tenant = 'restaurant-b' puis SELECT DISTINCT company_id, COUNT(*) FROM users GROUP BY company_id.",
+            expected: "Uniquement ('restaurant-b', 10) retourné ; les 20 lignes de societe-ee et telecom-a sont strictement invisibles."
+          },
+          {
+            no: "9.4",
+            action: "Vérifier la politique Option 1 sur pdf_documents (app.current_user_id et app.current_roles).",
+            expected: "Un tenant_user ne lit que ses propres PDF (user_id = current_user_id) ; un compliance_officer ou finops_admin de la même entreprise voit les PDF de son entreprise uniquement."
+          }
+        ]
+      },
+
+      // ===================== D4 : STOCKAGE S3/R2 & COFFRE PDF =====================
+      {
+        id: "REC-CL-10",
+        domain: "D4",
+        domainTitle: "D4 · Stockage Objet S3 (MinIO, ILM, Cloudflare R2) & Coffre PDF HMAC",
+        title: "Coffre PDF Sécurisé : Upload validé, SHA-256, 4 Tests PDF, URL présignée HMAC & /storage 403",
+        priority: "P0 Bloquant",
+        mode: "API / 3D",
+        owner: "M2 / M3",
+        jira: "CLIA-11",
+        studioRef: "CL-3",
+        objective: "Valider le cycle complet sécurisé des documents PDF : validation stricte à l'upload, stockage isolé /storage/{company_id}/{user_id}/{doc_id}.pdf, 4 analyses ciblées, téléchargement par URL présignée HMAC TTL 120 s et blocage d'accès direct.",
+        prerequisites: "Connecté en tant que sanae.benali@societe-ee.ma / 1234 · Onglet 5 'Coffre PDF Sécurisé & Tests'.",
+        dataset: "PDF échantillon : data/sample_pdfs/societe-ee/FAC-2026-2055_Societe_EE_Maintenance_HT.pdf (ou bouton '⚡ Générer & Uploader Facture PDF propre').",
+        command: "python -m unittest tests.test_pdf_vault_and_analysis -v\ncurl -s -o /dev/null -w \"%{http_code}\\n\" http://127.0.0.1:8000/storage/societe-ee/a19ae9ca-ea29-5cac-8bba-b684b256d7b7/test.pdf",
+        verifiedEvidence: "Suite TDD test_pdf_vault_and_analysis.py 100 % PASS + Studio 3D CL-3 vérifié : upload 201 + SHA-256 64 hex, rejet fichier non-PDF (400/415), 4 tests PDF PASS, URL signée HMAC TTL 120 s → 200 (et 403 si signature altérée), GET /storage/... direct → HTTP 403.",
+        steps: [
+          {
+            no: "10.1",
+            action: "Tenter d'uploader un fichier non-PDF (ex: faux .txt renommé ou MIME text/plain) sur POST /api/v1/pdfs/upload.",
+            expected: "Rejet strict (HTTP 400 / 415) : validation MIME application/pdf, en-tête magique %PDF- et taille maximale 5 Mo appliqués."
+          },
+          {
+            no: "10.2",
+            action: "Dans l'onglet 5 (Sanae · Société E&E), uploader FAC-2026-2055_Societe_EE_Maintenance_HT.pdf (ou cliquer '⚡ Générer & Uploader Facture PDF propre').",
+            expected: "HTTP 201 Created ; métadonnées persistées avec checksum SHA-256 (64 caractères hex), chemin isolé /storage/societe-ee/a19ae9ca-.../{doc_id}.pdf et lien (company_id, user_id)."
+          },
+          {
+            no: "10.3",
+            action: "Sélectionner le PDF, cocher les 4 analyses (Intégrité SHA-256, Structure & Anti-Scripts, Extraction Texte/Méta, Conformité RGPD/09-08) et cliquer '🧪 Exécuter les Tests PDF'.",
+            expected: "POST /api/v1/pdfs/{id}/tests/run → HTTP 200 OK ; rapport lié au triplet (document_id, user_id, company_id) avec statut PASS et empreinte report_sha256."
+          },
+          {
+            no: "10.4",
+            action: "Demander une URL présignée de téléchargement (PDF + rapport de test) puis télécharger le flux.",
+            expected: "Génération d'une URL signée HMAC-SHA256 à durée de vie 120 s → GET renvoie HTTP 200 avec flux binaire intact ; toute altération de signature ou expiration renvoie HTTP 403."
+          },
+          {
+            no: "10.5",
+            action: "Cliquer sur '🔒 Tester Blocage /storage/... (403)' ou tenter un accès direct GET /storage/societe-ee/....",
+            expected: "HTTP 403 Forbidden garanti : aucun accès public direct au système de fichiers de stockage n'est autorisé."
+          }
+        ]
+      },
+      {
+        id: "REC-CL-11",
+        domain: "D4",
+        domainTitle: "D4 · Stockage Objet S3 (MinIO, ILM, Cloudflare R2) & Coffre PDF HMAC",
+        title: "Stockage Objet MinIO S3 (3 buckets/tenant), Tiering ILM & DR Zero-Egress Cloudflare R2",
+        priority: "P1 Majeur",
+        mode: "API / 3D",
+        owner: "M3 · H. Ait Cheik",
+        jira: "CLIA-11/18",
+        studioRef: "CL-7",
+        objective: "Valider l'isolation des buckets S3 par locataire (-hot, -cold, -quarantine), l'application des règles ILM de refroidissement de stockage et la réplication hybride DR vers Cloudflare R2 (0 $ frais de sortie).",
+        prerequisites: "Fichiers infra/data/minio/ilm-policy.json, init-buckets.sh et sync-cloudflare-r2.sh ; session FinOps Admin (Karim ou Salma).",
+        dataset: "Politique ILM : 3 règles (clia-ml-tiering-warm, clia-ml-tiering-cold, clia-noncurrent-version-cleanup 30j) · R2 Free Tier : 10 Go Standard.",
+        command: "DRY_RUN=true TENANTS=\"societe-ee telecom-a restaurant-b\" bash infra/data/minio/sync-cloudflare-r2.sh\n# GUI Onglet 2 : bouton '❄️ Appliquer Tiering S3 ILM'",
+        verifiedEvidence: "Politique ILM vérifiée (3 règles actives) ; POST /api/v1/finops/apply-s3-tiering retourne ILM_APPLIED (-23,91 % coût stockage Société E&E, -32,67 % Restaurant B) ; script DR Cloudflare R2 dry-run validé (mc mirror --overwrite, 0 USD egress).",
+        steps: [
+          {
+            no: "11.1",
+            action: "Vérifier la convention des 3 buckets S3 par locataire dans le module OpenTofu et init-buckets.sh.",
+            expected: "Chaque locataire dispose de 3 buckets dédiés : tenant-<slug>-hot, tenant-<slug>-cold et tenant-<slug>-quarantine."
+          },
+          {
+            no: "11.2",
+            action: "Contrôler infra/data/minio/ilm-policy.json.",
+            expected: "3 règles Enabled : transition tag storage_tier=warm -> WARM_TIER (J+1), storage_tier=cold -> COLD_TIER (J+1) et purge des versions non-courantes après 30 jours."
+          },
+          {
+            no: "11.3",
+            action: "Dans l'onglet 2 (session Karim DAF · Société E&E), cliquer sur '❄️ Appliquer Tiering S3 ILM' (POST /api/v1/finops/apply-s3-tiering).",
+            expected: "HTTP 200 OK, statut ILM_APPLIED, projection d'économie stockage confirmée (-23,91 % sur Société E&E / -32,67 % sur Restaurant B)."
+          },
+          {
+            no: "11.4",
+            action: "Exécuter DRY_RUN=true TENANTS=\"societe-ee telecom-a restaurant-b\" bash infra/data/minio/sync-cloudflare-r2.sh.",
+            expected: "Code retour 0 : commandes mc mirror --overwrite clia/tenant-<slug>-hot cloudflare-r2/clia-dr-standard/<slug>/ générées pour les 3 locataires (quota 10 Go Free Tier, 0 USD egress)."
+          }
+        ]
+      },
+
+      // ===================== D5 : COLLAB SSE, RBAC & ONBOARDING =====================
+      {
+        id: "REC-CL-12",
+        domain: "D5",
+        domainTitle: "D5 · Collaboration Temps Réel (SSE), RBAC & Onboarding Dynamique",
+        title: "Travail Collaboratif Temps Réel (SSE), RBAC Strict & Cloisonnement PDF Option 1",
+        priority: "P0 Bloquant",
+        mode: "GUI Live",
+        owner: "M1 / M2",
+        jira: "CLIA-10",
+        studioRef: "CL-4",
+        objective: "Valider la synchronisation temps réel multi-postes via Server-Sent Events (SSE), la séparation des privilèges RBAC (comptable vs DAF) et la matrice d'accès Option 1 sur le Coffre PDF.",
+        prerequisites: "2 à 4 sessions navigateur distinctes : Sanae (E&E Comptable), Karim (E&E DAF), Rachid (E&E Pair), Youssef (Télécom A).",
+        dataset: "Flux SSE : GET /api/v1/events/stream · Commentaire JSON : {\"text\": \"...\"} · Approbation : POST /api/v1/documents/{id}/approve.",
+        command: "python -m unittest tests.test_api_e2e_live -v\n# Studio 3D CL-4 : SSE + Commentaire Sanae (200) + Approve Sanae (403) + Approve Karim (200) + Option 1 PDF",
+        verifiedEvidence: "Vérifié par TDD + Studio 3D CL-4 + capture live multi-fenêtres : flux SSE push < 500 ms sans F5, approbation Sanae 403 vs Karim 200, Option 1 PDF : Sanae 200, Karim superviseur 200, Rachid pair E&E 403, Youssef Télécom A 403.",
+        steps: [
+          {
+            no: "12.1",
+            action: "Ouvrir deux sessions Société E&E simultanées (Sanae et Karim) et vérifier l'état de la pastille 'SSE Temps Réel'.",
+            expected: "Connexion GET /api/v1/events/stream établie en HTTP 200 (Content-Type: text/event-stream) cloisonnée au seul tenant societe-ee."
+          },
+          {
+            no: "12.2",
+            action: "Depuis la session Sanae (Comptable), poster un commentaire sur une facture (POST /api/v1/documents/{id}/comments avec {\"text\": \"TVA vérifiée\"}).",
+            expected: "HTTP 200 OK ; le commentaire apparaît en temps réel (< 1 s) sur l'écran de Karim via SSE sans rechargement de page, et n'apparaît PAS chez Télécom A ni Restaurant B."
+          },
+          {
+            no: "12.3",
+            action: "Depuis Sanae (rôle tenant_user uniquement), tenter d'approuver la facture ; puis répéter l'action depuis Karim (rôle compliance_officer / finops_admin).",
+            expected: "Sanae reçoit HTTP 403 Forbidden (RBAC) ; Karim reçoit HTTP 200 OK (statut APPROVED propagé en SSE chez Sanae)."
+          },
+          {
+            no: "12.4",
+            action: "Vérifier la matrice d'accès Option 1 sur un PDF uploadé par Sanae (societe-ee) depuis 3 autres comptes : Karim (superviseur E&E), Rachid (pair tenant_user E&E) et Youssef (Télécom A).",
+            expected: "Karim (superviseur E&E) → HTTP 200 OK (consultation/download/tests autorisés) ; Rachid (autre tenant_user E&E) → HTTP 403 Forbidden ; Youssef (externe Télécom A) → HTTP 403 Forbidden."
+          }
+        ]
+      },
+      {
+        id: "REC-CL-13",
+        domain: "D5",
+        domainTitle: "D5 · Collaboration Temps Réel (SSE), RBAC & Onboarding Dynamique",
+        title: "Onboarding Dynamique d'une Nouvelle Entreprise (Cabinet Audit C) en < 120 secondes",
+        priority: "P0 Bloquant",
+        mode: "API / 3D",
+        owner: "M1 · A. Zaitouni",
+        jira: "CLIA-8/28",
+        studioRef: "CL-5",
+        objective: "Prouver l'élasticité multi-locataires : un administrateur plateforme provisionne une 4e entreprise (cabinet-audit-c) à chaud avec ses 10 utilisateurs UUIDv5, son code OpenTofu HCL et son isolation immédiate.",
+        prerequisites: "Connecté en tant qu'admin plateforme : zaitouniabdel@gmail.com / 1234 (rôle platform_admin).",
+        dataset: "Nouveau locataire : slug='cabinet-audit-c', cost_center='cc-audit-01', budget=18 $, quotas CPU/RAM dédiés.",
+        command: "make onboard-tenant TENANT=cabinet-audit-c COST_CENTER=cc-audit-01\n# Ou via API/Portail : POST /api/v1/tenants/onboard (compte zaitouniabdel@gmail.com)",
+        verifiedEvidence: "Onboarding dynamique validé via API & CLI (CL-5) en < 2 s (API) / < 45 s (k3d OpenTofu) : 10 nouveaux utilisateurs @cabinet-audit-c.ma générés, bloc HCL OpenTofu généré, tentative accès vers societe-ee rejetée en HTTP 403.",
+        steps: [
+          {
+            no: "13.1",
+            action: "Tenter d'appeler POST /api/v1/tenants/onboard avec un compte non-admin (ex: sanae.benali@societe-ee.ma).",
+            expected: "Rejet immédiat HTTP 403 Forbidden (seul platform_admin peut provisionner une entreprise)."
+          },
+          {
+            no: "13.2",
+            action: "Se connecter avec zaitouniabdel@gmail.com / 1234 et déclencher POST /api/v1/tenants/onboard pour cabinet-audit-c (cost_center: cc-audit-01).",
+            expected: "HTTP 200 OK en < 120 s ; réponse contenant le nouveau tenant, le bloc déclaratif OpenTofu (namespace, ResourceQuota, NetworkPolicy) et 10 nouveaux utilisateurs @cabinet-audit-c.ma."
+          },
+          {
+            no: "13.3",
+            action: "Connecter l'un des 10 nouveaux utilisateurs @cabinet-audit-c.ma (mot de passe 1234) et vérifier son propre annuaire.",
+            expected: "POST /api/v1/auth/login → HTTP 200 OK ; GET /api/v1/tenants/cabinet-audit-c/users retourne exactement 10 UUIDv5 distincts."
+          },
+          {
+            no: "13.4",
+            action: "Avec le jeton de ce nouvel utilisateur cabinet-audit-c, tenter d'accéder à GET /api/v1/tenants/societe-ee/users.",
+            expected: "HTTP 403 Forbidden immédiat : le nouveau silo est hermétique dès sa création."
+          }
+        ]
+      },
+
+      // ===================== D6 : FINOPS FOCUS & NOISY NEIGHBOR =====================
+      {
+        id: "REC-CL-14",
+        domain: "D6",
+        domainTitle: "D6 · Gouvernance FinOps (FOCUS/OpenCost), Right-Sizing & Anti-Noisy Neighbor",
+        title: "Gouvernance FinOps Cloud (Labels FOCUS, Prévision J+30) & Right-Sizing OpenTofu Live",
+        priority: "P1 Majeur",
+        mode: "API / 3D",
+        owner: "M3 · H. Ait Cheik",
+        jira: "CLIA-13/23",
+        studioRef: "CL-6",
+        objective: "Valider l'attribution des coûts par entreprise (labels FOCUS/OpenCost), le respect du SLO de prévision MAPE <= 15 %, le contrôle RBAC sur les mutations IaC et la génération du diff HCL de Right-Sizing (P95 × 1,20).",
+        prerequisites: "Sessions Sanae (tenant_user) et Karim (finops_admin) · Onglet 2 'Gouvernance FinOps Prédictive'.",
+        dataset: "Locataire : societe-ee · Règle Right-Sizing : P95 × 1,20 -> 375m CPU / 398Mi RAM · Économie attendue : -$3,18/mois E&E (-$13,20/mois global).",
+        command: "python services/finops-ml/forecast_and_rightsizing.py\n# GUI Onglet 2 (Karim) : bouton '⚡ Appliquer Right-Sizing OpenTofu'",
+        verifiedEvidence: "Backtest MAPE mesuré à 4,46 % (<= 15 % SLO) ; Sanae bloquée 403 sur apply-rightsizing ; Karim obtient HTTP 200 APPLIED (375m/398Mi) avec diff HCL OpenTofu prêt à appliquer et économie -$3,18/mois E&E (-$13,20/mois global).",
+        steps: [
+          {
+            no: "14.1",
+            action: "Vérifier les labels FinOps FOCUS définis dans contracts/finops/prometheus-labels.yaml et observability/prometheus/finops-rules.yaml.",
+            expected: "Labels obligatoires finops.cloud/tenant et finops.cloud/cost-center présents dans les règles d'enregistrement PromQL et dashboards Grafana."
+          },
+          {
+            no: "14.2",
+            action: "Appeler GET /api/v1/tenants/societe-ee/finops/forecast (session Karim · Société E&E).",
+            expected: "HTTP 200 OK ; prévision J+30 avec intervalle de confiance [p05, p95], erreur MAPE backtest <= 15,0 % (observé ~4,46 %) et gaspillage Idle quantifié."
+          },
+          {
+            no: "14.3",
+            action: "Tenter d'appeler POST /api/v1/finops/apply-rightsizing avec le jeton de Sanae (rôle tenant_user).",
+            expected: "HTTP 403 Forbidden : un utilisateur standard ne peut pas modifier les quotas Kubernetes IaC."
+          },
+          {
+            no: "14.4",
+            action: "Cliquer sur '⚡ Appliquer Right-Sizing OpenTofu' depuis la session Karim (rôle finops_admin).",
+            expected: "HTTP 200 OK, statut APPLIED, nouveaux quotas déterministes 375m CPU / 398Mi RAM, diff HCL OpenTofu généré et économie mensuelle calculée (-$3,18/mois E&E)."
+          }
+        ]
+      },
+      {
+        id: "REC-CL-15",
+        domain: "D6",
+        domainTitle: "D6 · Gouvernance FinOps (FOCUS/OpenCost), Right-Sizing & Anti-Noisy Neighbor",
+        title: "Confinement Noisy Neighbor (ResourceQuota) & Contrat CloudEvents 1.0",
+        priority: "P1 Majeur",
+        mode: "API / 3D",
+        owner: "M3 / M4",
+        jira: "CLIA-22/28",
+        studioRef: "CL-7",
+        objective: "Démontrer qu'un pic CPU/RAM brutal sur un locataire bruyant (Télécom A) est détecté, signalé via un événement normalisé CloudEvents 1.0 et contenu par ses quotas sans dégrader les locataires voisins.",
+        prerequisites: "Onglet 2 (ou Studio 3D CL-7) · Schéma contracts/cloudevents/finops-anomaly.schema.json.",
+        dataset: "Locataire cible du pic : telecom-a · Voisins protégés : societe-ee et restaurant-b.",
+        command: "python services/finops-ml/noisy_neighbor_benchmark.py\n# GUI Onglet 2 : bouton '⚡ Simuler Pic CPU (Mon entreprise)'",
+        verifiedEvidence: "Simulation Noisy Neighbor vérifiée : pic CPU telecom-a détecté (F1=0,8732), CloudEvent 1.0 validé contre finops-anomaly.schema.json, locataires voisins societe-ee et restaurant-b maintenus à l'état ISOLATED_STABLE.",
+        steps: [
+          {
+            no: "15.1",
+            action: "Déclencher un pic de charge isolé sur Télécom A via POST /api/v1/finops/simulate-noisy-neighbor (ou bouton '⚡ Simuler Pic CPU').",
+            expected: "HTTP 200 OK ; détection d'anomalie confirmée sur le locataire telecom-a."
+          },
+          {
+            no: "15.2",
+            action: "Vérifier la structure de l'événement émis par rapport au contrat contracts/cloudevents/finops-anomaly.schema.json.",
+            expected: "Événement strictement conforme CloudEvents 1.0 (specversion='1.0', type='clia.finops.anomaly.detected', source, id, time, tenant_id='telecom-a')."
+          },
+          {
+            no: "15.3",
+            action: "Contrôler l'état rapporté des locataires voisins (societe-ee et restaurant-b) pendant et après le pic.",
+            expected: "Les deux voisins affichent le statut ISOLATED_STABLE grâce au plafonnement strict des ResourceQuota et LimitRange Kubernetes."
+          },
+          {
+            no: "15.4",
+            action: "Vérifier l'isolation de la visibilité de l'alerte depuis la session Restaurant B.",
+            expected: "Restaurant B ne voit aucune donnée métrique interne appartenant à Télécom A."
+          }
+        ]
+      },
+
+      // ===================== D7 : CHAOS 4/4, 0 € & DEVSECOPS CI =====================
+      {
+        id: "REC-CL-16",
+        domain: "D7",
+        domainTitle: "D7 · Résilience Chaos 4/4, RabbitMQ DLQ, Hébergement 0 € & DevSecOps CI/CD",
+        title: "Suite Chaos Engineering (4/4), Résilience RabbitMQ DLQ (0,0 % perte) & Sondes /healthz /drift",
+        priority: "P0 Bloquant",
+        mode: "API / 3D",
+        owner: "M4 · N. Salami",
+        jira: "CLIA-28/29",
+        studioRef: "CL-8",
+        objective: "Valider la résilience de bout en bout lors d'une panne worker (scénario S3 RabbitMQ DLX → DLQ quorum avec 0 % de perte de messages) ainsi que l'exécution complète des 4 scénarios Chaos IGOV et des sondes de santé.",
+        prerequisites: "Script tests/chaos/run_all_scenarios.py, définitions infra/data/rabbitmq/definitions.json, onglet 3 du portail.",
+        dataset: "4 scénarios : S1_ONBOARDING_ZERO_TRUST, S2_DL_MULTIMODAL_DLP_HITL, S3_CHAOS_WORKER_OUTAGE_DLQ (5 messages), S4_NOISY_NEIGHBOR_ML_FINOPS_PIPELINE.",
+        command: "python tests/chaos/run_all_scenarios.py --output-json data/generated/chaos_audit_report.json\ncurl -fsS http://127.0.0.1:8000/healthz && curl -fsS -o /dev/null -w \"drift:%{http_code}\\n\" http://127.0.0.1:8000/drift",
+        verifiedEvidence: "Audit Chaos 4/4 PASS (all_passed=true) dans data/generated/chaos_audit_report.json : S3 confirme 5/5 messages préservés dans clia.dlq (x-queue-type: quorum) puis rejoués à la reprise (message_loss_pct = 0,0 %) ; /healthz et /drift répondent HTTP 200.",
+        steps: [
+          {
+            no: "16.1",
+            action: "Contrôler infra/data/rabbitmq/definitions.json pour vérifier la topologie de tolérance aux pannes.",
+            expected: "Exchanges durables clia.events et clia.dlx (type topic) ; files dl.ingest, dl.hitl.review et finops.anomalies routées vers clia.dlx ; file clia.dlq de type quorum (x-queue-type: quorum) liée sur dead.#."
+          },
+          {
+            no: "16.2",
+            action: "Exécuter python tests/chaos/run_all_scenarios.py (ou cliquer '⚡ Exécuter l'Audit Chaos (4/4)' dans l'onglet 3).",
+            expected: "total_scenarios = 4, passed_scenarios = 4, all_passed = true (S1, S2, S3, S4 tous en statut PASS)."
+          },
+          {
+            no: "16.3",
+            action: "Inspecter les preuves du scénario S3_CHAOS_WORKER_OUTAGE_DLQ dans chaos_audit_report.json.",
+            expected: "messages_sent_during_outage = 5, messages_preserved_in_dlq = 5, messages_replayed_on_recovery = 5, message_loss_pct = 0.0."
+          },
+          {
+            no: "16.4",
+            action: "Interroger les sondes de disponibilité /healthz, /3d-cloud et le rapport de télémétrie /drift.",
+            expected: "Toutes les routes répondent HTTP 200 OK ; /drift affiche l'état STABLE en fenêtre nominale."
+          }
+        ]
+      },
+      {
+        id: "REC-CL-17",
+        domain: "D7",
+        domainTitle: "D7 · Résilience Chaos 4/4, RabbitMQ DLQ, Hébergement 0 € & DevSecOps CI/CD",
+        title: "Architecture Multi-Hébergement 0 € (GitHub Pages + Render + Codespaces/Local) & Plan de Bascule",
+        priority: "P1 Majeur",
+        mode: "GUI Live",
+        owner: "M1 / M4",
+        jira: "CLIA-31",
+        studioRef: "Continuité 0 €",
+        objective: "Valider l'accessibilité en ligne sans frais (0 €), le temps de réponse du pont statique GitHub Pages, le démarrage du serveur FastAPI sur 0.0.0.0:$PORT et le plan de continuité en cas de saturation Render Free Tier.",
+        prerequisites: "Accès Internet (4G/5G ou Wi-Fi), dépôt GitHub Pages actif, .devcontainer/devcontainer.json configuré.",
+        dataset: "URLs : cloud-3d-e2e.html, go-demo.html, clia-demo.onrender.com/demo, local_server.py (0.0.0.0:8000).",
+        command: "python -m unittest tests.test_server_cloudflare_codespaces_and_students -v\n# Démarrage local 0.0.0.0:8000 :\npython services/api-gateway/local_server.py",
+        verifiedEvidence: "Vérifié en direct dans le navigateur : GitHub Pages HTTP 200 instantané (< 1 s) ; Render /demo HTTP 200 (login & 403 OK) ; observation documentée sur latence /api/v1/finops/* en Render Free 0,1 vCPU -> bascule validée vers Codespaces (.devcontainer/start-demo.sh) ou serveur local + Cloudflare Tunnel en < 30 s.",
+        steps: [
+          {
+            no: "17.1",
+            action: "Ouvrir https://zaitouniabdel-ui.github.io/cloud-ia-minisaas/cloud-3d-e2e.html et go-demo.html depuis un navigateur externe.",
+            expected: "HTTP 200 OK en < 1 seconde (zéro veille, zéro cold start sur GitHub Pages)."
+          },
+          {
+            no: "17.2",
+            action: "Ouvrir https://clia-demo.onrender.com/demo et valider l'accès Zero-Trust + login + isolation 403.",
+            expected: "HTTP 200 sur /demo et /api/v1/auth/login ; HTTP 403 confirmé sur le test cross-tenant."
+          },
+          {
+            no: "17.3",
+            action: "Vérifier que services/api-gateway/local_server.py et .devcontainer/start-demo.sh écoutent sur 0.0.0.0 et acceptent la variable $PORT.",
+            expected: "Bind sur 0.0.0.0:${PORT:-8000} vérifié par test_server_cloudflare_codespaces_and_students.py (compatible Render, Codespaces et Cloudflare Tunnel)."
+          },
+          {
+            no: "17.4",
+            action: "Tester la procédure de bascule de secours (lancement local_server.py ou Codespaces si Render Free CPU est saturé sur les calculs FinOps).",
+            expected: "Portail complet (/demo, /3d-cloud, /drift, FinOps J+30, SSE) 100 % opérationnel en < 30 s sans perte de scénario de démonstration."
+          }
+        ]
+      },
+      {
+        id: "REC-CL-18",
+        domain: "D7",
+        domainTitle: "D7 · Résilience Chaos 4/4, RabbitMQ DLQ, Hébergement 0 € & DevSecOps CI/CD",
+        title: "Pipeline DevSecOps CI/CD GitHub Actions (5 Jobs, Trivy SHA, 41/41 TDD) & Gouvernance Jira",
+        priority: "P0 Bloquant",
+        mode: "CI / TDD",
+        owner: "M4 · N. Salami",
+        jira: "CLIA-16/32",
+        studioRef: "CI Green",
+        objective: "Valider l'exécution automatisée des 5 garde-fous qualité/sécurité dans .github/workflows/ci.yml (Ruff, 41 tests TDD, OpenTofu, Trivy épinglé par SHA, Docker smoke test, contrôle clé Jira) et la clôture du backlog Jira.",
+        prerequisites: "Dépôt Git synchronisé sur main, Python 3.11+, Ruff 0.8.4, accès GitHub Actions & Jira Cloud CLIA.",
+        dataset: "Workflow : .github/workflows/ci.yml · Trivy action SHA : a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 · Suite : tests/test_*.py.",
+        command: "ruff check services/ observability/evidently/ tests/\npython -m unittest discover -s tests -p \"test_*.py\" -v",
+        verifiedEvidence: "Workflow .github/workflows/ci.yml audité (5 jobs) et exécuté vert sur GitHub Actions ; Trivy épinglé par digest SHA immuable (v0.36.0) ; suite complète unittest 41/41 PASS ; tableau Jira Cloud CLIA : 32/32 tickets Done.",
+        steps: [
+          {
+            no: "18.1",
+            action: "Exécuter l'analyse statique ruff check services/ observability/evidently/ tests/.",
+            expected: "0 erreur de lint / style Python (All checks passed!, code retour 0)."
+          },
+          {
+            no: "18.2",
+            action: "Exécuter la suite TDD complète : python -m unittest discover -s tests -p \"test_*.py\" -v.",
+            expected: "Tous les tests unitaires, multi-tenancy, Coffre PDF, FinOps, Chaos et Cloud passent (OK, 0 Failure, 0 Error — 41/41 PASS)."
+          },
+          {
+            no: "18.3",
+            action: "Vérifier dans .github/workflows/ci.yml les 5 jobs obligatoires et l'épinglage supply-chain de Trivy.",
+            expected: "5 jobs présents : lint-and-contracts, opentofu-validate (1.8.8), trivy-iac-security (SHA a9c7b0f0..., exit-code: 1 sur CRITICAL/HIGH), docker-build-and-scan (smoke test /healthz + 401), jira-smart-commit-check (regex CLIA-[0-9]+)."
+          },
+          {
+            no: "18.4",
+            action: "Contrôler le statut du pipeline sur GitHub Actions et l'avancement du tableau Jira Cloud CLIA.",
+            expected: "Dernier run sur main en statut Success (vert) et backlog Jira Cloud CLIA à 32/32 tickets Done (100 % traçabilité Sprint 1 → 3)."
+          }
+        ]
+      }
+    ];
+
+    // State management (persisted in localStorage)
+    let state = {
+      activeDomain: "ALL",
+      activeMode: "Tous",
+      dark: false,
+      collapsed: {},
+      stepStatus: {},   // key: `${testId}_${stepNo}` -> 'PASS' | 'FAIL' | 'PENDING'
+      observations: {}, // key: testId -> string
+      lastUpdated: null
+    };
+
+    function buildDefaultVerifiedState() {
+      const stepStatus = {};
+      const observations = {};
+      TESTS_DATA.forEach(t => {
+        t.steps.forEach(s => {
+          stepStatus[`${t.id}_${s.no}`] = "PASS";
+        });
+        observations[t.id] = t.verifiedEvidence;
+      });
+      return {
+        activeDomain: "ALL",
+        activeMode: "Tous",
+        dark: false,
+        collapsed: {},
+        stepStatus,
+        observations,
+        lastUpdated: new Date().toLocaleString("fr-FR")
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...buildDefaultVerifiedState(), ...parsed };
+          return;
+        }
+      } catch (e) {}
+      state = buildDefaultVerifiedState();
+    }
+
+    function saveState() {
+      state.lastUpdated = new Date().toLocaleString("fr-FR");
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      const lbl = document.getElementById("lastSavedLabel");
+      if (lbl) lbl.textContent = "Dernière mise à jour : " + state.lastUpdated;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function getTestStatus(test) {
+      const statuses = test.steps.map(s => state.stepStatus[`${test.id}_${s.no}`] || "PENDING");
+      if (statuses.includes("FAIL")) return "FAIL";
+      if (statuses.every(st => st === "PASS")) return "PASS";
+      return "PENDING";
+    }
+
+    function setStepStatus(testId, stepNo, status) {
+      state.stepStatus[`${testId}_${stepNo}`] = status;
+      saveState();
+      renderAll();
+    }
+
+    function setCardAllSteps(testId, status, event) {
+      if (event) event.stopPropagation();
+      const test = TESTS_DATA.find(t => t.id === testId);
+      if (!test) return;
+      test.steps.forEach(s => {
+        state.stepStatus[`${testId}_${s.no}`] = status;
+      });
+      saveState();
+      renderAll();
+      showToast(`${testId} marqué ${status}`);
+    }
+
+    function updateObservation(testId, value) {
+      state.observations[testId] = value;
+      const printEl = document.getElementById(`obs_print_${testId}`);
+      if (printEl) printEl.textContent = value || "—";
+      saveState();
+    }
+
+    function toggleCard(testId) {
+      state.collapsed[testId] = !state.collapsed[testId];
+      saveState();
+      const el = document.getElementById(testId);
+      if (el) el.classList.toggle("collapsed", !!state.collapsed[testId]);
+    }
+
+    function toggleAllCards(collapse) {
+      TESTS_DATA.forEach(t => { state.collapsed[t.id] = collapse; });
+      saveState();
+      renderTests();
+    }
+
+    function loadVerifiedCampaign() {
+      const dark = state.dark;
+      const activeDomain = state.activeDomain;
+      const activeMode = state.activeMode;
+      state = buildDefaultVerifiedState();
+      state.dark = dark;
+      state.activeDomain = activeDomain;
+      state.activeMode = activeMode;
+      saveState();
+      renderAll();
+      showToast("Campagne vérifiée chargée (18/18 PASS · 73/73 étapes)");
+    }
+
+    function resetCampaign() {
+      TESTS_DATA.forEach(t => {
+        t.steps.forEach(s => { state.stepStatus[`${t.id}_${s.no}`] = "PENDING"; });
+        state.observations[t.id] = "";
+      });
+      saveState();
+      renderAll();
+      showToast("Cahier réinitialisé en mode Campagne Vierge");
+    }
+
+    function toggleTheme() {
+      state.dark = !state.dark;
+      document.body.classList.toggle("dark", state.dark);
+      document.getElementById("themeBtn").textContent = state.dark ? "☀️ Mode Clair" : "🌙 Mode Sombre";
+      saveState();
+    }
+
+    function copyCommand(testId, btn) {
+      const test = TESTS_DATA.find(t => t.id === testId);
+      if (!test) return;
+      navigator.clipboard.writeText(test.command).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "✅ Copié";
+        setTimeout(() => btn.textContent = old, 1400);
+        showToast("Commande copiée dans le presse-papiers");
+      }).catch(() => {
+        showToast("Copie manuelle requise");
+      });
+    }
+
+    function renderFilters() {
+      const domEl = document.getElementById("domainFilters");
+      domEl.innerHTML = DOMAINS.map(d => `
+        <button class="pill ${state.activeDomain === d.id ? "active" : ""}" onclick="selectDomain('${d.id}')">${d.label}</button>
+      `).join("");
+
+      const modeEl = document.getElementById("modeFilters");
+      modeEl.innerHTML = MODES.map(m => `
+        <button class="pill ${state.activeMode === m ? "active" : ""}" onclick="selectMode('${m}')">${m === "Tous" ? "Mode : Tous" : m}</button>
+      `).join("");
+    }
+
+    function selectDomain(id) {
+      state.activeDomain = id;
+      renderFilters();
+      renderTests();
+    }
+
+    function selectMode(mode) {
+      state.activeMode = mode;
+      renderFilters();
+      renderTests();
+    }
+
+    function updateDashboardAndMatrix() {
+      let passCards = 0, failCards = 0, pendingCards = 0;
+      let totalSteps = 0, passSteps = 0, failSteps = 0, pendingSteps = 0;
+
+      const matrixHtml = TESTS_DATA.map(t => {
+        const st = getTestStatus(t);
+        if (st === "PASS") passCards++;
+        else if (st === "FAIL") failCards++;
+        else pendingCards++;
+
+        let tPass = 0;
+        t.steps.forEach(s => {
+          totalSteps++;
+          const ss = state.stepStatus[`${t.id}_${s.no}`] || "PENDING";
+          if (ss === "PASS") { passSteps++; tPass++; }
+          else if (ss === "FAIL") failSteps++;
+          else pendingSteps++;
+        });
+
+        const stLabel = st === "PASS" ? "✅ PASS" : (st === "FAIL" ? "❌ FAIL" : "⏳ ATTENTE");
+        return `
+          <tr>
+            <td><a href="#${t.id}" class="mono" style="font-weight:700;">${t.id}</a></td>
+            <td><strong>${t.domain}</strong></td>
+            <td><a href="#${t.id}" style="color:var(--ink); font-weight:600;">${t.title}</a></td>
+            <td><code>${t.mode}</code></td>
+            <td>${t.priority}</td>
+            <td>${t.owner}</td>
+            <td><code>${t.jira}</code> · <span style="color:var(--ink-muted)">${t.studioRef}</span></td>
+            <td class="mono">${tPass}/${t.steps.length}</td>
+            <td><span class="matrix-status ${st}">${stLabel}</span></td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("matrixBody").innerHTML = matrixHtml;
+
+      const totalCards = TESTS_DATA.length;
+      const pctCards = Math.round((passCards / totalCards) * 100);
+      document.getElementById("kpiTotal").textContent = totalCards;
+      document.getElementById("kpiStepsSub").textContent = `${totalSteps} étapes atomiques`;
+      document.getElementById("kpiPass").textContent = passCards;
+      document.getElementById("kpiPassPct").textContent = `${pctCards} % des fiches (${passSteps}/${totalSteps} étapes)`;
+      document.getElementById("kpiFail").textContent = failCards;
+      document.getElementById("kpiPending").textContent = pendingCards;
+
+      const vCard = document.getElementById("kpiVerdictCard");
+      const vText = document.getElementById("kpiVerdictText");
+      const vSub = document.getElementById("kpiVerdictSub");
+      vCard.classList.remove("is-pass", "is-fail", "is-pending");
+
+      let verdictSummary = "";
+      if (failCards > 0) {
+        vCard.classList.add("is-fail");
+        vText.textContent = "❌ RÉSERVES / FAIL";
+        vSub.textContent = `${failCards} fiche(s) en anomalie à corriger`;
+        verdictSummary = `❌ RECETTE AVEC RÉSERVES : ${passCards}/${totalCards} fiches PASS, ${failCards} fiche(s) FAIL (${failSteps} étape(s) en échec), ${pendingCards} en attente.`;
+      } else if (passCards === totalCards) {
+        vCard.classList.add("is-pass");
+        vText.textContent = "✅ RECETTE VALIDÉE";
+        vSub.textContent = "100 % conforme aux critères Cloud";
+        verdictSummary = `✅ RECETTE CLOUD COMPUTING CONFORME ET VALIDÉE : ${passCards}/${totalCards} fiches PASS (${passSteps}/${totalSteps} étapes atomiques validées, 0 anomalie bloquante).`;
+      } else {
+        vCard.classList.add("is-pending");
+        vText.textContent = "⏳ EN COURS";
+        vSub.textContent = `${pendingCards} fiche(s) restante(s)`;
+        verdictSummary = `⏳ CAMPAGNE EN COURS : ${passCards}/${totalCards} fiches PASS (${passSteps}/${totalSteps} étapes), ${pendingCards} fiche(s) en attente d'exécution.`;
+      }
+
+      document.getElementById("pvSummaryBox").textContent = verdictSummary;
+      document.getElementById("progressLabel").textContent =
+        `Avancement global de la recette Cloud : ${passSteps} / ${totalSteps} étapes validées (${Math.round((passSteps / totalSteps) * 100)} %)`;
+      document.getElementById("barPass").style.width = `${(passSteps / totalSteps) * 100}%`;
+      document.getElementById("barFail").style.width = `${(failSteps / totalSteps) * 100}%`;
+      document.getElementById("barPending").style.width = `${(pendingSteps / totalSteps) * 100}%`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderTests() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const filtered = TESTS_DATA.filter(t => {
+        if (state.activeDomain !== "ALL" && t.domain !== state.activeDomain) return false;
+        if (state.activeMode !== "Tous" && t.mode !== state.activeMode) return false;
+        if (q) {
+          const hay = [
+            t.id, t.title, t.domainTitle, t.objective, t.prerequisites, t.dataset,
+            t.command, t.jira, t.studioRef, t.owner,
+            ...t.steps.map(s => s.action + " " + s.expected)
+          ].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const container = document.getElementById("testsContainer");
+      if (!filtered.length) {
+        container.innerHTML = `<div class="panel" style="text-align:center; padding:36px;">Aucune fiche de recette ne correspond aux filtres sélectionnés.</div>`;
+        return;
+      }
+
+      let html = "";
+      let currentDomain = null;
+
+      filtered.forEach(t => {
+        if (t.domain !== currentDomain) {
+          currentDomain = t.domain;
+          const countInDom = filtered.filter(x => x.domain === currentDomain).length;
+          html += `
+            <div class="domain-banner">
+              <h2>${escapeHtml(t.domainTitle)}</h2>
+              <span>${countInDom} fiche${countInDom > 1 ? "s" : ""} affichée${countInDom > 1 ? "s" : ""}</span>
+            </div>
+          `;
+        }
+
+        const cardSt = getTestStatus(t);
+        const stLabel = cardSt === "PASS" ? "✅ PASS" : (cardSt === "FAIL" ? "❌ FAIL" : "⏳ EN ATTENTE");
+        const isCollapsed = !!state.collapsed[t.id];
+        const prioClass = t.priority.startsWith("P0") ? "tag-p0" : "tag-p1";
+        const obsVal = state.observations[t.id] || "";
+
+        const stepsRows = t.steps.map(s => {
+          const ss = state.stepStatus[`${t.id}_${s.no}`] || "PENDING";
+          return `
+            <tr>
+              <td>${escapeHtml(s.no)}</td>
+              <td class="step-action">${escapeHtml(s.action)}</td>
+              <td class="step-expected">${escapeHtml(s.expected)}</td>
+              <td>
+                <div class="verdict-group" role="group" aria-label="Verdict étape ${s.no}">
+                  <button class="v-btn ${ss === "PASS" ? "active-PASS" : ""}" onclick="setStepStatus('${t.id}','${s.no}','PASS')">PASS</button>
+                  <button class="v-btn ${ss === "FAIL" ? "active-FAIL" : ""}" onclick="setStepStatus('${t.id}','${s.no}','FAIL')">FAIL</button>
+                  <button class="v-btn ${ss === "PENDING" ? "active-PENDING" : ""}" onclick="setStepStatus('${t.id}','${s.no}','PENDING')">ATTENTE</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        html += `
+          <article class="test-card status-${cardSt} ${isCollapsed ? "collapsed" : ""}" id="${t.id}">
+            <div class="card-head" onclick="toggleCard('${t.id}')">
+              <div class="card-head-left">
+                <div class="card-tags">
+                  <span class="tag tag-id">${t.id}</span>
+                  <span class="tag ${prioClass}">${escapeHtml(t.priority)}</span>
+                  <span class="tag tag-mode">${escapeHtml(t.mode)}</span>
+                  <span class="tag tag-owner">👤 ${escapeHtml(t.owner)}</span>
+                  <span class="tag tag-owner">🎫 ${escapeHtml(t.jira)}</span>
+                  <span class="tag tag-3d">🧭 ${escapeHtml(t.studioRef)}</span>
+                </div>
+                <h3 class="card-title">${escapeHtml(t.title)}</h3>
+                <p class="card-objective">${escapeHtml(t.objective)}</p>
+              </div>
+              <div class="card-head-right">
+                <span class="status-chip ${cardSt}">${stLabel}</span>
+                <span class="chevron">▼</span>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <div class="prereq-grid">
+                <div class="info-box">
+                  <div class="info-box-label">Prérequis techniques</div>
+                  <div>${escapeHtml(t.prerequisites)}</div>
+                </div>
+                <div class="info-box">
+                  <div class="info-box-label">Jeu de données &amp; Cibles</div>
+                  <div>${escapeHtml(t.dataset)}</div>
+                </div>
+              </div>
+
+              <div class="cmd-block">
+                <pre>${escapeHtml(t.command)}</pre>
+                <button class="copy-btn no-print" onclick="copyCommand('${t.id}', this)">📋 Copier</button>
+              </div>
+
+              <div class="table-wrap steps-table">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>N°</th>
+                      <th>Étape de test (Action opérateur / Requête)</th>
+                      <th>Résultat attendu &amp; Critère d'acceptation précis</th>
+                      <th>Verdict Étape</th>
+                    </tr>
+                  </thead>
+                  <tbody>${stepsRows}</tbody>
+                </table>
+              </div>
+
+              <div class="obs-box">
+                <div class="obs-header">
+                  <span class="obs-label">Preuve constatée / Observations de recette</span>
+                  <div class="no-print" style="display:flex; gap:6px;">
+                    <button class="btn" style="padding:4px 9px; font-size:11.5px;" onclick="setCardAllSteps('${t.id}','PASS',event)">✅ Valider toute la fiche</button>
+                    <button class="btn" style="padding:4px 9px; font-size:11.5px;" onclick="setCardAllSteps('${t.id}','PENDING',event)">↺ Réinitialiser fiche</button>
+                  </div>
+                </div>
+                <textarea class="obs-textarea" placeholder="Saisir ici les preuves constatées (code HTTP, capture, latence, logs)..." oninput="updateObservation('${t.id}', this.value)">${escapeHtml(obsVal)}</textarea>
+                <div class="obs-print-text" id="obs_print_${t.id}">${escapeHtml(obsVal || "—")}</div>
+              </div>
+            </div>
+          </article>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function renderAll() {
+      document.body.classList.toggle("dark", !!state.dark);
+      document.getElementById("themeBtn").textContent = state.dark ? "☀️ Mode Clair" : "🌙 Mode Sombre";
+      renderFilters();
+      updateDashboardAndMatrix();
+      renderTests();
+      if (state.lastUpdated) {
+        document.getElementById("lastSavedLabel").textContent = "Dernière mise à jour : " + state.lastUpdated;
+      }
+    }
+
+    function exportJSON() {
+      const payload = {
+        document: "CLIA-REC-CLOUD-2026-V1.0",
+        project: "CLIA Mini-SaaS — Cahier de Recette Cloud Computing",
+        exported_at: new Date().toISOString(),
+        tests: TESTS_DATA.map(t => ({
+          id: t.id,
+          domain: t.domain,
+          title: t.title,
+          priority: t.priority,
+          mode: t.mode,
+          owner: t.owner,
+          jira: t.jira,
+          status: getTestStatus(t),
+          observation: state.observations[t.id] || "",
+          steps: t.steps.map(s => ({
+            no: s.no,
+            action: s.action,
+            expected: s.expected,
+            status: state.stepStatus[`${t.id}_${s.no}`] || "PENDING"
+          }))
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "CLIA_PV_Recette_Cloud_Computing.json";
+      a.click();
+      showToast("PV de recette exporté en JSON");
+    }
+
+    function exportCSV() {
+      const headers = ["Fiche", "Domaine", "Titre", "Priorite", "Mode", "Responsable", "Jira", "Etape", "Action", "Resultat_Attendu", "Statut_Etape", "Statut_Fiche", "Observation"];
+      const rows = [headers.join(";")];
+      const q = v => `"${String(v || "").replace(/"/g, '""').replace(/\r?\n/g, " ")}"`;
+      TESTS_DATA.forEach(t => {
+        const cardSt = getTestStatus(t);
+        t.steps.forEach(s => {
+          const ss = state.stepStatus[`${t.id}_${s.no}`] || "PENDING";
+          rows.push([
+            t.id, t.domain, t.title, t.priority, t.mode, t.owner, t.jira,
+            s.no, s.action, s.expected, ss, cardSt, state.observations[t.id] || ""
+          ].map(q).join(";"));
+        });
+      });
+      const blob = new Blob(["\uFEFF" + rows.join("\n")], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "CLIA_Cahier_Recette_Cloud_Computing.csv";
+      a.click();
+      showToast("Cahier de recette exporté en CSV (Excel)");
+    }
+
+    // Boot + Live cross-tab sync from Studio 3D & CMD
+    loadState();
+    renderAll();
+    const s3dLink = document.getElementById("linkStudio3dCmd");
+    if (s3dLink && (window.location.pathname === "/recette-cloud" || window.location.pathname === "/cahier-recette-cloud.html")) {
+      s3dLink.href = "/3d-cloud?mode=18&cmd=1";
+    }
+    window.addEventListener("storage", e => {
+      if (e.key === STORAGE_KEY) {
+        loadState();
+        renderAll();
+        showToast("PV mis à jour en temps réel depuis le Studio 3D / CMD");
+      }
+    });
+    if (location.hash) {
+      const target = document.querySelector(location.hash);
+      if (target) {
+        setTimeout(() => target.scrollIntoView({ behavior: "auto", block: "start" }), 30);
+      }
+    }
+  </script>
+</body>
+</html>

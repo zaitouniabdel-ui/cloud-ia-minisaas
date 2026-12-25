@@ -327,7 +327,175 @@
       padding: 4px 12px; border-radius: 999px; background: rgba(6, 11, 22, 0.84);
       border: 1px solid var(--border); font-size: 11px; color: var(--muted);
       pointer-events: none; z-index: 12; white-space: nowrap;
+      transition: bottom 0.2s ease;
     }
+    .canvas-stage.cmd-open .hint { display: none; }
+
+    /* Mode switcher (Soutenance 8 vs Recette 18) */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      margin-bottom: 7px;
+      padding: 3px;
+      border-radius: 9px;
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.26);
+      flex-shrink: 0;
+    }
+    .mode-tab {
+      padding: 5px 6px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 10.6px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .mode-tab:hover { color: var(--text); }
+    .mode-tab.active {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.85), rgba(5, 150, 105, 0.85));
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(14, 165, 233, 0.28);
+    }
+    .domain-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 7px;
+      flex-shrink: 0;
+    }
+    .domain-pills .pill-btn { padding: 3px 6px; font-size: 9.8px; }
+
+    /* Interactive CMD Terminal Drawer inside 3D stage */
+    .cmd-drawer {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 10px;
+      height: 258px;
+      background: rgba(3, 8, 20, 0.96);
+      border: 1px solid rgba(56, 189, 248, 0.52);
+      border-radius: 12px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.72), 0 0 24px rgba(14, 165, 233, 0.16);
+      backdrop-filter: blur(14px);
+      z-index: 25;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      font-family: "JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+    }
+    .cmd-drawer.open { display: flex; }
+    .cmd-drawer.tall { height: min(68%, 490px); }
+    .cmd-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.98), rgba(12, 30, 58, 0.96));
+      border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+    .cmd-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .cmd-lights { display: inline-flex; gap: 5px; }
+    .cmd-lights i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .cmd-actions { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+    .cmd-mini-btn {
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.9);
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cmd-mini-btn:hover { border-color: var(--cyan); color: #ffffff; }
+    .cmd-chips {
+      display: flex;
+      gap: 5px;
+      padding: 5px 10px;
+      overflow-x: auto;
+      background: rgba(7, 13, 28, 0.92);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      flex-shrink: 0;
+    }
+    .cmd-chip {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      background: rgba(14, 165, 233, 0.12);
+      color: #7dd3fc;
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cmd-chip:hover { background: rgba(14, 165, 233, 0.26); color: #ffffff; }
+    .cmd-chip.green { border-color: rgba(52, 211, 153, 0.45); background: rgba(16, 185, 129, 0.14); color: #6ee7b7; }
+    .cmd-chip.amber { border-color: rgba(251, 191, 36, 0.45); background: rgba(245, 158, 11, 0.14); color: #fde68a; }
+    .cmd-output {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 8px 11px;
+      font-size: 11px;
+      line-height: 1.45;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .cmd-line { margin-bottom: 2px; }
+    .cmd-line.cmd-echo { color: #38bdf8; font-weight: 700; margin-top: 5px; }
+    .cmd-line.cmd-pass { color: #34d399; }
+    .cmd-line.cmd-fail { color: #fb7185; }
+    .cmd-line.cmd-warn { color: #fbbf24; }
+    .cmd-line.cmd-muted { color: #94a3b8; }
+    .cmd-line.cmd-json { color: #a5f3fc; font-size: 10.2px; }
+    .cmd-input-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      background: rgba(2, 6, 23, 0.98);
+      border-top: 1px solid rgba(56, 189, 248, 0.28);
+      flex-shrink: 0;
+    }
+    .cmd-prompt { color: #34d399; font-size: 11.2px; font-weight: 700; white-space: nowrap; }
+    .cmd-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 11.5px;
+    }
+    .cmd-send-btn {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: none;
+      background: linear-gradient(135deg, #0284c7, #059669);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cmd-send-btn:hover { filter: brightness(1.1); }
+    button.ctrl.cmd-btn { border-color: rgba(56, 189, 248, 0.6); color: #7dd3fc; background: rgba(14, 165, 233, 0.16); }
+    button.ctrl.cmd-btn.active { background: linear-gradient(135deg, #0284c7, #059669); color: #ffffff; border-color: transparent; }
     @media (max-width: 1120px) {
       main { grid-template-columns: 275px 1fr; }
       .right-panel { display: none; }
@@ -350,10 +518,13 @@
     </div>
     <div class="kpi-strip">
       <a id="link-portal-back" href="https://clia-demo.onrender.com/" class="kpi" style="color:#38bdf8;text-decoration:none;border-color:rgba(56,189,248,0.45)">← Portail Live (CLIA)</a>
+      <a id="link-recette-pv" href="cahier-recette-cloud.html" target="_blank" rel="noopener" class="kpi" style="color:#6ee7b7;text-decoration:none;border-color:rgba(52,211,153,0.48)">📋 Cahier Recette (PV)</a>
       <a id="link-studio-ia" href="workflow-3d-e2e.html" class="kpi" style="color:#c4b5fd;text-decoration:none;border-color:rgba(167,139,250,0.45)">Studio 3D IA (/3d)</a>
       <a id="link-drift" href="https://clia-demo.onrender.com/drift" class="kpi" style="color:#fde68a;text-decoration:none;border-color:rgba(251,191,36,0.45)">Drift (/drift)</a>
+      <button id="btn-toggle-cmd-top" class="kpi" style="color:#7dd3fc;border-color:rgba(56,189,248,0.55);cursor:pointer;font-family:inherit;font-weight:700">⌨️ Terminal CMD</button>
       <div id="kpi-backend" class="kpi"><span class="dot" style="background:var(--amber)"></span>Connexion…</div>
       <div id="kpi-score" class="kpi"><span class="dot" style="background:var(--cyan)"></span>Tests Cloud : <strong>0 / 8</strong></div>
+      <div id="kpi-recette-score" class="kpi" style="border-color:rgba(52,211,153,0.48)"><span class="dot" style="background:var(--emerald)"></span>Recette : <strong>0 / 18</strong></div>
       <div id="kpi-sec-score" class="kpi sec-kpi"><span class="dot" style="background:#a78bfa"></span>Zero-Trust : <strong>0/4</strong></div>
       <div id="kpi-infra-score" class="kpi infra-kpi"><span class="dot" style="background:#34d399"></span>Infra/FinOps : <strong>0/4</strong></div>
       <div class="kpi"><span class="dot" style="background:var(--emerald)"></span>Budget : <strong>0,00 € · &lt; 3.5 Go</strong></div>
@@ -361,21 +532,43 @@
   </header>
 
   <main id="main-layout">
-    <!-- Left Panel: Cloud Pillars, 8 Live Cloud Tests & Pinned Stepper -->
+    <!-- Left Panel: Cloud Pillars, 8 Live Cloud Tests / 18 Recette Sheets & Pinned Stepper -->
     <aside class="panel left-panel">
       <div class="panel-title">
-        <span>Tests Live Cloud Computing</span>
+        <span id="left-panel-heading">Tests Live Cloud Computing</span>
         <span id="scenario-badge" style="color:var(--emerald)">4 SecOps · 4 Infra</span>
       </div>
-      <button id="btn-run-all" class="run-all-btn">⚡ Lancer TOUS les Tests Cloud (8/8)</button>
-      <div class="filter-row">
-        <button id="flt-all" class="pill-btn active" data-filter="all">Tous (8)</button>
-        <button id="flt-sec" class="pill-btn sec-btn" data-filter="sec">Zero-Trust (4)</button>
-        <button id="flt-infra" class="pill-btn infra-btn" data-filter="infra">Infra &amp; Ops (4)</button>
+      <div class="mode-switch" role="tablist" aria-label="Mode Studio 3D">
+        <button id="mode-btn-8" class="mode-tab active" data-studio-mode="8">🚀 Soutenance (8)</button>
+        <button id="mode-btn-18" class="mode-tab" data-studio-mode="18">📋 Recette (18/18)</button>
       </div>
-      <div class="suite-row">
-        <button id="btn-run-sec" class="pill-btn sec-btn">▶ Suite Zero-Trust (4)</button>
-        <button id="btn-run-infra" class="pill-btn infra-btn">▶ Suite Infra/FinOps (4)</button>
+      <button id="btn-run-all" class="run-all-btn">⚡ Lancer TOUS les Tests Cloud (8/8)</button>
+      <div id="controls-mode-8">
+        <div class="filter-row">
+          <button id="flt-all" class="pill-btn active" data-filter="all">Tous (8)</button>
+          <button id="flt-sec" class="pill-btn sec-btn" data-filter="sec">Zero-Trust (4)</button>
+          <button id="flt-infra" class="pill-btn infra-btn" data-filter="infra">Infra &amp; Ops (4)</button>
+        </div>
+        <div class="suite-row">
+          <button id="btn-run-sec" class="pill-btn sec-btn">▶ Suite Zero-Trust (4)</button>
+          <button id="btn-run-infra" class="pill-btn infra-btn">▶ Suite Infra/FinOps (4)</button>
+        </div>
+      </div>
+      <div id="controls-mode-18" style="display:none">
+        <div class="domain-pills" id="recette-domain-pills">
+          <button class="pill-btn active" data-rec-dom="ALL">Tous (18)</button>
+          <button class="pill-btn infra-btn" data-rec-dom="D1">D1</button>
+          <button class="pill-btn infra-btn" data-rec-dom="D2">D2</button>
+          <button class="pill-btn sec-btn" data-rec-dom="D3">D3</button>
+          <button class="pill-btn sec-btn" data-rec-dom="D4">D4</button>
+          <button class="pill-btn sec-btn" data-rec-dom="D5">D5</button>
+          <button class="pill-btn infra-btn" data-rec-dom="D6">D6</button>
+          <button class="pill-btn infra-btn" data-rec-dom="D7">D7</button>
+        </div>
+        <div class="suite-row">
+          <button id="btn-run-dom" class="pill-btn infra-btn">▶ Lancer Domaine actif</button>
+          <button id="btn-sync-pv" class="pill-btn sec-btn">📋 Ouvrir PV synchronisé</button>
+        </div>
       </div>
       <div id="scenario-buttons" class="scenario-scroll"></div>
       <div class="step-list">
@@ -387,14 +580,51 @@
       </div>
     </aside>
 
-    <!-- Center 3D Cloud-Native Amphitheater Stage -->
-    <div class="canvas-stage">
+    <!-- Center 3D Cloud-Native Amphitheater Stage + Interactive CMD Drawer -->
+    <div class="canvas-stage" id="canvas-stage">
       <div id="live-banner" class="live-banner">
         <span id="banner-pill" class="http-pill" style="background:rgba(56,189,248,0.2);color:#38bdf8">PRÊT</span>
-        <span id="banner-text">Cliquez sur « Lancer TOUS les Tests Cloud (8/8) » pour exécuter en direct la preuve Cloud Computing (Zero-Trust, PDF S3, SSE, OpenTofu, FinOps &amp; Chaos)</span>
+        <span id="banner-text">Cliquez sur « Lancer TOUS les Tests Cloud (8/8) », basculez en « Recette (18/18) » ou ouvrez le Terminal CMD (Ctrl+K)</span>
       </div>
       <canvas id="scene3d"></canvas>
-      <div class="hint">Glissez pour pivoter en 3D · Molette pour zoomer · Cliquez un bloc Cloud 3D pour l'inspecter</div>
+      <div class="hint">Glissez pour pivoter en 3D · Molette pour zoomer · Cliquez un bloc Cloud 3D · Ctrl+K pour ouvrir la console CMD</div>
+
+      <!-- Dockable Interactive CMD Terminal -->
+      <section id="cmd-drawer" class="cmd-drawer" aria-label="Console CMD Recette Cloud 3D">
+        <div class="cmd-topbar">
+          <div class="cmd-title">
+            <span class="cmd-lights"><i style="background:#fb7185"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i></span>
+            <span>Terminal CMD — Recette Cloud CLIA (18 Fiches · 73 Étapes · Live 3D)</span>
+          </div>
+          <div class="cmd-actions">
+            <button id="cmd-btn-tall" class="cmd-mini-btn" title="Agrandir / Réduire">↕ Taille</button>
+            <button id="cmd-btn-copy" class="cmd-mini-btn" title="Copier le journal CMD">📋 Copier</button>
+            <button id="cmd-btn-clear" class="cmd-mini-btn" title="Effacer l'écran">🧹 Clear</button>
+            <button id="cmd-btn-close" class="cmd-mini-btn" title="Fermer (Échap)">✕</button>
+          </div>
+        </div>
+        <div class="cmd-chips">
+          <button class="cmd-chip" data-cmd="help">help</button>
+          <button class="cmd-chip" data-cmd="status">status</button>
+          <button class="cmd-chip" data-cmd="list">list (18)</button>
+          <button class="cmd-chip green" data-cmd="run all">▶ run all (18/18)</button>
+          <button class="cmd-chip green" data-cmd="run 8">▶ run 8 (CL-1..8)</button>
+          <button class="cmd-chip" data-cmd="run D1">run D1 (k3d/Helm)</button>
+          <button class="cmd-chip" data-cmd="run D2">run D2 (OpenTofu/Kyverno)</button>
+          <button class="cmd-chip" data-cmd="run D3">run D3 (Zero-Trust/RLS)</button>
+          <button class="cmd-chip" data-cmd="run REC-CL-10">run REC-CL-10 (PDF)</button>
+          <button class="cmd-chip" data-cmd="curl GET /api/v1/whoami">curl 401</button>
+          <button class="cmd-chip" data-cmd="curl GET /api/v1/tenants/societe-ee/users --as salma">curl 403</button>
+          <button class="cmd-chip amber" data-cmd="tdd">tdd (unittest)</button>
+          <button class="cmd-chip green" data-cmd="open pv">open pv</button>
+        </div>
+        <div id="cmd-output" class="cmd-output"></div>
+        <div class="cmd-input-row">
+          <span class="cmd-prompt" id="cmd-prompt">clia-cloud@studio3d:~$</span>
+          <input id="cmd-input" class="cmd-input" type="text" autocomplete="off" spellcheck="false" placeholder="Tapez une commande (ex: help, list, run REC-CL-08, run D3, run all, curl GET /healthz, tdd, open pv)..." />
+          <button id="cmd-send" class="cmd-send-btn">Exécuter ↵</button>
+        </div>
+      </section>
     </div>
 
     <!-- Right Panel: Cloud Pillar Role + Expected vs Observed + Live JSON -->
@@ -426,6 +656,7 @@
   <footer>
     <div class="btn-group">
       <button id="btn-run-footer" class="ctrl live-cta">⚡ Tests Cloud (8/8)</button>
+      <button id="btn-toggle-cmd" class="ctrl cmd-btn">⌨️ Terminal CMD</button>
       <button id="btn-play" class="ctrl primary">⏸ Pause</button>
       <button id="btn-next" class="ctrl">⏭ Étape</button>
       <button id="btn-speed" class="ctrl">⚡ 1.0×</button>
@@ -656,6 +887,371 @@
     }
   ];
 
+  const RECETTE_SCENARIOS = [
+    {
+      id: 'REC-CL-01', domain: 'D1', pillar: 'infra',
+      name: 'REC-CL-01 · Cluster k3d (1 server + 2 agents + Traefik)',
+      badge: 'D1 · K3D', color: '#10b981',
+      cloudRole: 'Couche CaaS Kubernetes : cluster k3d reproductible (rancher/k3s:v1.31.4-k3s1), 3 nœuds, LoadBalancer Traefik, 5 ports exposés et seuil kubelet eviction-hard anti-OOM.',
+      summary: 'Audit cluster-config.yaml : 1s+2a k3s v1.31.4, label compute, 5 ports (80/443/3000/9001/15672), eviction-hard <500Mi.',
+      stepNos: ['1.1', '1.2', '1.3', '1.4'],
+      expectedPreview: [
+        '1.1 Config k3d clia-minisaas & timeout 120s',
+        '1.2 Topologie 1 server + 2 agents v1.31.4 + label compute',
+        '1.3 LoadBalancer Traefik & 5 ports exposés',
+        '1.4 Garde-fou kubelet eviction-hard <500Mi'
+      ],
+      steps: [
+        { from: 'hosting', to: 'k3d', color: '#10b981', label: '1.1 Vérifier infra/k3d/cluster-config.yaml (clia-minisaas, 120s)', event: 'k3d.config.validated' },
+        { from: 'k3d', to: 'opentofu', color: '#34d399', label: '1.2 Topologie 1 server + 2 agents v1.31.4 (finops.cloud/tier=compute)', event: 'k3s.nodes.1s_2a' },
+        { from: 'gateway', to: 'k3d', color: '#38bdf8', label: '1.3 LoadBalancer Traefik & 5 ports (80/443/3000/9001/15672)', event: 'traefik.ports.5' },
+        { from: 'k3d', to: 'finops_obs', color: '#fbbf24', label: '1.4 Garde-fou kubelet eviction-hard memory.available<500Mi', event: 'kubelet.eviction_hard' }
+      ]
+    },
+    {
+      id: 'REC-CL-02', domain: 'D1', pillar: 'infra',
+      name: 'REC-CL-02 · 6 Charts Helm OSS & Budget RAM <= 3,5 Go',
+      badge: 'D1 · HELM', color: '#34d399',
+      cloudRole: 'Socle Plateforme Idempotent : 6 charts Helm OSS déployés par install-platform.sh avec 5 Kubernetes Secrets générés dynamiquement (openssl) sans aucun secret dans Git.',
+      summary: '6 releases (Prometheus, PG16, Keycloak, RabbitMQ, MinIO, OpenCost) + 5 Secrets dynamiques + ConfigMaps RLS/Grafana.',
+      stepNos: ['2.1', '2.2', '2.3', '2.4'],
+      expectedPreview: [
+        '2.1 Script install-platform.sh idempotent (set -euo pipefail)',
+        '2.2 6 releases OSS & 6 fichiers values-*.yaml',
+        '2.3 5 Secrets K8s openssl + ConfigMaps RLS & 3 Dashboards',
+        '2.4 Contrainte RAM locale <= 3,5 Go (plafond 12 Go)'
+      ],
+      steps: [
+        { from: 'hosting', to: 'k3d', color: '#34d399', label: '2.1 Script install-platform.sh (helm upgrade --install)', event: 'helm.script.idempotent' },
+        { from: 'k3d', to: 'postgres', color: '#c084fc', label: '2.2 6 charts OSS dans platform-core, platform-data, monitoring', event: 'helm.charts.6_of_6' },
+        { from: 'k3d', to: 'minio_pdf', color: '#a78bfa', label: '2.3 5 Secrets dynamiques (openssl) + ConfigMaps RLS/Grafana', event: 'k8s.secrets.5_dynamic' },
+        { from: 'k3d', to: 'finops_obs', color: '#fbbf24', label: '2.4 Budget mémoire durci <= 3,5 Go (6 values-*.yaml)', event: 'ram.budget <= 3.5Gi' }
+      ]
+    },
+    {
+      id: 'REC-CL-03', domain: 'D1', pillar: 'sec',
+      name: 'REC-CL-03 · Conteneur Durci Alpine Non-Root UID 10001 & 0 CVE',
+      badge: 'D1 · DOCKER', color: '#0ea5e9',
+      cloudRole: 'Sécurité Conteneurs : Dockerfile multi-stage python:3.13-alpine, exécution non-root UID 10001 (/sbin/nologin), suppression pip/setuptools/wheel, HEALTHCHECK /healthz et gate Trivy.',
+      summary: 'Multi-stage Alpine + USER 10001 + purge pip + probe live /healthz (200) & /whoami (401) + gate Trivy image.',
+      stepNos: ['3.1', '3.2', '3.3', '3.4'],
+      expectedPreview: [
+        '3.1 Multi-stage python:3.13-alpine (builder -> runtime)',
+        '3.2 USER 10001:10001 (/sbin/nologin) & purge pip/wheel',
+        '3.3 HEALTHCHECK /healthz (200) & /whoami sans JWT (401)',
+        '3.4 Scan Trivy image CRITICAL,HIGH bloquant en CI'
+      ],
+      steps: [
+        { from: 'hosting', to: 'gateway', color: '#38bdf8', label: '3.1 Dockerfile multi-stage python:3.13-alpine (builder + runtime)', event: 'docker.multistage.alpine' },
+        { from: 'gateway', to: 'kyverno', color: '#34d399', label: '3.2 USER 10001:10001 & suppression pip/setuptools/wheel', event: 'docker.nonroot.10001' },
+        { from: 'tenants', to: 'gateway', color: '#fb7185', label: '3.3 Sondes live /healthz (200) & barrière /whoami (401)', event: 'healthz.200 + whoami.401' },
+        { from: 'gateway', to: 'cicd_chaos', color: '#fbbf24', label: '3.4 Gate Trivy image CRITICAL,HIGH (exit-code: 1)', event: 'trivy.image.0_cve' }
+      ]
+    },
+    {
+      id: 'REC-CL-04', domain: 'D2', pillar: 'infra',
+      name: 'REC-CL-04 · Provisioning Déclaratif OpenTofu (Bridge-Silo)',
+      badge: 'D2 · IAC', color: '#34d399',
+      cloudRole: 'Infrastructure-as-Code OpenTofu 1.8.8 : 5 namespaces plateforme + module tenant réutilisable provisionnant 6 primitives K8s isolées dont ServiceAccount automount=false.',
+      summary: 'Audit infra/opentofu : 5 namespaces plateforme, 6 ressources/tenant (SA automount=false, Quota, LimitRange, NetPol, CM).',
+      stepNos: ['4.1', '4.2', '4.3', '4.4'],
+      expectedPreview: [
+        '4.1 Configuration HCL racine + module + versions.tf valide',
+        '4.2 5 namespaces plateforme étiquetés managed-by=opentofu',
+        '4.3 6 ressources par locataire + automountServiceAccountToken=false',
+        '4.4 Boucle déclarative for_each = local.all_tenants (idempotent)'
+      ],
+      steps: [
+        { from: 'hosting', to: 'opentofu', color: '#34d399', label: '4.1 Validation HCL infra/opentofu (main.tf, versions.tf)', event: 'tofu.validate.ok' },
+        { from: 'opentofu', to: 'k3d', color: '#10b981', label: '4.2 5 namespaces plateforme (platform-core..monitoring)', event: 'tofu.platform_ns.5' },
+        { from: 'opentofu', to: 'kyverno', color: '#38bdf8', label: '4.3 Module tenant : 6 ressources + automount=false', event: 'tofu.tenant_module.6' },
+        { from: 'opentofu', to: 'k3d', color: '#34d399', label: '4.4 Idempotence for_each = local.all_tenants (0 drift)', event: 'tofu.plan.0_drift' }
+      ]
+    },
+    {
+      id: 'REC-CL-05', domain: 'D2', pillar: 'sec',
+      name: 'REC-CL-05 · Policy-as-Code Kyverno Enforce & Rejet rogue-pod',
+      badge: 'D2 · KYVERNO', color: '#fb7185',
+      cloudRole: 'Admission Zero-Trust Kubernetes : 3 ClusterPolicies Kyverno en mode Enforce rejetant tout pod non conforme (tag :latest, root, absence de limits CPU/RAM ou labels FinOps).',
+      summary: '3 ClusterPolicies Enforce + test d\'admission réel sur rogue-pod (nginx:latest root sans labels) → DENIED.',
+      stepNos: ['5.1', '5.2', '5.3', '5.4'],
+      expectedPreview: [
+        '5.1 3 ClusterPolicies Kyverno en mode Enforce',
+        '5.2 Admission rogue-pod (nginx:latest root) → DENIED',
+        '5.3 3 familles de violations explicites (FinOps, non-root, :latest)',
+        '5.4 Tolérance zéro : 0 pod non conforme admis'
+      ],
+      steps: [
+        { from: 'opentofu', to: 'kyverno', color: '#34d399', label: '5.1 Vérifier les 3 ClusterPolicies en validationFailureAction: Enforce', event: 'kyverno.policies.3_enforce' },
+        { from: 'tenants', to: 'kyverno', color: '#fb7185', label: '5.2 Soumettre rogue-pod (nginx:latest, root, sans labels) → REJET', event: 'kyverno.rogue_pod -> DENIED' },
+        { from: 'kyverno', to: 'k3d', color: '#fb7185', label: '5.3 Contrôler les 3 motifs de blocage (FinOps, non-root/limits, :latest)', event: 'kyverno.denials.3_families' },
+        { from: 'kyverno', to: 'cicd_chaos', color: '#34d399', label: '5.4 Tolérance zéro confirmée : rogue_pod_admitted = false', event: 'kyverno.zero_trust.ok' }
+      ]
+    },
+    {
+      id: 'REC-CL-06', domain: 'D2', pillar: 'sec',
+      name: 'REC-CL-06 · Cloisonnement Est-Ouest NetworkPolicy Default-Deny',
+      badge: 'D2 · NETPOL', color: '#a78bfa',
+      cloudRole: 'Micro-segmentation Réseau Kubernetes : zero-trust-tenant-isolation verrouille Ingress & Egress, interdisant tout trafic direct entre namespaces tenant-*.',
+      summary: 'NetworkPolicy Ingress+Egress : Ingress Traefik+same-ns, Egress DNS:53 + platform-core/data uniquement (0 inter-tenant).',
+      stepNos: ['6.1', '6.2', '6.3', '6.4'],
+      expectedPreview: [
+        '6.1 NetworkPolicy Ingress + Egress sur pod_selector {}',
+        '6.2 Ingress limité à kube-system (Traefik) + même namespace',
+        '6.3 Egress limité à DNS:53, platform-data & platform-core',
+        '6.4 Couplage ServiceAccount automount=false vérifié'
+      ],
+      steps: [
+        { from: 'opentofu', to: 'k3d', color: '#a78bfa', label: '6.1 NetworkPolicy zero-trust-tenant-isolation (Ingress + Egress)', event: 'netpol.default_deny' },
+        { from: 'gateway', to: 'k3d', color: '#38bdf8', label: '6.2 Ingress restreint à kube-system (Traefik) + same-ns', event: 'netpol.ingress.scoped' },
+        { from: 'k3d', to: 'minio_pdf', color: '#fb7185', label: '6.3 Egress DNS:53 + platform-data/core uniquement (0 tenant-*)', event: 'netpol.egress.no_cross' },
+        { from: 'k3d', to: 'kyverno', color: '#34d399', label: '6.4 Cohérence ServiceAccount automount=false + NetPol', event: 'netpol.sa.hardened' }
+      ]
+    },
+    {
+      id: 'REC-CL-07', domain: 'D3', pillar: 'sec',
+      name: 'REC-CL-07 · Zero-Trust (401) & Annuaire 30+5 Utilisateurs (10/soc)',
+      badge: 'D3 · IAM 401', color: '#38bdf8',
+      cloudRole: 'Identité Zero-Trust (CL-1) : aucune donnée avant auth (401), rejet mot de passe erroné (401), JWT signé UUIDv5 et 10 utilisateurs isolés par entreprise.',
+      summary: 'GET /whoami (401) + mauvais mdp (401) + login salma.berrada (200 UUIDv5) + 10 utilisateurs restaurant-b.',
+      stepNos: ['7.1', '7.2', '7.3', '7.4'],
+      expectedPreview: [
+        '7.1 GET /api/v1/whoami sans JWT → HTTP 401',
+        '7.2 Login mot de passe invalide (9999) → HTTP 401',
+        '7.3 Login salma.berrada@restaurant-b.ma (1234) → HTTP 200 + UUIDv5',
+        '7.4 GET /tenants/restaurant-b/users → 10 comptes isolés'
+      ],
+      steps: [
+        { from: 'tenants', to: 'gateway', color: '#fb7185', label: '7.1 GET /api/v1/whoami sans JWT → HTTP 401', event: 'zero_trust.no_jwt -> 401' },
+        { from: 'tenants', to: 'keycloak', color: '#fb7185', label: '7.2 POST /auth/login avec mot de passe invalide → HTTP 401', event: 'iam.bad_password -> 401' },
+        { from: 'keycloak', to: 'gateway', color: '#60a5fa', label: '7.3 Login salma.berrada@restaurant-b.ma (1234) → JWT 200', event: 'iam.login -> 200 UUIDv5' },
+        { from: 'gateway', to: 'postgres', color: '#34d399', label: '7.4 GET /tenants/restaurant-b/users → 10 utilisateurs isolés', event: 'users.count == 10' }
+      ]
+    },
+    {
+      id: 'REC-CL-08', domain: 'D3', pillar: 'sec',
+      name: 'REC-CL-08 · Imperméabilité Multi-Tenant API (Cross-Tenant 403)',
+      badge: 'D3 · 403', color: '#fb7185',
+      cloudRole: 'Cloisonnement API Multi-Locataires (CL-2) : company_id issu uniquement du JWT signé ; tout accès transversal inter-entreprises retourne HTTP 403 Forbidden.',
+      summary: 'Resto B → E&E /users (403) + /context (403) + Télécom A → E&E /forecast (403) + Resto B propre contexte (200).',
+      stepNos: ['8.1', '8.2', '8.3', '8.4'],
+      expectedPreview: [
+        '8.1 Resto B → /tenants/societe-ee/users → HTTP 403',
+        '8.2 Resto B → /tenants/societe-ee/context → HTTP 403',
+        '8.3 Télécom A → /tenants/societe-ee/finops/forecast → HTTP 403',
+        '8.4 Resto B → /tenants/restaurant-b/context → HTTP 200'
+      ],
+      steps: [
+        { from: 'tenants', to: 'gateway', color: '#fb7185', label: '8.1 Attaque cross-tenant Resto B → societe-ee/users (403)', event: 'cross.users -> 403' },
+        { from: 'gateway', to: 'postgres', color: '#fb7185', label: '8.2 Blocage Resto B → societe-ee/context (403)', event: 'cross.context -> 403' },
+        { from: 'tenants', to: 'finops_obs', color: '#fb7185', label: '8.3 Blocage Télécom A → societe-ee/finops/forecast (403)', event: 'cross.finops -> 403' },
+        { from: 'gateway', to: 'postgres', color: '#34d399', label: '8.4 Accès légitime Resto B sur son propre contexte (200)', event: 'own.context -> 200' }
+      ]
+    },
+    {
+      id: 'REC-CL-09', domain: 'D3', pillar: 'sec',
+      name: 'REC-CL-09 · Isolation PostgreSQL 16 ENABLE + FORCE RLS (7 Tables)',
+      badge: 'D3 · FORCE RLS', color: '#c084fc',
+      cloudRole: 'Défense en profondeur SGBD : PostgreSQL 16 impose ENABLE + FORCE ROW LEVEL SECURITY sur les 7 tables métiers avec rôle non-superuser clia_app et politique Option 1.',
+      summary: 'Audit 01_schema_rls.sql : 7/7 tables FORCE RLS, fail-closed app.current_tenant, 30 UUIDv5 uniques, Option 1 PDF.',
+      stepNos: ['9.1', '9.2', '9.3', '9.4'],
+      expectedPreview: [
+        '9.1 ENABLE + FORCE RLS sur les 7 tables métiers',
+        '9.2 Fail-closed (app.current_tenant) & rôle clia_app non-superuser',
+        '9.3 30 utilisateurs (10 × 3 entreprises) à UUIDv5 uniques',
+        '9.4 Politique RLS Option 1 sur pdf_documents & pdf_test_reports'
+      ],
+      steps: [
+        { from: 'gateway', to: 'postgres', color: '#c084fc', label: '9.1 Vérifier ENABLE + FORCE RLS sur les 7 tables PostgreSQL 16', event: 'pg.force_rls.7_tables' },
+        { from: 'keycloak', to: 'postgres', color: '#fb7185', label: '9.2 Mode fail-closed (sans app.current_tenant -> 0 ligne) + clia_app', event: 'pg.fail_closed.ok' },
+        { from: 'postgres', to: 'tenants', color: '#38bdf8', label: '9.3 Unicité des 30 UUIDv5 (10/entreprise × 3 locataires)', event: 'pg.users.30_unique' },
+        { from: 'postgres', to: 'minio_pdf', color: '#34d399', label: '9.4 Politique Option 1 SQL (user_id OU compliance/finops)', event: 'pg.option1.active' }
+      ]
+    },
+    {
+      id: 'REC-CL-10', domain: 'D4', pillar: 'sec',
+      name: 'REC-CL-10 · Coffre PDF : Rejet non-PDF, SHA-256, 4 Tests, HMAC & 403',
+      badge: 'D4 · PDF HMAC', color: '#a78bfa',
+      cloudRole: 'Coffre PDF Sécurisé (CL-3) : validation stricte MIME/%PDF-, stockage isolé /storage/{company}/{user}/{doc}.pdf, 4 tests liés au triplet, URL signée HMAC TTL 120s et blocage /storage 403.',
+      summary: 'Rejet faux PDF (415/400) → Upload 201 SHA-256 → 4 tests PASS → URL HMAC 200 → GET /storage/... 403.',
+      stepNos: ['10.1', '10.2', '10.3', '10.4', '10.5'],
+      expectedPreview: [
+        '10.1 Upload non-PDF (text/plain) rejeté HTTP 400/415',
+        '10.2 Upload PDF valide → HTTP 201 + SHA-256 + chemin privé',
+        '10.3 4 tests PDF (intégrité, structure, texte, 09-08) → PASS',
+        '10.4 URL présignée HMAC TTL 120s → download PDF 200 intact',
+        '10.5 Accès direct GET /storage/... → HTTP 403 Forbidden'
+      ],
+      steps: [
+        { from: 'tenants', to: 'gateway', color: '#fb7185', label: '10.1 Upload faux fichier non-PDF → rejet HTTP 400/415', event: 'pdf.non_pdf -> 415' },
+        { from: 'gateway', to: 'minio_pdf', color: '#38bdf8', label: '10.2 Upload PDF Société E&E → 201 + SHA-256 + /storage/{co}/{u}/', event: 'pdf.upload -> 201' },
+        { from: 'minio_pdf', to: 'postgres', color: '#c084fc', label: '10.3 Exécution des 4 tests PDF → rapport triplet PASS', event: 'pdf.tests -> 4/4 PASS' },
+        { from: 'gateway', to: 'minio_pdf', color: '#34d399', label: '10.4 URL signée HMAC (120 s) → download binaire 200', event: 'pdf.hmac -> 200' },
+        { from: 'tenants', to: 'minio_pdf', color: '#fb7185', label: '10.5 Accès direct GET /storage/... → HTTP 403 Forbidden', event: 'storage.direct -> 403' }
+      ]
+    },
+    {
+      id: 'REC-CL-11', domain: 'D4', pillar: 'infra',
+      name: 'REC-CL-11 · MinIO S3 (3 Buckets/Tenant), ILM & DR Cloudflare R2',
+      badge: 'D4 · S3 / R2', color: '#10b981',
+      cloudRole: 'Stockage Objet & Plan de Reprise 0 $ Egress : 3 buckets dédiés (-hot/-cold/-quarantine), 3 règles ILM actives, bascule tiering S3 live et réplication DR vers Cloudflare R2 Free Tier (10 Go).',
+      summary: '3 buckets/tenant + ilm-policy.json (3 règles) + POST /apply-s3-tiering live (-23,9 %) + DR R2 dry-run (0 $ egress).',
+      stepNos: ['11.1', '11.2', '11.3', '11.4'],
+      expectedPreview: [
+        '11.1 3 buckets S3 par locataire (-hot, -cold, -quarantine)',
+        '11.2 Politique ilm-policy.json : 3 règles Enabled (WARM/COLD/30j)',
+        '11.3 POST /apply-s3-tiering (Karim) → ILM_APPLIED (-23,91 %)',
+        '11.4 Passerelle DR Cloudflare R2 Zero-Egress (10 Go, 0 USD)'
+      ],
+      steps: [
+        { from: 'opentofu', to: 'minio_pdf', color: '#a78bfa', label: '11.1 Vérifier 3 buckets S3 isolés (-hot, -cold, -quarantine)', event: 's3.buckets.3_per_tenant' },
+        { from: 'minio_pdf', to: 'finops_obs', color: '#38bdf8', label: '11.2 Politique ILM MinIO : 3 règles Enabled (WARM/COLD/30j)', event: 's3.ilm.3_rules' },
+        { from: 'finops_obs', to: 'minio_pdf', color: '#10b981', label: '11.3 Appel live POST /apply-s3-tiering → ILM_APPLIED', event: 's3.tiering -> ILM_APPLIED' },
+        { from: 'minio_pdf', to: 'hosting', color: '#34d399', label: '11.4 Réplication DR Cloudflare R2 Free Tier (0 USD egress)', event: 'r2.dr.zero_egress' }
+      ]
+    },
+    {
+      id: 'REC-CL-12', domain: 'D5', pillar: 'sec',
+      name: 'REC-CL-12 · Collab Temps Réel SSE, RBAC Strict & PDF Option 1',
+      badge: 'D5 · SSE/OPT1', color: '#c084fc',
+      cloudRole: 'Collaboration Temps Réel & Option 1 (CL-4) : flux SSE isolé par entreprise, séparation RBAC (comptable 403 vs DAF 200) et confidentialité PDF individuelle avec audit superviseur.',
+      summary: 'SSE 200 + Commentaire Sanae 200 + Validation Sanae 403 vs Karim 200 + Option 1 PDF (Karim 200, Rachid 403, Télécom A 403).',
+      stepNos: ['12.1', '12.2', '12.3', '12.4'],
+      expectedPreview: [
+        '12.1 Flux SSE GET /events/stream?once=1 → HTTP 200 connected',
+        '12.2 Commentaire Sanae (E&E) → HTTP 200 diffusé en SSE',
+        '12.3 Validation compta : Sanae (403) vs Karim DAF (200)',
+        '12.4 Option 1 PDF : Karim 200, Rachid pair 403, Télécom A 403'
+      ],
+      steps: [
+        { from: 'tenants', to: 'rabbitmq', color: '#38bdf8', label: '12.1 Connexion SSE cloisonnée societe-ee (HTTP 200 connected)', event: 'sse.stream -> 200' },
+        { from: 'tenants', to: 'gateway', color: '#34d399', label: '12.2 Commentaire comptable Sanae diffusé sur le canal SSE', event: 'doc.comment -> 200' },
+        { from: 'tenants', to: 'keycloak', color: '#fb7185', label: '12.3 RBAC validation : Sanae tenant_user (403) vs Karim DAF (200)', event: 'rbac.403_vs_200' },
+        { from: 'keycloak', to: 'minio_pdf', color: '#fb7185', label: '12.4 Option 1 PDF : Karim 200 · Rachid 403 · Télécom A 403', event: 'option1.matrix.verified' }
+      ]
+    },
+    {
+      id: 'REC-CL-13', domain: 'D5', pillar: 'infra',
+      name: 'REC-CL-13 · Onboarding Dynamique Entreprise (< 120 s, +10 UUIDs)',
+      badge: 'D5 · ONBOARD', color: '#34d399',
+      cloudRole: 'Élasticité Multi-Tenant (CL-5) : rejet non-admin (403), provisioning à chaud par platform_admin M1 avec génération OpenTofu HCL, 10 nouveaux UUIDv5 et étanchéité 403 immédiate.',
+      summary: 'Non-admin bloqué 403 → Admin M1 onboard → 10 nouveaux UUIDs + HCL → propre annuaire 200 & societe-ee 403.',
+      stepNos: ['13.1', '13.2', '13.3', '13.4'],
+      expectedPreview: [
+        '13.1 POST /tenants/onboard par Sanae (non-admin) → HTTP 403',
+        '13.2 POST /tenants/onboard par M1 Admin → 200 + HCL + 10 users',
+        '13.3 Nouveau locataire accède à ses 10 UUIDv5 → HTTP 200',
+        '13.4 Nouveau locataire → societe-ee/users → HTTP 403'
+      ],
+      steps: [
+        { from: 'tenants', to: 'keycloak', color: '#fb7185', label: '13.1 Garde-fou : non-admin bloqué sur /tenants/onboard (403)', event: 'onboard.non_admin -> 403' },
+        { from: 'hosting', to: 'opentofu', color: '#34d399', label: '13.2 Admin M1 provisionne nouveau locataire (+10 users & HCL)', event: 'onboard.created -> 200' },
+        { from: 'opentofu', to: 'postgres', color: '#38bdf8', label: '13.3 Annuaire isolé du nouveau locataire (10 UUIDv5 uniques)', event: 'new_tenant.users == 10' },
+        { from: 'tenants', to: 'gateway', color: '#fb7185', label: '13.4 Étanchéité immédiate vers societe-ee/users → HTTP 403', event: 'new_tenant.cross -> 403' }
+      ]
+    },
+    {
+      id: 'REC-CL-14', domain: 'D6', pillar: 'infra',
+      name: 'REC-CL-14 · FinOps FOCUS, Prévision J+30 & Right-Sizing OpenTofu',
+      badge: 'D6 · FINOPS', color: '#fbbf24',
+      cloudRole: 'Gouvernance FinOps Cloud (CL-6) : étiquetage FOCUS, prévision J+30 (MAPE <= 15 %), contrôle RBAC (Sanae 403) et mutation Right-Sizing OpenTofu (Karim APPLIED 375m/398Mi).',
+      summary: 'Overview FOCUS + Forecast J+30 (MAPE <= 15 %) + RBAC Sanae 403 + Karim APPLIED 375m/398Mi + diff HCL.',
+      stepNos: ['14.1', '14.2', '14.3', '14.4'],
+      expectedPreview: [
+        '14.1 Vue FinOps FOCUS cloisonnée (GET /finops/overview → 200)',
+        '14.2 Prévision J+30 societe-ee : 30 jours & MAPE <= 15,0 %',
+        '14.3 POST /apply-rightsizing par Sanae → HTTP 403',
+        '14.4 POST /apply-rightsizing par Karim → APPLIED 375m/398Mi + HCL'
+      ],
+      steps: [
+        { from: 'finops_obs', to: 'gateway', color: '#fbbf24', label: '14.1 Vue FinOps FOCUS cloisonnée societe-ee (200)', event: 'finops.overview -> 200' },
+        { from: 'finops_obs', to: 'k3d', color: '#38bdf8', label: '14.2 Prévision J+30 [p05, p95] & backtest MAPE <= 15 %', event: 'finops.forecast.mape_ok' },
+        { from: 'tenants', to: 'kyverno', color: '#fb7185', label: '14.3 RBAC : Sanae bloquée sur /apply-rightsizing (403)', event: 'rightsizing.rbac -> 403' },
+        { from: 'gateway', to: 'opentofu', color: '#34d399', label: '14.4 Karim applique Right-Sizing 375m/398Mi + diff HCL', event: 'rightsizing.applied' }
+      ]
+    },
+    {
+      id: 'REC-CL-15', domain: 'D6', pillar: 'infra',
+      name: 'REC-CL-15 · Confinement Noisy Neighbor & CloudEvents 1.0',
+      badge: 'D6 · QUOTAS', color: '#f59e0b',
+      cloudRole: 'Protection Multi-Locataires (CL-7) : un pic CPU/RAM sur Télécom A émet un CloudEvent 1.0 valide pendant que ResourceQuota maintient E&E et Restaurant B en ISOLATED_STABLE.',
+      summary: 'Pic CPU Télécom A (200) → CloudEvent valide → voisins E&E & Resto B ISOLATED_STABLE → isolation 403.',
+      stepNos: ['15.1', '15.2', '15.3', '15.4'],
+      expectedPreview: [
+        '15.1 Simulation pic CPU Télécom A → HTTP 200',
+        '15.2 CloudEvent clia.finops.anomaly.v1 validé JSON Schema',
+        '15.3 Voisins societe-ee & restaurant-b : ISOLATED_STABLE',
+        '15.4 Restaurant B bloqué (403) sur métriques Télécom A'
+      ],
+      steps: [
+        { from: 'tenants', to: 'k3d', color: '#f59e0b', label: '15.1 Injection pic CPU Noisy Neighbor sur Télécom A', event: 'noisy.burst.telecom_a' },
+        { from: 'k3d', to: 'rabbitmq', color: '#fbbf24', label: '15.2 Émission CloudEvent clia.finops.anomaly.v1 conforme', event: 'cloudevent.valid == true' },
+        { from: 'k3d', to: 'kyverno', color: '#34d399', label: '15.3 Voisins E&E et Resto B maintenus ISOLATED_STABLE', event: 'neighbors.isolated_stable' },
+        { from: 'tenants', to: 'finops_obs', color: '#fb7185', label: '15.4 Restaurant B bloqué (403) vers FinOps Télécom A', event: 'finops.isolation -> 403' }
+      ]
+    },
+    {
+      id: 'REC-CL-16', domain: 'D7', pillar: 'infra',
+      name: 'REC-CL-16 · Chaos Engineering 4/4, RabbitMQ DLQ 0% & /drift',
+      badge: 'D7 · CHAOS', color: '#f59e0b',
+      cloudRole: 'Résilience SRE (CL-8) : topologie RabbitMQ quorum clia.dlq, audit Chaos 4/4 PASS (S3 : 5/5 messages rejoués, 0,0 % perte), sondes /healthz & télémétrie /drift STABLE.',
+      summary: 'Topologie DLX/DLQ quorum + Chaos 4/4 PASS + S3 0,0 % perte + probes HEAD 200 & /drift STABLE.',
+      stepNos: ['16.1', '16.2', '16.3', '16.4'],
+      expectedPreview: [
+        '16.1 Topologie RabbitMQ clia.dlx & clia.dlq quorum configurée',
+        '16.2 Audit Chaos Engineering → 4/4 PASS (all_passed=true)',
+        '16.3 Scénario S3 : 5/5 rejoués, message_loss_pct == 0.0 %',
+        '16.4 Sondes /healthz, /3d-cloud, /recette-cloud (200) & /drift STABLE'
+      ],
+      steps: [
+        { from: 'rabbitmq', to: 'cicd_chaos', color: '#818cf8', label: '16.1 Topologie RabbitMQ durable clia.dlx -> clia.dlq quorum', event: 'rmq.dlq.quorum' },
+        { from: 'cicd_chaos', to: 'kyverno', color: '#34d399', label: '16.2 Exécution Audit Chaos 4/4 (S1..S4 tous PASS)', event: 'chaos.4_of_4 -> PASS' },
+        { from: 'cicd_chaos', to: 'rabbitmq', color: '#818cf8', label: '16.3 Preuve S3 : 5/5 messages rejoués · 0,0 % perte', event: 'chaos.S3.loss == 0.0%' },
+        { from: 'finops_obs', to: 'gateway', color: '#38bdf8', label: '16.4 Sondes HEAD 200 (/healthz, /3d-cloud, /recette-cloud) & /drift', event: 'probes.200 + drift.stable' }
+      ]
+    },
+    {
+      id: 'REC-CL-17', domain: 'D7', pillar: 'infra',
+      name: 'REC-CL-17 · Multi-Hébergement 0 € & Plan de Bascule < 30 s',
+      badge: 'D7 · 0 € HA', color: '#2dd4bf',
+      cloudRole: 'Continuité de Service 0 € : pages statiques GitHub Pages instantanées, passerelle FastAPI/local_server sur 0.0.0.0:$PORT, Codespaces port 8000 et bascule secours Cloudflare Tunnel.',
+      summary: 'Pages HTML statiques + routes live /demo, /3d-cloud, /recette-cloud (200) + bind 0.0.0.0:$PORT + devcontainer.',
+      stepNos: ['17.1', '17.2', '17.3', '17.4'],
+      expectedPreview: [
+        '17.1 3 pages statiques GitHub Pages (cloud-3d, go-demo, recette)',
+        '17.2 Probes live /demo, /3d-cloud, /recette-cloud → HTTP 200',
+        '17.3 Bind 0.0.0.0:$PORT & Codespaces forwardPorts [8000]',
+        '17.4 Plan de bascule secours (--warmup + cloudflared) prêt'
+      ],
+      steps: [
+        { from: 'hosting', to: 'gateway', color: '#2dd4bf', label: '17.1 Vérifier présence des livrables GitHub Pages (0 veille)', event: 'pages.static.3_ok' },
+        { from: 'hosting', to: 'gateway', color: '#38bdf8', label: '17.2 Probes live HEAD /demo, /3d-cloud, /recette-cloud -> 200', event: 'routes.live -> 200' },
+        { from: 'hosting', to: 'k3d', color: '#34d399', label: '17.3 Bind 0.0.0.0:$PORT & .devcontainer port 8000', event: 'bind.0_0_0_0_port' },
+        { from: 'hosting', to: 'cicd_chaos', color: '#fbbf24', label: '17.4 Plan de bascule Codespaces / PC LAN + Cloudflare Tunnel', event: 'ha.fallback.ready' }
+      ]
+    },
+    {
+      id: 'REC-CL-18', domain: 'D7', pillar: 'infra',
+      name: 'REC-CL-18 · Pipeline DevSecOps CI/CD (5 Jobs, Trivy SHA, Jira)',
+      badge: 'D7 · CI/CD', color: '#f59e0b',
+      cloudRole: 'Chaîne DevSecOps GitHub Actions : Ruff, suite TDD unittest, OpenTofu 1.8.8, Trivy épinglé par commit SHA immuable (a9c7b0f0...), smoke test Docker et traçabilité Jira CLIA.',
+      summary: 'Audit .github/workflows/ci.yml (5 jobs + Trivy SHA), suites tests/test_*.py & traçabilité Jira CLIA.',
+      stepNos: ['18.1', '18.2', '18.3', '18.4'],
+      expectedPreview: [
+        '18.1 Gate Ruff lint configuré sur services/, observability/, tests/',
+        '18.2 Suites TDD unittest présentes (>= 7 fichiers test_*.py)',
+        '18.3 5 jobs CI + Trivy épinglé par SHA a9c7b0f0…',
+        '18.4 Contrôle PR CLIA-[0-9]+ & traçabilité backlog Jira'
+      ],
+      steps: [
+        { from: 'cicd_chaos', to: 'gateway', color: '#38bdf8', label: '18.1 Gate statique Ruff lint configuré en CI', event: 'ci.ruff.configured' },
+        { from: 'cicd_chaos', to: 'postgres', color: '#34d399', label: '18.2 Suites TDD unittest présentes (tapez "tdd" en CMD pour lancer)', event: 'ci.tdd.suites_ok' },
+        { from: 'cicd_chaos', to: 'kyverno', color: '#fbbf24', label: '18.3 5 jobs GitHub Actions + Trivy SHA a9c7b0f0…', event: 'ci.5_jobs + trivy.sha' },
+        { from: 'cicd_chaos', to: 'hosting', color: '#f59e0b', label: '18.4 Gouvernance Jira CLIA (regex PR + capture 32/32 Done)', event: 'jira.32_done.verified' }
+      ]
+    }
+  ];
+
   const BACKBONE = [
     ['tenants','keycloak'],['keycloak','gateway'],['gateway','hosting'],
     ['gateway','k3d'],['gateway','opentofu'],['gateway','kyverno'],
@@ -670,7 +1266,14 @@
   // 3. STATE, REAL AUTH LOGIN & LIVE CLOUD VERIFICATION ENGINE
   // =========================================================================
   const cam = { yaw:-0.42, pitch:0.46, targetYaw:-0.42, targetPitch:0.46, zoom:0.93, targetZoom:0.93, autoOrbit:true, dragging:false, lastX:0, lastY:0 };
+  const RECETTE_STORAGE_KEY = 'clia_cahier_recette_cloud_v1';
+  const urlParams = new URLSearchParams(window.location.search);
+  const initialApiBase = (urlParams.get('api') || '').trim().replace(/\/+$/, '');
+
   const state = {
+    studioMode: urlParams.get('mode') === '18' ? '18' : '8', // '8' | '18'
+    recetteDomain: 'ALL', // 'ALL' | 'D1'..'D7'
+    apiBase: initialApiBase,
     scenarioIdx: 0,
     stepIdx: 0,
     stepT: 0,
@@ -683,18 +1286,36 @@
     time: 0,
     backendOnline: false,
     authCache: {},        // login -> {token, user}
+    cmdUser: null,        // active CMD session alias/login
     lastUploadedPdfId: null,
     runningLive: false,
     scenarioResults: {},
+    recetteResults: {},   // 'REC-CL-01' -> { status, ms, checks, summary }
     livePulses: []
   };
+
+  function getActiveScenarios() {
+    return state.studioMode === '18' ? RECETTE_SCENARIOS : SCENARIOS;
+  }
+  function getActiveResultsMap() {
+    return state.studioMode === '18' ? state.recetteResults : state.scenarioResults;
+  }
+  function apiUrl(path) {
+    if (/^https?:\/\//i.test(path)) return path;
+    return `${state.apiBase}${path}`;
+  }
 
   let projectedHitboxes = [];
 
   const kpiBackendEl = document.getElementById('kpi-backend');
   const kpiScoreEl = document.getElementById('kpi-score');
+  const kpiRecetteScoreEl = document.getElementById('kpi-recette-score');
   const kpiSecScoreEl = document.getElementById('kpi-sec-score');
   const kpiInfraScoreEl = document.getElementById('kpi-infra-score');
+  const leftPanelHeadingEl = document.getElementById('left-panel-heading');
+  const scenarioBadgeEl = document.getElementById('scenario-badge');
+  const controlsMode8El = document.getElementById('controls-mode-8');
+  const controlsMode18El = document.getElementById('controls-mode-18');
   const scenarioButtonsEl = document.getElementById('scenario-buttons');
   const stepItemsEl = document.getElementById('step-items');
   const stepProgressEl = document.getElementById('step-progress');
@@ -712,6 +1333,15 @@
   const btnRunFooter = document.getElementById('btn-run-footer');
   const btnRunSec = document.getElementById('btn-run-sec');
   const btnRunInfra = document.getElementById('btn-run-infra');
+  const btnRunDom = document.getElementById('btn-run-dom');
+  const btnSyncPv = document.getElementById('btn-sync-pv');
+  const canvasStageEl = document.getElementById('canvas-stage');
+  const cmdDrawerEl = document.getElementById('cmd-drawer');
+  const cmdOutputEl = document.getElementById('cmd-output');
+  const cmdInputEl = document.getElementById('cmd-input');
+  const cmdPromptEl = document.getElementById('cmd-prompt');
+  const btnToggleCmd = document.getElementById('btn-toggle-cmd');
+  const btnToggleCmdTop = document.getElementById('btn-toggle-cmd-top');
 
   function esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -750,8 +1380,16 @@
     const secPass = secSc.filter(s => state.scenarioResults[s.id]?.status === 'PASS').length;
     const infraPass = infraSc.filter(s => state.scenarioResults[s.id]?.status === 'PASS').length;
 
+    const recTotal = RECETTE_SCENARIOS.length;
+    const recPassed = RECETTE_SCENARIOS.filter(s => state.recetteResults[s.id]?.status === 'PASS').length;
+
     kpiScoreEl.innerHTML = `<span class="dot" style="background:${passed === total ? 'var(--emerald)' : 'var(--cyan)'}"></span>Tests Cloud : <strong>${passed} / ${total}${passed === total ? ' PASS' : ''}</strong>`;
     kpiScoreEl.classList.toggle('pass', passed === total);
+
+    if (kpiRecetteScoreEl) {
+      kpiRecetteScoreEl.innerHTML = `<span class="dot" style="background:${recPassed === recTotal ? 'var(--emerald)' : 'var(--cyan)'}"></span>Recette : <strong>${recPassed} / ${recTotal}${recPassed === recTotal ? ' PASS' : ''}</strong>`;
+      kpiRecetteScoreEl.classList.toggle('pass', recPassed === recTotal);
+    }
 
     kpiSecScoreEl.innerHTML = `<span class="dot" style="background:${secPass === secSc.length ? 'var(--emerald)' : '#a78bfa'}"></span>Zero-Trust : <strong>${secPass}/${secSc.length}</strong>`;
     kpiSecScoreEl.classList.toggle('pass', secPass === secSc.length);
@@ -760,29 +1398,82 @@
     kpiInfraScoreEl.classList.toggle('pass', infraPass === infraSc.length);
   }
 
+  function syncRecetteToStorage(recId = null) {
+    try {
+      let existing = null;
+      const raw = localStorage.getItem(RECETTE_STORAGE_KEY);
+      if (raw) existing = JSON.parse(raw);
+      const payload = existing && typeof existing === 'object'
+        ? {
+            activeDomain: existing.activeDomain || 'ALL',
+            activeMode: existing.activeMode || 'Tous',
+            dark: Boolean(existing.dark),
+            collapsed: existing.collapsed || {},
+            stepStatus: { ...(existing.stepStatus || {}) },
+            observations: { ...(existing.observations || {}) },
+            lastUpdated: ''
+          }
+        : {
+            activeDomain: 'ALL',
+            activeMode: 'Tous',
+            dark: false,
+            collapsed: {},
+            stepStatus: {},
+            observations: {},
+            lastUpdated: ''
+          };
+
+      const targetIds = recId ? [recId] : Object.keys(state.recetteResults);
+      const ts = new Date().toLocaleString('fr-FR');
+      targetIds.forEach(id => {
+        const res = state.recetteResults[id];
+        const sc = RECETTE_SCENARIOS.find(x => x.id === id);
+        if (!res || !sc) return;
+        sc.stepNos.forEach((no, idx) => {
+          const chk = res.checks[idx];
+          payload.stepStatus[`${id}_${no}`] = chk ? (chk.passed ? 'PASS' : 'FAIL') : (res.status === 'PASS' ? 'PASS' : 'FAIL');
+        });
+        const okCount = res.checks.filter(c => c.passed).length;
+        const summaryChecks = res.checks.map(c => `${c.passed ? '✓' : '✗'} ${c.label} (${c.actual})`).join(' | ');
+        payload.observations[id] = `[Studio 3D Live · ${ts} · ${res.ms} ms] ${res.status} (${okCount}/${res.checks.length}) — ${summaryChecks}`;
+      });
+      payload.lastUpdated = `${ts} (Studio 3D Live)`;
+      localStorage.setItem(RECETTE_STORAGE_KEY, JSON.stringify(payload));
+      return targetIds.length;
+    } catch {
+      return 0;
+    }
+  }
+
   async function detectBackend() {
     try {
-      const res = await fetch('/healthz', { cache: 'no-store' });
+      const res = await fetch(apiUrl('/healthz'), { cache: 'no-store' });
       if (!res.ok) throw new Error('offline');
       const data = await res.json();
       state.backendOnline = Boolean(data.status === 'ok');
       if (state.backendOnline) {
-        const hostLbl = window.location.host || '127.0.0.1:8000';
+        const hostLbl = state.apiBase ? state.apiBase.replace(/^https?:\/\//i, '') : (window.location.host || '127.0.0.1:8000');
+        const baseNav = state.apiBase || '';
         const backEl = document.getElementById('link-portal-back');
+        const pvEl = document.getElementById('link-recette-pv');
         const iaEl = document.getElementById('link-studio-ia');
         const driftEl = document.getElementById('link-drift');
-        if (backEl) backEl.href = '/demo';
-        if (iaEl) iaEl.href = '/3d';
-        if (driftEl) driftEl.href = '/drift';
+        if (backEl) backEl.href = `${baseNav}/demo`;
+        if (pvEl) pvEl.href = state.apiBase ? `${baseNav}/recette-cloud` : '/recette-cloud';
+        if (iaEl) iaEl.href = `${baseNav}/3d`;
+        if (driftEl) driftEl.href = `${baseNav}/drift`;
         kpiBackendEl.innerHTML = `<span class="dot" style="background:var(--emerald)"></span><strong>API LIVE (${esc(hostLbl)})</strong>`;
         kpiBackendEl.classList.add('pass');
-        appendLog('#34d399', `Passerelle Cloud connectée (${data.service}) sur ${hostLbl} — authentification réelle POST /api/v1/auth/login active.`);
-        setBanner('API LIVE', '#34d399', 'Serveur Cloud connecté — cliquez « Lancer TOUS les Tests Cloud (8/8) » pour démontrer en direct l\'architecture Cloud Computing');
+        appendLog('#34d399', `Passerelle Cloud connectée (${data.service}) sur ${hostLbl} — Modes 8/8, Recette 18/18 et Terminal CMD prêts.`);
+        setBanner('API LIVE', '#34d399', `Serveur Cloud connecté (${hostLbl}) — lancez 8/8, Recette 18/18 ou tapez une commande dans le Terminal CMD (Ctrl+K)`);
+        if (typeof cmdPrint === 'function') cmdPrint(`✓ API LIVE connectée sur ${hostLbl} (${data.service}) — prêt pour "run all" (18/18) ou "help".`, 'cmd-pass');
       }
     } catch {
       state.backendOnline = false;
       kpiBackendEl.innerHTML = `<span class="dot" style="background:var(--cyan)"></span>Mode Autonome`;
-      appendLog('#38bdf8', 'Mode autonome hors-ligne (lancez local_server.py puis ouvrez /3d-cloud).');
+      kpiBackendEl.classList.remove('pass');
+      appendLog('#38bdf8', 'Mode autonome hors-ligne (lancez local_server.py puis ouvrez /3d-cloud ou tapez "api http://127.0.0.1:8000" en CMD).');
+      if (typeof cmdPrint === 'function') cmdPrint('⚠ Mode Autonome (backend hors-ligne). Lancez local_server.py ou tapez : api http://127.0.0.1:8000', 'cmd-warn');
     }
   }
 
@@ -791,7 +1482,7 @@
     if (token) headers['Authorization'] = `Bearer ${token}`;
     if (body !== null) headers['Content-Type'] = 'application/json';
     const t0 = performance.now();
-    const res = await fetch(url, { method, headers, body: body !== null ? JSON.stringify(body) : undefined });
+    const res = await fetch(apiUrl(url), { method, headers, body: body !== null ? JSON.stringify(body) : undefined });
     const ms = Math.round((performance.now() - t0) * 10) / 10;
     const ctype = (res.headers.get('content-type') || '').toLowerCase();
     let json = {};
@@ -852,7 +1543,7 @@
     state.stepIdx = stepIdx;
     state.stepT = 0;
     state.selectedNodeId = null;
-    const sc = SCENARIOS[scenarioIdx];
+    const sc = getActiveScenarios()[scenarioIdx];
     const st = sc.steps[stepIdx];
     emitLivePulse(st.from, st.to, color);
     renderSteps();
@@ -862,7 +1553,7 @@
     latencyBadgeEl.textContent = `${ms} ms`;
     liveJsonEl.textContent = JSON.stringify(jsonObj, null, 2);
     appendLog(color, `[${pill}] ${msg} (${ms} ms)`);
-    await sleep(state.runningLive ? 340 : 520);
+    await sleep(state.runningLive ? 230 : 420);
   }
 
   function recordCheck(checks, label, actual, passed) {
@@ -972,7 +1663,8 @@
 
         const rSse = await apiCall('GET', `/api/v1/events/stream?once=1&token=${encodeURIComponent(sanae.token)}`);
         const rDocs = await apiCall('GET', '/api/v1/documents', sanae.token);
-        const targetDoc = (rDocs.json.documents || [])[0];
+        const docsList = rDocs.json.documents || [];
+        const targetDoc = docsList.find(d => !d.quarantined && d.remediation_action !== 'HITL_REVIEW') || docsList[0];
         const rCom = await apiCall('POST', `/api/v1/documents/${targetDoc.doc_id}/comments`, sanae.token, {
           text: 'Vérification collaborative temps réel depuis Studio 3D Cloud'
         });
@@ -1151,21 +1843,760 @@
   }
 
   function runAllLiveScenarios() {
+    if (state.studioMode === '18') return runAllRecette18();
     setFilter('all', false);
     setCameraPreset('iso');
     return runScenarioSubset(SCENARIOS.map((_, i) => i), 'Suite Cloud complète (8/8)');
   }
   function runSecSuite() {
+    setStudioMode('8', false);
     setFilter('sec', false);
     setCameraPreset('sec');
     const idxs = SCENARIOS.map((s, i) => (s.pillar === 'sec' ? i : -1)).filter(i => i >= 0);
     return runScenarioSubset(idxs, 'Suite Zero-Trust & Collab (4/4)');
   }
   function runInfraSuite() {
+    setStudioMode('8', false);
     setFilter('infra', false);
     setCameraPreset('infra');
     const idxs = SCENARIOS.map((s, i) => (s.pillar === 'infra' ? i : -1)).filter(i => i >= 0);
     return runScenarioSubset(idxs, 'Suite Infra, FinOps & Chaos (4/4)');
+  }
+
+  // =========================================================================
+  // 3B. ENGINE RECETTE COMPLETE 18/18 (73 ÉTAPES) + SYNC CAHIER DE RECETTE
+  // =========================================================================
+  async function animateAuditChecks(idx, checksArr, evidenceObj, ms, pills) {
+    const checks = [];
+    for (let s = 0; s < checksArr.length; s++) {
+      const c = checksArr[s];
+      recordCheck(checks, `${c.step} ${c.label}`, c.actual, c.passed);
+      const pill = pills[s] || (c.passed ? 'PASS' : 'FAIL');
+      const col = c.passed ? (pill.includes('DENY') || pill.includes('403') || pill.includes('401') ? '#fb7185' : '#34d399') : '#fb7185';
+      await animateStep(idx, Math.min(s, RECETTE_SCENARIOS[idx].steps.length - 1), pill, col, `${c.label} → ${c.actual}`, s === checksArr.length - 1 ? evidenceObj : c, ms, checks);
+    }
+    return checks;
+  }
+
+  async function runSingleRecetteScenario(idx) {
+    if (state.studioMode !== '18') setStudioMode('18', false);
+    const sc = RECETTE_SCENARIOS[idx];
+    if (!sc) return false;
+    if (!state.backendOnline) {
+      selectScenario(idx);
+      setBanner('HORS-LIGNE', '#fbbf24', `Lancez local_server.py puis ouvrez /3d-cloud (ou tapez "api http://127.0.0.1:8000" en CMD)`);
+      cmdPrint(`✗ [${sc.id}] Backend hors-ligne. Lancez local_server.py ou tapez : api http://127.0.0.1:8000`, 'cmd-warn');
+      return false;
+    }
+
+    const tStart = performance.now();
+    state.playing = false;
+    document.getElementById('btn-play').textContent = '▶ Lecture';
+    selectScenario(idx);
+    let checks = [];
+    appendLog(sc.color, `>>> [RECETTE] ${sc.name}`);
+    cmdPrint(`▶ Exécution ${sc.name}…`, 'cmd-echo');
+
+    try {
+      if (sc.id === 'REC-CL-01' || sc.id === 'REC-CL-02') {
+        const r = await apiCall('GET', '/api/v1/recette/caas');
+        const sub = sc.id === 'REC-CL-01' ? r.json.rec_cl_01 : r.json.rec_cl_02;
+        if (r.status !== 200 || !sub) throw new Error(`HTTP ${r.status} sur /api/v1/recette/caas`);
+        checks = await animateAuditChecks(idx, sub.checks, sub.evidence, r.ms, sc.id === 'REC-CL-01' ? ['K3D YAML', '3 NŒUDS', 'TRAEFIK', 'EVICTION'] : ['HELM SH', '6 CHARTS', '5 SECRETS', 'RAM OK']);
+      }
+      else if (sc.id === 'REC-CL-03') {
+        const r = await apiCall('GET', '/api/v1/recette/caas');
+        const sub = r.json.rec_cl_03;
+        const rHz = await apiCall('GET', '/healthz');
+        const r401 = await apiCall('GET', '/api/v1/whoami');
+        if (r.status !== 200 || !sub) throw new Error(`HTTP ${r.status} sur /api/v1/recette/caas`);
+        const merged = sub.checks.map(c => ({ ...c }));
+        merged[2] = { step: '3.3', label: 'HEALTHCHECK /healthz (200) & /whoami sans JWT (401)', actual: `healthz=${rHz.status} · whoami=${r401.status}`, passed: rHz.status === 200 && r401.status === 401 && sub.checks[2].passed };
+        checks = await animateAuditChecks(idx, merged, { ...sub.evidence, live_healthz: rHz.status, live_whoami_no_jwt: r401.status }, Math.round(r.ms + rHz.ms + r401.ms), ['ALPINE', 'UID 10001', 'HTTP 401', 'TRIVY 0']);
+      }
+      else if (sc.id === 'REC-CL-04' || sc.id === 'REC-CL-05' || sc.id === 'REC-CL-06') {
+        const r = await apiCall('GET', '/api/v1/recette/iac-policies');
+        const keyMap = { 'REC-CL-04': 'rec_cl_04', 'REC-CL-05': 'rec_cl_05', 'REC-CL-06': 'rec_cl_06' };
+        const sub = r.json[keyMap[sc.id]];
+        if (r.status !== 200 || !sub) throw new Error(`HTTP ${r.status} sur /api/v1/recette/iac-policies`);
+        const pills = sc.id === 'REC-CL-04'
+          ? ['TOFU HCL', '5 NS', '6 RES/TN', '0 DRIFT']
+          : (sc.id === 'REC-CL-05' ? ['ENFORCE 3', 'DENIED', '3 RÈGLES', '0 ROGUE'] : ['NETPOL', 'INGRESS', 'EGRESS 0', 'SA FALSE']);
+        checks = await animateAuditChecks(idx, sub.checks, sub.evidence, r.ms, pills);
+      }
+      else if (sc.id === 'REC-CL-07') {
+        const r401 = await apiCall('GET', '/api/v1/whoami');
+        recordCheck(checks, '7.1 GET /whoami sans JWT == 401', `HTTP ${r401.status}`, r401.status === 401);
+        await animateStep(idx, 0, 'HTTP 401', '#fb7185', 'Zero-Trust : /api/v1/whoami bloqué sans JWT', r401.json, r401.ms, checks);
+
+        const rBad = await apiCall('POST', '/api/v1/auth/login', null, { login: 'salma.berrada@restaurant-b.ma', password: '9999' });
+        recordCheck(checks, '7.2 Mauvais mot de passe (9999) == 401', `HTTP ${rBad.status}`, rBad.status === 401);
+        await animateStep(idx, 1, 'AUTH 401', '#fb7185', 'Mot de passe erroné rejeté (HTTP 401, 0 jeton)', rBad.json, rBad.ms, checks);
+
+        const salma = await loginAs('salma.berrada@restaurant-b.ma');
+        const uuidOk = /^[0-9a-f-]{36}$/i.test(salma.user?.id || '');
+        recordCheck(checks, '7.3 Login salma.berrada (1234) + UUIDv5', `${salma.user?.id?.slice(0, 8)}… (${salma.user?.company_id})`, uuidOk && salma.user?.company_id === 'restaurant-b');
+        await animateStep(idx, 2, 'JWT 200', '#60a5fa', `JWT signé pour ${salma.user.login} (UUID ${salma.user.id})`, salma.user, salma.ms, checks);
+
+        const rUsers = await apiCall('GET', '/api/v1/tenants/restaurant-b/users', salma.token);
+        const uList = rUsers.json.users || [];
+        recordCheck(checks, '7.4 GET /restaurant-b/users == 10 isolés', `${uList.length} utilisateurs`, rUsers.status === 200 && uList.length === 10 && uList.every(u => u.company_id === 'restaurant-b'));
+        await animateStep(idx, 3, 'USERS 10', '#34d399', `10 utilisateurs isolés restaurant-b chargés (0 fuite)`, { count: uList.length, company_id: 'restaurant-b' }, rUsers.ms, checks);
+      }
+      else if (sc.id === 'REC-CL-08') {
+        const salma = await loginAs('salma.berrada@restaurant-b.ma');
+        const youssef = await loginAs('youssef.amrani@telecom-a.ma');
+
+        const rU403 = await apiCall('GET', '/api/v1/tenants/societe-ee/users', salma.token);
+        recordCheck(checks, '8.1 Resto B → societe-ee/users == 403', `HTTP ${rU403.status}`, rU403.status === 403);
+        await animateStep(idx, 0, 'HTTP 403', '#fb7185', 'Blocage cross-tenant sur societe-ee/users', rU403.json, rU403.ms, checks);
+
+        const rC403 = await apiCall('GET', '/api/v1/tenants/societe-ee/context', salma.token);
+        recordCheck(checks, '8.2 Resto B → societe-ee/context == 403', `HTTP ${rC403.status}`, rC403.status === 403);
+        await animateStep(idx, 1, 'HTTP 403', '#fb7185', 'Blocage cross-tenant sur societe-ee/context', rC403.json, rC403.ms, checks);
+
+        const rF403 = await apiCall('GET', '/api/v1/tenants/societe-ee/finops/forecast', youssef.token);
+        recordCheck(checks, '8.3 Télécom A → societe-ee/forecast == 403', `HTTP ${rF403.status}`, rF403.status === 403);
+        await animateStep(idx, 2, 'HTTP 403', '#fb7185', 'Blocage FinOps croisé telecom-a → societe-ee', rF403.json, rF403.ms, checks);
+
+        const rOwn = await apiCall('GET', '/api/v1/tenants/restaurant-b/context', salma.token);
+        recordCheck(checks, '8.4 Propre contexte restaurant-b == 200', `HTTP ${rOwn.status}`, rOwn.status === 200 && rOwn.json.tenant_id === 'restaurant-b');
+        await animateStep(idx, 3, 'OWN 200', '#34d399', 'Accès légitime restaurant-b/context validé (200)', rOwn.json, rOwn.ms, checks);
+      }
+      else if (sc.id === 'REC-CL-09') {
+        const r = await apiCall('GET', '/api/v1/recette/postgres-rls');
+        if (r.status !== 200) throw new Error(`HTTP ${r.status} sur /api/v1/recette/postgres-rls`);
+        checks = await animateAuditChecks(idx, r.json.checks, r.json.evidence, r.ms, ['FORCE 7/7', 'FAIL-CLOSED', '30 UUIDs', 'OPT1 SQL']);
+      }
+      else if (sc.id === 'REC-CL-10') {
+        const sanae = await loginAs('sanae.benali@societe-ee.ma');
+        const rBad = await apiCall('POST', '/api/v1/pdfs/upload', sanae.token, {
+          filename: 'faux_script.txt',
+          mime_type: 'text/plain',
+          content_base64: btoa('Contenu texte non PDF interdit')
+        });
+        recordCheck(checks, '10.1 Rejet fichier non-PDF (400/415)', `HTTP ${rBad.status}`, rBad.status === 400 || rBad.status === 415);
+        await animateStep(idx, 0, `HTTP ${rBad.status}`, '#fb7185', 'Validation stricte MIME/%PDF- : fichier non-PDF rejeté', rBad.json, rBad.ms, checks);
+
+        const ref = `REC-${Date.now().toString().slice(-4)}`;
+        const rUp = await apiCall('POST', '/api/v1/pdfs/upload', sanae.token, {
+          filename: `FAC-2026-${ref}_Societe_EE.pdf`,
+          mime_type: 'application/pdf',
+          content_base64: buildSamplePdfBase64(ref)
+        });
+        const docId = rUp.json.document_id;
+        state.lastUploadedPdfId = docId;
+        const shaOk = /^[0-9a-f]{64}$/i.test(rUp.json.sha256_checksum || '');
+        const expectedPath = `/storage/societe-ee/${sanae.user.id}/${docId}.pdf`;
+        recordCheck(checks, '10.2 Upload 201 + SHA-256 + chemin privé', `HTTP ${rUp.status} · ${(rUp.json.sha256_checksum || '').slice(0, 10)}…`, rUp.status === 201 && shaOk && rUp.json.storage_path === expectedPath);
+        await animateStep(idx, 1, 'UPLOAD 201', '#38bdf8', `PDF isolé stocké dans ${rUp.json.storage_path}`, rUp.json, rUp.ms, checks);
+
+        const rTst = await apiCall('POST', `/api/v1/pdfs/${docId}/tests/run`, sanae.token, { tests: ['integrity', 'structure', 'extraction', 'compliance'] });
+        const tripletOk = rTst.json.document_id === docId && rTst.json.user_id === sanae.user.id && rTst.json.company_id === 'societe-ee';
+        recordCheck(checks, '10.3 4 Tests PDF PASS + triplet', `${rTst.json.overall_status} (${rTst.json.passed_checks}/${rTst.json.total_checks})`, rTst.status === 200 && rTst.json.overall_status === 'PASS' && tripletOk);
+        await animateStep(idx, 2, 'PDF 4/4', '#c084fc', `4 tests PDF validés (${rTst.json.passed_checks}/${rTst.json.total_checks})`, rTst.json, rTst.ms, checks);
+
+        const rPre = await apiCall('POST', `/api/v1/pdfs/${docId}/presign`, sanae.token, { ttl_seconds: 120 });
+        const rDl = await apiCall('GET', rPre.json.download_url);
+        recordCheck(checks, '10.4 URL HMAC 120s → Download PDF 200', `HTTP ${rDl.status} (${rDl.json.bytes} o)`, rPre.status === 200 && rDl.status === 200 && rDl.json.sha256 === rUp.json.sha256_checksum);
+        await animateStep(idx, 3, 'HMAC 200', '#34d399', `Flux binaire vérifié (${rDl.json.bytes} octets, SHA-256 identique)`, { presign: rPre.json, download: rDl.json }, Math.round(rPre.ms + rDl.ms), checks);
+
+        const rBlock = await apiCall('GET', expectedPath);
+        recordCheck(checks, '10.5 Accès direct /storage/... == 403', `HTTP ${rBlock.status}`, rBlock.status === 403);
+        await animateStep(idx, 4, 'STORAGE 403', '#fb7185', 'Accès direct /storage/... bloqué en HTTP 403', rBlock.json, rBlock.ms, checks);
+      }
+      else if (sc.id === 'REC-CL-11') {
+        const karim = await loginAs('karim.tazi@societe-ee.ma');
+        const rSt = await apiCall('GET', '/api/v1/recette/storage-dr');
+        const rIlm = await apiCall('POST', '/api/v1/tenants/societe-ee/finops/apply-s3-tiering', karim.token, {});
+        if (rSt.status !== 200) throw new Error(`HTTP ${rSt.status} sur /api/v1/recette/storage-dr`);
+        const sChecks = [
+          rSt.json.checks[0],
+          rSt.json.checks[1],
+          { step: '11.3', label: 'POST /apply-s3-tiering (Karim) → ILM_APPLIED', actual: `${rIlm.json.status} (-${rIlm.json.s3_tiering_summary?.estimated_saving_pct}%)`, passed: rIlm.status === 200 && rIlm.json.status === 'ILM_APPLIED' },
+          rSt.json.checks[2]
+        ];
+        checks = await animateAuditChecks(idx, sChecks, { storage_dr: rSt.json.evidence, live_ilm: rIlm.json }, Math.round(rSt.ms + rIlm.ms), ['3 BUCKETS', 'ILM 3/3', 'ILM LIVE', 'R2 0$']);
+      }
+      else if (sc.id === 'REC-CL-12') {
+        const sanae = await loginAs('sanae.benali@societe-ee.ma');
+        const karim = await loginAs('karim.tazi@societe-ee.ma');
+        const rachid = await loginAs('rachid.bennani@societe-ee.ma');
+        const youssef = await loginAs('youssef.amrani@telecom-a.ma');
+
+        const rSse = await apiCall('GET', `/api/v1/events/stream?once=1&token=${encodeURIComponent(sanae.token)}`);
+        recordCheck(checks, '12.1 Flux SSE GET /events/stream == 200', `HTTP ${rSse.status}`, rSse.status === 200 && String(rSse.json.preview || '').includes('connected'));
+        await animateStep(idx, 0, 'SSE 200', '#38bdf8', 'Flux SSE societe-ee connecté (text/event-stream)', rSse.json, rSse.ms, checks);
+
+        const rDocs = await apiCall('GET', '/api/v1/documents', sanae.token);
+        const docsList = rDocs.json.documents || [];
+        const targetDoc = docsList.find(d => !d.quarantined && d.remediation_action !== 'HITL_REVIEW') || docsList[0];
+        const rCom = await apiCall('POST', `/api/v1/documents/${targetDoc.doc_id}/comments`, sanae.token, { text: 'Recette 18/18 — commentaire collaboratif SSE' });
+        recordCheck(checks, '12.2 Commentaire Sanae diffusé SSE == 200', `HTTP ${rCom.status}`, rCom.status === 200);
+        await animateStep(idx, 1, 'COM 200', '#34d399', `Commentaire temps réel posté sur ${targetDoc.doc_id}`, rCom.json, rCom.ms, checks);
+
+        const rValJun = await apiCall('POST', `/api/v1/documents/${targetDoc.doc_id}/validate`, sanae.token, {});
+        const rValDaf = await apiCall('POST', `/api/v1/documents/${targetDoc.doc_id}/validate`, karim.token, {});
+        recordCheck(checks, '12.3 RBAC Validation : Sanae 403 vs Karim 200', `Sanae=${rValJun.status} · Karim=${rValDaf.status}`, rValJun.status === 403 && rValDaf.status === 200);
+        await animateStep(idx, 2, 'RBAC OK', '#fb7185', 'RBAC prouvé : Sanae (403) bloquée vs Karim DAF (200)', { sanae: rValJun.json, karim: rValDaf.json }, Math.round(rValJun.ms + rValDaf.ms), checks);
+
+        let pdfId = state.lastUploadedPdfId;
+        if (!pdfId) {
+          const rUp = await apiCall('POST', '/api/v1/pdfs/upload', sanae.token, { filename: 'FAC-2026-OPT1-REC.pdf', mime_type: 'application/pdf', content_base64: buildSamplePdfBase64('OPT1') });
+          pdfId = rUp.json.document_id;
+          state.lastUploadedPdfId = pdfId;
+        }
+        const rSup = await apiCall('POST', `/api/v1/pdfs/${pdfId}/presign`, karim.token, { ttl_seconds: 60 });
+        const rPeer = await apiCall('POST', `/api/v1/pdfs/${pdfId}/presign`, rachid.token, { ttl_seconds: 60 });
+        const rCross = await apiCall('POST', `/api/v1/pdfs/${pdfId}/presign`, youssef.token, { ttl_seconds: 60 });
+        recordCheck(checks, '12.4 Option 1 PDF : Karim 200 · Rachid 403 · Télécom A 403', `K=${rSup.status} · R=${rPeer.status} · Y=${rCross.status}`, rSup.status === 200 && rPeer.status === 403 && rCross.status === 403);
+        await animateStep(idx, 3, 'OPT1 OK', '#34d399', 'Matrice Option 1 PDF vérifiée (Karim 200, Rachid 403, Youssef 403)', { karim: rSup.status, rachid: rPeer.status, youssef: rCross.status }, Math.round(rSup.ms + rPeer.ms + rCross.ms), checks);
+      }
+      else if (sc.id === 'REC-CL-13') {
+        const sanae = await loginAs('sanae.benali@societe-ee.ma');
+        const admin = await loginAs('zaitouniabdel@gmail.com');
+
+        const rForb = await apiCall('POST', '/api/v1/tenants/onboard', sanae.token, { tenant_id: 'unauth-co', name: 'Interdit', cost_center: 'cc-no' });
+        recordCheck(checks, '13.1 Non-admin bloqué sur /tenants/onboard (403)', `HTTP ${rForb.status}`, rForb.status === 403);
+        await animateStep(idx, 0, 'RBAC 403', '#fb7185', 'Seul platform_admin peut provisionner une entreprise (403)', rForb.json, rForb.ms, checks);
+
+        const suffix = String(Date.now()).slice(-4);
+        const slug = `cabinet-audit-${suffix}`;
+        const rOnb = await apiCall('POST', '/api/v1/tenants/onboard', admin.token, {
+          tenant_id: slug, name: `Cabinet Audit ${suffix}`, sector: 'Audit & Conseil', cost_center: `cc-aud-${suffix}`, monthly_budget_usd: 18.0
+        });
+        const members = rOnb.json.tenant?.team_members || [];
+        const hclOk = String(rOnb.json.opentofu_hcl || '').includes(slug);
+        recordCheck(checks, '13.2 Admin M1 onboard → 200 + HCL + 10 users', `${slug} (${members.length} users)`, rOnb.status === 200 && members.length === 10 && hclOk);
+        await animateStep(idx, 1, 'ONBOARD 200', '#34d399', `Locataire ${slug} provisionné en ${rOnb.ms} ms (+10 UUIDv5 & HCL)`, { slug, users: members.length, hcl_bytes: String(rOnb.json.opentofu_hcl || '').length }, rOnb.ms, checks);
+
+        const newJwt = rOnb.json.demo_jwt;
+        const rOwnU = await apiCall('GET', `/api/v1/tenants/${slug}/users`, newJwt);
+        recordCheck(checks, '13.3 Propre annuaire nouveau locataire == 10 UUIDs', `${(rOwnU.json.users || []).length} users`, rOwnU.status === 200 && (rOwnU.json.users || []).length === 10);
+        await animateStep(idx, 2, '10 UUIDS', '#38bdf8', `Nouveau locataire ${slug} accède à ses 10 comptes isolés`, { count: (rOwnU.json.users || []).length }, rOwnU.ms, checks);
+
+        const rCross = await apiCall('GET', '/api/v1/tenants/societe-ee/users', newJwt);
+        recordCheck(checks, '13.4 Nouveau locataire → societe-ee/users == 403', `HTTP ${rCross.status}`, rCross.status === 403);
+        await animateStep(idx, 3, 'HTTP 403', '#fb7185', `Étanchéité immédiate : ${slug} → societe-ee rejeté (403)`, rCross.json, rCross.ms, checks);
+      }
+      else if (sc.id === 'REC-CL-14') {
+        const sanae = await loginAs('sanae.benali@societe-ee.ma');
+        const karim = await loginAs('karim.tazi@societe-ee.ma');
+
+        const rOv = await apiCall('GET', '/api/v1/finops/overview', karim.token);
+        recordCheck(checks, '14.1 Vue FinOps FOCUS cloisonnée == 200', `HTTP ${rOv.status}`, rOv.status === 200);
+        await animateStep(idx, 0, 'FOCUS 200', '#fbbf24', 'Vue FinOps FOCUS cloisonnée chargée', rOv.json, rOv.ms, checks);
+
+        const rFc = await apiCall('GET', '/api/v1/tenants/societe-ee/finops/forecast', karim.token);
+        const mape = Number(rFc.json.backtest_mape_pct);
+        recordCheck(checks, '14.2 Prévision J+30 (30j) & MAPE <= 15 %', `$${rFc.json.predicted_cost_usd} · MAPE ${mape}%`, rFc.status === 200 && (rFc.json.daily_forecast || []).length === 30 && mape <= 15.0);
+        await animateStep(idx, 1, `MAPE ${mape}%`, '#38bdf8', `Prévision J+30 E&E : $${rFc.json.predicted_cost_usd} (MAPE ${mape}% <= 15%)`, rFc.json, rFc.ms, checks);
+
+        const rJun = await apiCall('POST', '/api/v1/tenants/societe-ee/finops/apply-rightsizing', sanae.token, { autopilot: true });
+        recordCheck(checks, '14.3 Sanae apply-rightsizing == 403', `HTTP ${rJun.status}`, rJun.status === 403);
+        await animateStep(idx, 2, 'RBAC 403', '#fb7185', 'Sanae (tenant_user) bloquée sur mutation quotas IaC (403)', rJun.json, rJun.ms, checks);
+
+        const rApp = await apiCall('POST', '/api/v1/tenants/societe-ee/finops/apply-rightsizing', karim.token, { autopilot: true });
+        const aq = rApp.json.applied_quotas || {};
+        recordCheck(checks, '14.4 Karim Right-Sizing APPLIED 375m/398Mi + HCL', `${rApp.json.status} (${aq.cpu_request}/${aq.ram_request} · -$${rApp.json.monthly_saving_usd})`, rApp.status === 200 && rApp.json.status === 'APPLIED' && aq.cpu_request === '375m' && aq.ram_request === '398Mi');
+        await animateStep(idx, 3, 'APPLIED', '#34d399', `Quotas appliqués (${aq.cpu_request}/${aq.ram_request}) · -$${rApp.json.monthly_saving_usd}/mois`, rApp.json, rApp.ms, checks);
+      }
+      else if (sc.id === 'REC-CL-15') {
+        const admin = await loginAs('zaitouniabdel@gmail.com');
+        const salma = await loginAs('salma.berrada@restaurant-b.ma');
+
+        const rSim = await apiCall('POST', '/api/v1/finops/simulate-noisy-neighbor', admin.token, { target_tenant_id: 'telecom-a', anomaly_type: 'NOISY_NEIGHBOR_CPU' });
+        recordCheck(checks, '15.1 Pic CPU Télécom A détecté == 200', `HTTP ${rSim.status} (${rSim.json.simulated_target})`, rSim.status === 200 && rSim.json.simulated_target === 'telecom-a');
+        await animateStep(idx, 0, 'CPU BURST', '#f59e0b', 'Pic CPU Noisy Neighbor simulé sur telecom-a', rSim.json, rSim.ms, checks);
+
+        recordCheck(checks, '15.2 CloudEvent clia.finops.anomaly.v1 valide', `valid=${rSim.json.cloudevent_valid}`, rSim.json.cloudevent_valid === true && rSim.json.cloudevent?.type === 'clia.finops.anomaly.v1');
+        await animateStep(idx, 1, 'CLOUDEVENT', '#fbbf24', `CloudEvent ${rSim.json.cloudevent?.type} conforme JSON Schema`, rSim.json.cloudevent, rSim.ms, checks);
+
+        const nb = rSim.json.neighbor_isolation_status || [];
+        const allStable = nb.length >= 2 && nb.every(n => n.status === 'ISOLATED_STABLE');
+        recordCheck(checks, '15.3 Voisins E&E & Resto B : ISOLATED_STABLE', `${nb.length}/${nb.length} STABLE`, allStable);
+        await animateStep(idx, 2, 'ISOLATED', '#34d399', `Locataires voisins maintenus ISOLATED_STABLE`, nb, rSim.ms, checks);
+
+        const rIso = await apiCall('GET', '/api/v1/tenants/telecom-a/finops/forecast', salma.token);
+        recordCheck(checks, '15.4 Restaurant B → FinOps Télécom A == 403', `HTTP ${rIso.status}`, rIso.status === 403);
+        await animateStep(idx, 3, 'HTTP 403', '#fb7185', 'Restaurant B bloqué (403) sur métriques Télécom A', rIso.json, rIso.ms, checks);
+      }
+      else if (sc.id === 'REC-CL-16') {
+        const admin = await loginAs('zaitouniabdel@gmail.com');
+        const rCh = await apiCall('GET', '/api/v1/chaos/audit');
+        const list = rCh.json.scenarios || [];
+        const s3Ev = (list[2] && list[2].evidence) || {};
+
+        recordCheck(checks, '16.1 RabbitMQ DLX & clia.dlq quorum configurés', `dlq=${s3Ev.rabbitmq_dlx_and_quorum_dlq_configured}`, s3Ev.rabbitmq_dlx_and_quorum_dlq_configured === true);
+        await animateStep(idx, 0, 'RMQ DLQ', '#818cf8', 'Topologie RabbitMQ clia.dlx -> clia.dlq quorum vérifiée', s3Ev, rCh.ms, checks);
+
+        recordCheck(checks, '16.2 Audit Chaos 4/4 PASS (all_passed)', `${rCh.json.passed_scenarios}/${rCh.json.total_scenarios} PASS`, rCh.status === 200 && rCh.json.all_passed === true && rCh.json.total_scenarios === 4);
+        await animateStep(idx, 1, 'CHAOS 4/4', '#34d399', 'Suite Chaos Engineering 4/4 PASS', list, rCh.ms, checks);
+
+        recordCheck(checks, '16.3 S3 Panne worker : 5/5 rejoués · 0.0 % perte', `loss=${s3Ev.message_loss_pct}%`, s3Ev.message_loss_pct === 0.0 && s3Ev.messages_replayed_on_recovery === 5);
+        await animateStep(idx, 2, '0% LOSS', '#818cf8', '5/5 messages rejoués via clia.dlq après reprise (0,0 % perte)', list[2], rCh.ms, checks);
+
+        const rH1 = await apiCall('HEAD', '/healthz');
+        const rH2 = await apiCall('HEAD', '/3d-cloud');
+        const rH3 = await apiCall('HEAD', '/recette-cloud');
+        const rDr = await apiCall('GET', '/api/v1/finops/drift', admin.token);
+        recordCheck(checks, '16.4 Probes HEAD 200 & /drift STABLE', `H=${rH1.status}/${rH2.status}/${rH3.status} · drift=${rDr.json.dataset_drift_detected}`, rH1.status === 200 && rH2.status === 200 && rH3.status === 200 && rDr.json.dataset_drift_detected === false);
+        await animateStep(idx, 3, 'STABLE', '#38bdf8', 'Sondes /healthz, /3d-cloud, /recette-cloud (200) & /drift STABLE', { probes: [rH1.status, rH2.status, rH3.status], drift: rDr.json }, Math.round(rH1.ms + rDr.ms), checks);
+      }
+      else if (sc.id === 'REC-CL-17') {
+        const r = await apiCall('GET', '/api/v1/recette/devsecops');
+        const sub = r.json.rec_cl_17;
+        const rD = await apiCall('HEAD', '/demo');
+        const rC = await apiCall('HEAD', '/3d-cloud');
+        const rP = await apiCall('HEAD', '/recette-cloud');
+        if (r.status !== 200 || !sub) throw new Error(`HTTP ${r.status} sur /api/v1/recette/devsecops`);
+        const merged = sub.checks.map(c => ({ ...c }));
+        merged[1] = { step: '17.2', label: 'Probes live /demo, /3d-cloud, /recette-cloud == 200', actual: `${rD.status}/${rC.status}/${rP.status}`, passed: rD.status === 200 && rC.status === 200 && rP.status === 200 };
+        checks = await animateAuditChecks(idx, merged, { ...sub.evidence, live_probes: { demo: rD.status, studio_3d: rC.status, recette: rP.status } }, Math.round(r.ms + rD.ms + rC.ms + rP.ms), ['PAGES 3/3', 'LIVE 200', '0.0.0.0', 'HA <30s']);
+      }
+      else if (sc.id === 'REC-CL-18') {
+        const r = await apiCall('GET', '/api/v1/recette/devsecops');
+        const sub = r.json.rec_cl_18;
+        if (r.status !== 200 || !sub) throw new Error(`HTTP ${r.status} sur /api/v1/recette/devsecops`);
+        checks = await animateAuditChecks(idx, sub.checks, sub.evidence, r.ms, ['RUFF OK', 'TDD 7+', 'TRIVY SHA', 'JIRA 32']);
+      }
+
+      const totalMs = Math.round(performance.now() - tStart);
+      state.recetteResults[sc.id] = { status: 'PASS', ms: totalMs, checks };
+      syncRecetteToStorage(sc.id);
+      updateScoreboard();
+      renderScenarioButtons();
+      renderAssertions(sc, checks);
+      appendLog('#34d399', `✓ [RECETTE PASS] ${sc.id} (${checks.length}/${checks.length} · ${totalMs} ms · synchronisé PV)`);
+      cmdPrint(`  ✓ ${sc.id} PASS (${checks.length}/${checks.length} assertions · ${totalMs} ms) — synchronisé avec le PV`, 'cmd-pass');
+      checks.forEach(c => cmdPrint(`      [OK] ${c.label} → ${c.actual}`, 'cmd-muted'));
+      return true;
+    } catch (err) {
+      const totalMs = Math.round(performance.now() - tStart);
+      state.recetteResults[sc.id] = { status: 'FAIL', ms: totalMs, checks };
+      syncRecetteToStorage(sc.id);
+      updateScoreboard();
+      renderScenarioButtons();
+      renderAssertions(sc, checks);
+      setBanner('ERREUR', '#fb7185', `${sc.id} : ${err.message}`);
+      appendLog('#fb7185', `✗ [RECETTE FAIL] ${sc.id} : ${err.message}`);
+      cmdPrint(`  ✗ ${sc.id} FAIL (${totalMs} ms) : ${err.message}`, 'cmd-fail');
+      return false;
+    }
+  }
+
+  async function runRecetteSubset(indices, label) {
+    if (state.runningLive) return;
+    setStudioMode('18', false);
+    state.runningLive = true;
+    btnRunAll.disabled = true;
+    btnRunFooter.disabled = true;
+    if (btnRunDom) btnRunDom.disabled = true;
+    btnRunAll.textContent = `⏳ ${label}…`;
+
+    indices.forEach(i => { delete state.recetteResults[RECETTE_SCENARIOS[i].id]; });
+    updateScoreboard();
+    renderScenarioButtons();
+
+    let passed = 0;
+    const tAll = performance.now();
+    cmdPrint(`═══ DÉMARRAGE ${label.toUpperCase()} (${indices.length} fiches) ═══`, 'cmd-echo');
+    for (const i of indices) {
+      const ok = await runSingleRecetteScenario(i);
+      if (ok) passed++;
+    }
+    const totalMs = Math.round(performance.now() - tAll);
+    syncRecetteToStorage();
+
+    state.runningLive = false;
+    btnRunAll.disabled = false;
+    btnRunFooter.disabled = false;
+    if (btnRunDom) btnRunDom.disabled = false;
+    updateModeChrome();
+    state.playing = true;
+    document.getElementById('btn-play').textContent = '⏸ Pause';
+
+    const okAll = passed === indices.length;
+    setBanner(`${passed} / ${indices.length} ${okAll ? 'PASS' : 'CHECK'}`, okAll ? '#34d399' : '#fb7185', `${label} terminée en ${totalMs} ms — PV Cahier de Recette synchronisé`);
+    cmdPrint(`═══ FIN ${label.toUpperCase()} : ${passed}/${indices.length} PASS (${totalMs} ms) · PV synchronisé ═══`, okAll ? 'cmd-pass' : 'cmd-fail');
+  }
+
+  function runAllRecette18() {
+    setRecetteDomain('ALL', false);
+    setCameraPreset('iso');
+    return runRecetteSubset(RECETTE_SCENARIOS.map((_, i) => i), 'Recette Cloud Complète (18/18)');
+  }
+
+  function runRecetteDomain(dom) {
+    const d = dom.toUpperCase();
+    setStudioMode('18', false);
+    setRecetteDomain(d, false);
+    const idxs = RECETTE_SCENARIOS.map((s, i) => (d === 'ALL' || s.domain === d ? i : -1)).filter(i => i >= 0);
+    if (!idxs.length) return;
+    return runRecetteSubset(idxs, d === 'ALL' ? 'Recette Cloud Complète (18/18)' : `Domaine ${d} (${idxs.length} fiches)`);
+  }
+
+  function updateModeChrome() {
+    const is18 = state.studioMode === '18';
+    document.querySelectorAll('[data-studio-mode]').forEach(b => b.classList.toggle('active', b.dataset.studioMode === state.studioMode));
+    if (controlsMode8El) controlsMode8El.style.display = is18 ? 'none' : 'block';
+    if (controlsMode18El) controlsMode18El.style.display = is18 ? 'block' : 'none';
+    if (leftPanelHeadingEl) leftPanelHeadingEl.textContent = is18 ? 'Cahier de Recette Cloud (18 Fiches)' : 'Tests Live Cloud Computing';
+    if (scenarioBadgeEl) scenarioBadgeEl.textContent = is18 ? '7 Domaines · 73 Étapes' : '4 SecOps · 4 Infra';
+    btnRunAll.textContent = is18 ? '⚡ Lancer TOUTE la Recette (18/18)' : '⚡ Lancer TOUS les Tests Cloud (8/8)';
+    btnRunFooter.textContent = is18 ? '⚡ Recette (18/18)' : '⚡ Tests Cloud (8/8)';
+  }
+
+  function setStudioMode(mode, autoSelect = true) {
+    state.studioMode = mode === '18' ? '18' : '8';
+    updateModeChrome();
+    if (autoSelect) {
+      state.scenarioIdx = 0;
+      state.stepIdx = 0;
+      state.stepT = 0;
+      state.selectedNodeId = null;
+    }
+    renderScenarioButtons();
+    renderSteps();
+    renderInspector();
+  }
+
+  function setRecetteDomain(dom, autoSelect = true) {
+    state.recetteDomain = dom;
+    document.querySelectorAll('[data-rec-dom]').forEach(b => b.classList.toggle('active', b.dataset.recDom === dom));
+    if (autoSelect && state.studioMode === '18') {
+      const first = RECETTE_SCENARIOS.findIndex(s => dom === 'ALL' || s.domain === dom);
+      if (first >= 0) state.scenarioIdx = first;
+      state.stepIdx = 0; state.stepT = 0; state.selectedNodeId = null;
+    }
+    renderScenarioButtons();
+    renderSteps();
+    renderInspector();
+  }
+
+  // =========================================================================
+  // 3C. CONSOLE CMD INTERACTIVE (EXECUTION LIGNE DE COMMANDE SUR STUDIO 3D)
+  // =========================================================================
+  const CMD_ALIASES = {
+    salma: 'salma.berrada@restaurant-b.ma',
+    sanae: 'sanae.benali@societe-ee.ma',
+    karim: 'karim.tazi@societe-ee.ma',
+    rachid: 'rachid.bennani@societe-ee.ma',
+    youssef: 'youssef.amrani@telecom-a.ma',
+    admin: 'zaitouniabdel@gmail.com',
+    m1: 'zaitouniabdel@gmail.com',
+    m2: 'afraklaabdelaziz@gmail.com',
+    m3: 'aissati689@gmail.com',
+    m4: 'nouhaila.salami99@gmail.com'
+  };
+  const cmdHistory = [];
+  let cmdHistIdx = -1;
+
+  function cmdPrint(text, cls = '') {
+    if (!cmdOutputEl) return;
+    const div = document.createElement('div');
+    div.className = 'cmd-line' + (cls ? ` ${cls}` : '');
+    div.textContent = text;
+    cmdOutputEl.appendChild(div);
+    while (cmdOutputEl.children.length > 260) cmdOutputEl.removeChild(cmdOutputEl.firstChild);
+    cmdOutputEl.scrollTop = cmdOutputEl.scrollHeight;
+  }
+
+  function toggleCmdDrawer(forceOpen = null) {
+    const open = forceOpen === null ? !cmdDrawerEl.classList.contains('open') : Boolean(forceOpen);
+    cmdDrawerEl.classList.toggle('open', open);
+    canvasStageEl.classList.toggle('cmd-open', open);
+    if (btnToggleCmd) btnToggleCmd.classList.toggle('active', open);
+    if (btnToggleCmdTop) btnToggleCmdTop.classList.toggle('pass', open);
+    if (open) setTimeout(() => cmdInputEl && cmdInputEl.focus(), 40);
+  }
+
+  function openRecettePV() {
+    const count = syncRecetteToStorage();
+    const targetUrl = state.backendOnline
+      ? (state.apiBase ? `${state.apiBase}/recette-cloud` : '/recette-cloud')
+      : 'cahier-recette-cloud.html';
+    cmdPrint(`📋 ${count} fiche(s) synchronisée(s) vers le PV — ouverture de ${targetUrl}`, 'cmd-pass');
+    window.open(targetUrl, '_blank', 'noopener');
+  }
+
+  function exportRecetteJsonFromStudio() {
+    const payload = {
+      source: 'CLIA Studio 3D Cloud + Terminal CMD',
+      exported_at: new Date().toISOString(),
+      api_base: state.apiBase || window.location.origin,
+      recette_18: RECETTE_SCENARIOS.map(sc => ({
+        id: sc.id,
+        domain: sc.domain,
+        name: sc.name,
+        result: state.recetteResults[sc.id] || { status: 'PENDING', checks: [] }
+      })),
+      soutenance_8: SCENARIOS.map(sc => ({
+        id: sc.id,
+        name: sc.name,
+        result: state.scenarioResults[sc.id] || { status: 'PENDING', checks: [] }
+      }))
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'CLIA_Studio3D_CMD_Recette_Cloud.json';
+    a.click();
+    cmdPrint('⬇️ Export JSON téléchargé : CLIA_Studio3D_CMD_Recette_Cloud.json', 'cmd-pass');
+  }
+
+  function resolveRecetteIdx(token) {
+    const t = token.toUpperCase().trim();
+    if (/^REC-CL-\d{2}$/.test(t)) return RECETTE_SCENARIOS.findIndex(s => s.id === t);
+    if (/^\d{1,2}$/.test(t)) {
+      const code = `REC-CL-${t.padStart(2, '0')}`;
+      return RECETTE_SCENARIOS.findIndex(s => s.id === code);
+    }
+    return -1;
+  }
+
+  async function executeCmdLine(rawLine) {
+    const line = String(rawLine || '').trim();
+    if (!line) return;
+    cmdHistory.push(line);
+    cmdHistIdx = cmdHistory.length;
+    cmdPrint(`${cmdPromptEl.textContent} ${line}`, 'cmd-echo');
+
+    const tokens = line.match(/'[^']*'|"[^"]*"|\S+/g) || [];
+    const cmd = (tokens[0] || '').toLowerCase();
+    const args = tokens.slice(1).map(t => t.replace(/^(['"])(.*)\1$/, '$2'));
+
+    if (cmd === 'help' || cmd === '?') {
+      cmdPrint([
+        'Commandes disponibles (Studio 3D Cloud Computing · Recette 18/18) :',
+        '  list [D1..D7 | 8]                   Lister les 18 fiches REC-CL (ou les 8 tests CL-1..8)',
+        '  show <REC-CL-XX | CL-X>             Inspecter les étapes & résultats attendus en 3D',
+        '  run <REC-CL-01..18 | 01..18>        Exécuter une ou plusieurs fiches en direct sur la scène 3D',
+        '  run D1..D7 | run domain D3          Exécuter toutes les fiches d\'un domaine Cloud',
+        '  run all | run 18                    Lancer la campagne complète 18/18 (73 étapes) + sync PV',
+        '  run 8 | run CL-1..CL-8              Lancer les tests de soutenance CL-1..CL-8',
+        '  login <salma|sanae|karim|rachid|youssef|admin|email> [mdp]   Authentifier un compte JWT',
+        '  curl [GET|POST|HEAD] <path> [--as <alias>] [--data <json>]   Requête HTTP live colorée',
+        '  tdd [full]                          Exécuter unittest côté serveur (admin requis)',
+        '  mode <8|18>                         Basculer panneau gauche (Soutenance 8 / Recette 18)',
+        '  api <http://127.0.0.1:8000 | local> Changer l\'URL du backend API et tester /healthz',
+        '  status | sync pv | open pv | export json | reset | clear'
+      ].join('\n'), 'cmd-muted');
+      return;
+    }
+
+    if (cmd === 'clear' || cmd === 'cls') {
+      cmdOutputEl.innerHTML = '';
+      return;
+    }
+
+    if (cmd === 'reset') {
+      state.recetteResults = {};
+      state.scenarioResults = {};
+      state.authCache = {};
+      state.cmdUser = null;
+      cmdPromptEl.textContent = 'clia-cloud@studio3d:~$';
+      updateScoreboard();
+      renderScenarioButtons();
+      renderInspector();
+      cmdPrint('↺ Compteurs 8/8, Recette 18/18 et cache JWT réinitialisés.', 'cmd-warn');
+      return;
+    }
+
+    if (cmd === 'status') {
+      const p8 = SCENARIOS.filter(s => state.scenarioResults[s.id]?.status === 'PASS').length;
+      const p18 = RECETTE_SCENARIOS.filter(s => state.recetteResults[s.id]?.status === 'PASS').length;
+      cmdPrint(`Backend   : ${state.backendOnline ? 'API LIVE' : 'MODE AUTONOME (hors-ligne)'} (${state.apiBase || window.location.origin})`, state.backendOnline ? 'cmd-pass' : 'cmd-warn');
+      cmdPrint(`Mode actif: ${state.studioMode === '18' ? 'Recette 18/18' : 'Soutenance 8/8'} · Session CMD: ${state.cmdUser || 'anonyme (Zero-Trust)'}`, 'cmd-muted');
+      cmdPrint(`Scores    : Soutenance ${p8}/8 · Cahier de Recette ${p18}/18`, 'cmd-muted');
+      return;
+    }
+
+    if (cmd === 'mode') {
+      const m = args[0] === '18' ? '18' : '8';
+      setStudioMode(m, true);
+      cmdPrint(`✓ Panneau basculé en Mode ${m === '18' ? 'Recette Complète (18/18)' : 'Soutenance (8/8)'}.`, 'cmd-pass');
+      return;
+    }
+
+    if (cmd === 'api') {
+      const raw = (args[0] || '').trim();
+      state.apiBase = (!raw || raw === 'local' || raw === 'same') ? '' : raw.replace(/\/+$/, '');
+      state.authCache = {};
+      cmdPrint(`🔌 Reconnexion au backend : ${state.apiBase || window.location.origin}…`, 'cmd-muted');
+      await detectBackend();
+      return;
+    }
+
+    if (cmd === 'sync' && (args[0] || '').toLowerCase() === 'pv') {
+      const n = syncRecetteToStorage();
+      cmdPrint(`✓ ${n} fiche(s) synchronisée(s) dans localStorage (${RECETTE_STORAGE_KEY}). Tapez "open pv" pour ouvrir.`, 'cmd-pass');
+      return;
+    }
+    if (cmd === 'open' && (args[0] || '').toLowerCase() === 'pv') {
+      openRecettePV();
+      return;
+    }
+    if (cmd === 'export') {
+      exportRecetteJsonFromStudio();
+      return;
+    }
+
+    if (cmd === 'list' || cmd === 'ls') {
+      const filter = (args[0] || '').toUpperCase();
+      if (filter === '8' || filter === 'CL') {
+        SCENARIOS.forEach(s => {
+          const st = state.scenarioResults[s.id]?.status || 'PRÊT';
+          cmdPrint(`  [${st.padEnd(4)}] ${s.name}`, st === 'PASS' ? 'cmd-pass' : (st === 'FAIL' ? 'cmd-fail' : 'cmd-muted'));
+        });
+        return;
+      }
+      const items = RECETTE_SCENARIOS.filter(s => !filter || filter === 'ALL' || filter === '18' || s.domain === filter);
+      if (!items.length) {
+        cmdPrint(`Domaine inconnu : ${filter}. Utilisez D1..D7, 18 ou 8.`, 'cmd-fail');
+        return;
+      }
+      items.forEach(s => {
+        const res = state.recetteResults[s.id];
+        const st = res ? `${res.status} (${res.ms}ms)` : 'PRÊT';
+        cmdPrint(`  [${s.domain}] ${s.id}  ${st.padEnd(14)} ${s.name.replace(/^REC-CL-\d+\s·\s/, '')}`, res?.status === 'PASS' ? 'cmd-pass' : (res?.status === 'FAIL' ? 'cmd-fail' : 'cmd-muted'));
+      });
+      return;
+    }
+
+    if (cmd === 'show' || cmd === 'info') {
+      const tgt = (args[0] || '').toUpperCase();
+      const rIdx = resolveRecetteIdx(tgt);
+      if (rIdx >= 0) {
+        setStudioMode('18', false);
+        selectScenario(rIdx);
+        const sc = RECETTE_SCENARIOS[rIdx];
+        cmdPrint(`${sc.name} [${sc.domain}]`, 'cmd-pass');
+        cmdPrint(`  Objectif : ${sc.cloudRole}`, 'cmd-muted');
+        sc.expectedPreview.forEach(e => cmdPrint(`    • ${e}`, 'cmd-muted'));
+        return;
+      }
+      const cIdx = SCENARIOS.findIndex(s => s.id.toUpperCase() === tgt);
+      if (cIdx >= 0) {
+        setStudioMode('8', false);
+        selectScenario(cIdx);
+        const sc = SCENARIOS[cIdx];
+        cmdPrint(`${sc.name}`, 'cmd-pass');
+        sc.expectedPreview.forEach(e => cmdPrint(`    • ${e}`, 'cmd-muted'));
+        return;
+      }
+      cmdPrint(`Fiche introuvable : ${tgt || '(vide)'}. Exemple : show REC-CL-08`, 'cmd-fail');
+      return;
+    }
+
+    if (cmd === 'login') {
+      if (!state.backendOnline) { cmdPrint('✗ Backend hors-ligne.', 'cmd-fail'); return; }
+      const rawWho = (args[0] || '').toLowerCase();
+      const loginEmail = CMD_ALIASES[rawWho] || rawWho;
+      const pwd = args[1] || '1234';
+      if (!loginEmail) { cmdPrint('Usage : login <salma|sanae|karim|rachid|youssef|admin|email> [mdp]', 'cmd-warn'); return; }
+      try {
+        delete state.authCache[loginEmail];
+        const auth = await loginAs(loginEmail, pwd);
+        state.cmdUser = loginEmail;
+        cmdPromptEl.textContent = `${loginEmail.split('@')[0]}@${auth.user.company_id}:$`;
+        emitLivePulse('tenants', 'keycloak', '#34d399');
+        cmdPrint(`✓ Connecté : ${auth.user.display_name} (${auth.user.login}) · company_id=${auth.user.company_id} · roles=[${(auth.user.roles || []).join(', ')}] · UUID=${auth.user.id}`, 'cmd-pass');
+      } catch (e) {
+        emitLivePulse('tenants', 'keycloak', '#fb7185');
+        cmdPrint(`✗ Échec authentification (${loginEmail}) : ${e.message}`, 'cmd-fail');
+      }
+      return;
+    }
+
+    if (cmd === 'curl') {
+      if (!state.backendOnline) { cmdPrint('✗ Backend hors-ligne.', 'cmd-fail'); return; }
+      let method = 'GET';
+      let path = '';
+      let asUser = state.cmdUser;
+      let dataObj = null;
+      let i = 0;
+      if (['GET', 'POST', 'HEAD'].includes((args[0] || '').toUpperCase())) {
+        method = args[0].toUpperCase();
+        i = 1;
+      }
+      path = args[i] || '';
+      for (let j = i + 1; j < args.length; j++) {
+        if (args[j] === '--as' && args[j + 1]) { asUser = CMD_ALIASES[args[j + 1].toLowerCase()] || args[j + 1]; j++; }
+        else if ((args[j] === '--data' || args[j] === '-d') && args[j + 1]) {
+          try { dataObj = JSON.parse(args[j + 1]); } catch { cmdPrint('✗ JSON invalide pour --data', 'cmd-fail'); return; }
+          j++;
+        }
+      }
+      if (!path) { cmdPrint('Usage : curl [GET|POST|HEAD] /api/v1/... [--as salma] [--data \'{"k":"v"}\']', 'cmd-warn'); return; }
+      let token = null;
+      if (asUser && asUser !== 'anon' && asUser !== 'none') {
+        try { token = (await loginAs(asUser)).token; } catch (e) { cmdPrint(`✗ Login --as ${asUser} : ${e.message}`, 'cmd-fail'); return; }
+      }
+      const res = await apiCall(method, path, token, dataObj);
+      const isOk = res.status >= 200 && res.status < 300;
+      const col = isOk ? '#34d399' : (res.status === 401 || res.status === 403 ? '#fb7185' : '#fbbf24');
+      emitLivePulse('tenants', 'gateway', col);
+      liveJsonEl.textContent = JSON.stringify(res.json, null, 2);
+      latencyBadgeEl.textContent = `${res.ms} ms`;
+      cmdPrint(`${method} ${path}${asUser ? ` (as ${asUser})` : ' (anonyme)'} → HTTP ${res.status} (${res.ms} ms)`, isOk ? 'cmd-pass' : 'cmd-fail');
+      cmdPrint(JSON.stringify(res.json, null, 2).slice(0, 700), 'cmd-json');
+      return;
+    }
+
+    if (cmd === 'tdd') {
+      if (!state.backendOnline) { cmdPrint('✗ Backend hors-ligne.', 'cmd-fail'); return; }
+      const isFull = (args[0] || '').toLowerCase() === 'full';
+      cmdPrint(`⏳ Exécution unittest côté serveur (${isFull ? 'suite complète 41 tests ~85s' : 'suites Cloud rapides ~4s'})…`, 'cmd-warn');
+      try {
+        const admin = await loginAs('zaitouniabdel@gmail.com');
+        const r = await apiCall('POST', '/api/v1/recette/run-tdd', admin.token, { full: isFull });
+        emitLivePulse('cicd_chaos', 'gateway', r.json.passed ? '#34d399' : '#fb7185');
+        liveJsonEl.textContent = JSON.stringify(r.json, null, 2);
+        latencyBadgeEl.textContent = `${r.ms} ms`;
+        cmdPrint(`${r.json.passed ? '✓' : '✗'} ${r.json.summary}`, r.json.passed ? 'cmd-pass' : 'cmd-fail');
+        (r.json.tail || []).slice(-8).forEach(ln => cmdPrint(`    ${ln}`, 'cmd-muted'));
+      } catch (e) {
+        cmdPrint(`✗ Erreur TDD : ${e.message}`, 'cmd-fail');
+      }
+      return;
+    }
+
+    if (cmd === 'run' || cmd === 'test') {
+      if (!args.length) { cmdPrint('Usage : run all | run 18 | run 8 | run D1..D7 | run REC-CL-01..18 | run CL-1..CL-8', 'cmd-warn'); return; }
+      const first = args[0].toLowerCase();
+      if (first === 'all' || first === '18') { await runAllRecette18(); return; }
+      if (first === '8') { setStudioMode('8', false); await runAllLiveScenarios(); return; }
+      if (first === 'domain' && args[1]) { await runRecetteDomain(args[1]); return; }
+      if (/^d[1-7]$/i.test(first)) { await runRecetteDomain(first); return; }
+
+      // Support single or multiple targets (e.g., run REC-CL-07 REC-CL-08 or run CL-2)
+      const recIndices = [];
+      const clIndices = [];
+      for (const a of args) {
+        const ri = resolveRecetteIdx(a);
+        if (ri >= 0) { recIndices.push(ri); continue; }
+        const ci = SCENARIOS.findIndex(s => s.id.toUpperCase() === a.toUpperCase());
+        if (ci >= 0) { clIndices.push(ci); continue; }
+        cmdPrint(`✗ Cible inconnue : "${a}" (ex: REC-CL-08, 08, D3, CL-2, all).`, 'cmd-fail');
+        return;
+      }
+      if (recIndices.length === 1) {
+        await runSingleRecetteScenario(recIndices[0]);
+      } else if (recIndices.length > 1) {
+        await runRecetteSubset(recIndices, `Sélection CMD (${recIndices.length} fiches)`);
+      }
+      if (clIndices.length === 1) {
+        setStudioMode('8', false);
+        await runSingleLiveScenario(clIndices[0]);
+      } else if (clIndices.length > 1) {
+        setStudioMode('8', false);
+        await runScenarioSubset(clIndices, `Sélection Soutenance (${clIndices.length} tests)`);
+      }
+      return;
+    }
+
+    cmdPrint(`Commande inconnue : "${cmd}". Tapez "help" pour voir les commandes disponibles.`, 'cmd-fail');
   }
 
   // =========================================================================
@@ -1334,9 +2765,12 @@
   // =========================================================================
   function renderScenarioButtons() {
     scenarioButtonsEl.innerHTML = '';
-    SCENARIOS.forEach((sc, idx) => {
-      if (state.activeFilter !== 'all' && sc.pillar !== state.activeFilter) return;
-      const res = state.scenarioResults[sc.id];
+    const list = getActiveScenarios();
+    const resMap = getActiveResultsMap();
+    list.forEach((sc, idx) => {
+      if (state.studioMode === '8' && state.activeFilter !== 'all' && sc.pillar !== state.activeFilter) return;
+      if (state.studioMode === '18' && state.recetteDomain !== 'ALL' && sc.domain !== state.recetteDomain) return;
+      const res = resMap[sc.id];
       const badgeHtml = res
         ? `<span class="tag" style="background:${res.status === 'PASS' ? 'rgba(16,185,129,0.25)' : 'rgba(244,63,94,0.25)'};color:${res.status === 'PASS' ? '#34d399' : '#fb7185'}">${res.status} ${res.ms}ms</span>`
         : `<span class="tag" style="background:${hexToRgba(sc.color, 0.2)};color:${sc.color}">${sc.badge}</span>`;
@@ -1354,7 +2788,9 @@
       card.onclick = e => {
         if (e.target && e.target.dataset && e.target.dataset.run !== undefined) {
           e.stopPropagation();
-          runSingleLiveScenario(Number(e.target.dataset.run));
+          const i = Number(e.target.dataset.run);
+          if (state.studioMode === '18') runSingleRecetteScenario(i);
+          else runSingleLiveScenario(i);
         } else {
           selectScenario(idx);
         }
@@ -1364,7 +2800,7 @@
   }
 
   function renderSteps() {
-    const sc = SCENARIOS[state.scenarioIdx];
+    const sc = getActiveScenarios()[state.scenarioIdx] || getActiveScenarios()[0];
     stepProgressEl.textContent = `${state.stepIdx + 1} / ${sc.steps.length}`;
     stepItemsEl.innerHTML = '';
     sc.steps.forEach((st, idx) => {
@@ -1380,7 +2816,8 @@
   }
 
   function renderAssertions(sc, liveChecks = null) {
-    const checks = liveChecks || state.scenarioResults[sc.id]?.checks || null;
+    const resMap = getActiveResultsMap();
+    const checks = liveChecks || resMap[sc.id]?.checks || null;
     if (!checks || !checks.length) {
       assertSummaryEl.textContent = `${sc.expectedPreview.length} attendus`;
       assertSummaryEl.style.color = 'var(--muted)';
@@ -1398,7 +2835,7 @@
   }
 
   function renderInspector() {
-    const sc = SCENARIOS[state.scenarioIdx];
+    const sc = getActiveScenarios()[state.scenarioIdx] || getActiveScenarios()[0];
     const isSec = sc.pillar === 'sec';
     cloudRoleEl.className = `role-callout ${isSec ? 'sec' : 'infra'}`;
     cloudRoleEl.innerHTML = `<strong style="color:${isSec ? '#ddd6fe' : '#a7f3d0'}">${isSec ? '🔐 Pilier Zero-Trust, Multi-Tenancy & S3' : '☁️ Pilier Infrastructure IaC, FinOps & Résilience'}</strong>${esc(sc.cloudRole)}`;
@@ -1505,7 +2942,7 @@
     cam.pitch += (cam.targetPitch - cam.pitch) * 0.12;
     cam.zoom += (cam.targetZoom - cam.zoom) * 0.12;
 
-    const sc = SCENARIOS[state.scenarioIdx];
+    const sc = getActiveScenarios()[state.scenarioIdx] || getActiveScenarios()[0];
     if (state.playing && !state.runningLive) {
       state.stepT += dt * 0.44 * state.speed;
       if (state.stepT >= 1.0) {
@@ -1596,7 +3033,63 @@
 
   const btnPlay = document.getElementById('btn-play');
   btnPlay.onclick = () => { state.playing = !state.playing; btnPlay.textContent = state.playing ? '⏸ Pause' : '▶ Lecture'; };
-  document.getElementById('btn-next').onclick = () => { const sc = SCENARIOS[state.scenarioIdx]; state.stepIdx = (state.stepIdx + 1) % sc.steps.length; state.stepT = 0; state.selectedNodeId = null; renderSteps(); renderInspector(); };
+  document.getElementById('btn-next').onclick = () => { const sc = getActiveScenarios()[state.scenarioIdx]; state.stepIdx = (state.stepIdx + 1) % sc.steps.length; state.stepT = 0; state.selectedNodeId = null; renderSteps(); renderInspector(); };
+
+  // Mode 8/18 & Recette Domain bindings
+  document.querySelectorAll('[data-studio-mode]').forEach(btn => {
+    btn.onclick = () => setStudioMode(btn.dataset.studioMode, true);
+  });
+  document.querySelectorAll('[data-rec-dom]').forEach(btn => {
+    btn.onclick = () => setRecetteDomain(btn.dataset.recDom, true);
+  });
+  if (btnRunDom) btnRunDom.onclick = () => runRecetteDomain(state.recetteDomain);
+  if (btnSyncPv) btnSyncPv.onclick = openRecettePV;
+
+  // Interactive CMD Terminal bindings
+  if (btnToggleCmd) btnToggleCmd.onclick = () => toggleCmdDrawer();
+  if (btnToggleCmdTop) btnToggleCmdTop.onclick = () => toggleCmdDrawer();
+  document.getElementById('cmd-btn-close').onclick = () => toggleCmdDrawer(false);
+  document.getElementById('cmd-btn-tall').onclick = () => cmdDrawerEl.classList.toggle('tall');
+  document.getElementById('cmd-btn-clear').onclick = () => { cmdOutputEl.innerHTML = ''; };
+  document.getElementById('cmd-btn-copy').onclick = () => {
+    navigator.clipboard?.writeText(cmdOutputEl.innerText || '');
+    cmdPrint('📋 Sortie CMD copiée dans le presse-papiers.', 'cmd-pass');
+  };
+  document.getElementById('cmd-send').onclick = () => {
+    const v = cmdInputEl.value;
+    cmdInputEl.value = '';
+    executeCmdLine(v);
+  };
+  document.querySelectorAll('.cmd-chip[data-cmd]').forEach(ch => {
+    ch.onclick = () => executeCmdLine(ch.dataset.cmd);
+  });
+  cmdInputEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      const v = cmdInputEl.value;
+      cmdInputEl.value = '';
+      executeCmdLine(v);
+    } else if (e.key === 'ArrowUp') {
+      if (cmdHistIdx > 0) { cmdHistIdx--; cmdInputEl.value = cmdHistory[cmdHistIdx] || ''; e.preventDefault(); }
+    } else if (e.key === 'ArrowDown') {
+      if (cmdHistIdx < cmdHistory.length - 1) { cmdHistIdx++; cmdInputEl.value = cmdHistory[cmdHistIdx] || ''; }
+      else { cmdHistIdx = cmdHistory.length; cmdInputEl.value = ''; }
+      e.preventDefault();
+    } else if (e.key === 'Tab') {
+      e.preventDefault();
+      const cur = cmdInputEl.value.trim();
+      const candidates = ['help', 'status', 'list', 'run all', 'run 18', 'run 8', 'run D1', 'run D2', 'run D3', 'run D4', 'run D5', 'run D6', 'run D7', 'tdd', 'sync pv', 'open pv', 'export json', 'clear', 'reset', ...RECETTE_SCENARIOS.map(s => `run ${s.id}`), ...RECETTE_SCENARIOS.map(s => `show ${s.id}`)];
+      const match = candidates.find(c => c.toLowerCase().startsWith(cur.toLowerCase()));
+      if (match) cmdInputEl.value = match;
+    } else if (e.key === 'Escape') {
+      toggleCmdDrawer(false);
+    }
+  });
+  window.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      toggleCmdDrawer();
+    }
+  });
   const spds = [0.5, 1.0, 1.5, 2.5]; let si = 1;
   document.getElementById('btn-speed').onclick = e => { si = (si + 1) % spds.length; state.speed = spds[si]; e.target.textContent = `⚡ ${state.speed.toFixed(1)}×`; };
   const btnOrbit = document.getElementById('btn-orbit');
@@ -1614,9 +3107,13 @@
   document.getElementById('btn-cam-sec').onclick = () => setCameraPreset('sec');
   document.getElementById('btn-cam-infra').onclick = () => setCameraPreset('infra');
 
+  cmdPrint('CLIA Mini-SaaS · Console CMD Studio 3D Cloud Computing (18 Fiches · 73 Étapes)', 'cmd-pass');
+  cmdPrint('Tapez "help", "list", "run all" (18/18), "run D3", "run REC-CL-08", "curl GET /api/v1/whoami", "tdd" ou "open pv".', 'cmd-muted');
+  updateModeChrome();
   selectScenario(0);
   updateScoreboard();
   detectBackend();
+  if (urlParams.get('cmd') === '1') toggleCmdDrawer(true);
   requestAnimationFrame(frame);
 })();
 </script>
