@@ -148,8 +148,70 @@ class TestCloudRecette18AndStudio3DCmd(unittest.TestCase):
             "clia_cahier_recette_cloud_v1",
             "/api/v1/recette/caas",
             "/api/v1/recette/run-tdd",
+            "/api/v1/recette/exec",
+            "executeCmdBlock",
         ):
             self.assertIn(marker, s3d, f"Marqueur manquant dans cloud-3d-e2e.html : {marker}")
+
+    def test_allowlisted_cli_exec_rbac_anti_injection_and_rec_cl_02_commands(self) -> None:
+        c_cat, _, raw_cat = self._raw("GET", "/api/v1/recette/cli-catalog")
+        self.assertEqual(c_cat, 200)
+        cmds = json.loads(raw_cat.decode("utf-8"))["commands"]
+        self.assertGreaterEqual(len(cmds), 12)
+
+        # Zero-Trust RBAC : 401 anonyme, 403 tenant_user
+        c_anon, _, _ = self._raw("POST", "/api/v1/recette/exec", body={"command": "helm list -A"})
+        self.assertEqual(c_anon, 401)
+
+        sanae_tok = self._login("sanae.benali@societe-ee.ma")
+        c_user, _, _ = self._raw("POST", "/api/v1/recette/exec", token=sanae_tok, body={"command": "helm list -A"})
+        self.assertEqual(c_user, 403)
+
+        admin_tok = self._login("zaitouniabdel@gmail.com")
+
+        # Anti-injection stricte : toute commande hors liste blanche -> 403
+        for malicious in (
+            "rm -rf /",
+            "bash -c 'whoami'",
+            "helm list -A; whoami",
+            "kubectl delete ns platform-core",
+            "docker run --rm alpine sh",
+            "cat /etc/passwd",
+        ):
+            c_mal, _, _ = self._raw("POST", "/api/v1/recette/exec", token=admin_tok, body={"command": malicious})
+            self.assertEqual(c_mal, 403, f"Injection non bloquee : {malicious}")
+
+        # 1) bash infra/helm/install-platform.sh sans --confirm -> garde-fou dry_run_guard (200)
+        c_inst, _, raw_inst = self._raw(
+            "POST",
+            "/api/v1/recette/exec",
+            token=admin_tok,
+            body={"command": "bash infra/helm/install-platform.sh"},
+        )
+        self.assertEqual(c_inst, 200)
+        d_inst = json.loads(raw_inst.decode("utf-8"))
+        self.assertTrue(d_inst["requires_confirm"])
+        self.assertEqual(d_inst["mode"], "dry_run_guard")
+        self.assertEqual(len(d_inst["audit_preview"]["helm_charts"]), 6)
+
+        # 2) Les 3 commandes de controle REC-CL-02 repondent proprement en JSON structure
+        for cmd_txt, exp_id in (
+            ("helm list -A", "helm_list"),
+            ("kubectl get secrets -n platform-core && kubectl get secrets -n platform-data", "kubectl_secrets_both"),
+            ('docker stats --no-stream --format "table {{.Name}}\\t{{.MemUsage}}"', "docker_stats"),
+        ):
+            c_ok, _, raw_ok = self._raw(
+                "POST",
+                "/api/v1/recette/exec",
+                token=admin_tok,
+                body={"command": cmd_txt},
+            )
+            self.assertEqual(c_ok, 200, f"Echec 200 sur {cmd_txt}")
+            d_ok = json.loads(raw_ok.decode("utf-8"))
+            self.assertEqual(d_ok["id"], exp_id)
+            self.assertEqual(d_ok["recette"], "REC-CL-02")
+            self.assertIn("returncode", d_ok)
+            self.assertIn("cluster_online", d_ok)
 
 
 if __name__ == "__main__":

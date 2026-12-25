@@ -613,6 +613,11 @@
           <button class="cmd-chip" data-cmd="run D2">run D2 (OpenTofu/Kyverno)</button>
           <button class="cmd-chip" data-cmd="run D3">run D3 (Zero-Trust/RLS)</button>
           <button class="cmd-chip" data-cmd="run REC-CL-10">run REC-CL-10 (PDF)</button>
+          <button class="cmd-chip amber" data-cmd="helm list -A">helm list -A</button>
+          <button class="cmd-chip amber" data-cmd="kubectl get secrets -n platform-core && kubectl get secrets -n platform-data">kubectl secrets</button>
+          <button class="cmd-chip amber" data-cmd='docker stats --no-stream --format "table {{.Name}}\t{{.MemUsage}}"'>docker stats</button>
+          <button class="cmd-chip amber" data-cmd="tofu fmt -check -recursive infra/opentofu">tofu validate</button>
+          <button class="cmd-chip" data-cmd="cli list">cli list</button>
           <button class="cmd-chip" data-cmd="curl GET /api/v1/whoami">curl 401</button>
           <button class="cmd-chip" data-cmd="curl GET /api/v1/tenants/societe-ee/users --as salma">curl 403</button>
           <button class="cmd-chip amber" data-cmd="tdd">tdd (unittest)</button>
@@ -2377,6 +2382,10 @@
         '  run 8 | run CL-1..CL-8              Lancer les tests de soutenance CL-1..CL-8',
         '  login <salma|sanae|karim|rachid|youssef|admin|email> [mdp]   Authentifier un compte JWT',
         '  curl [GET|POST|HEAD] <path> [--as <alias>] [--data <json>]   Requête HTTP live colorée',
+        '  cli list                            Afficher les 13 commandes k3d/Helm/kubectl/Docker/OpenTofu autorisées',
+        '  helm list -A | kubectl get secrets ... | docker stats ... | bash infra/helm/install-platform.sh [--confirm]',
+        '  tofu fmt -check -recursive infra/opentofu | k3d cluster list | kubectl get clusterpolicy',
+        '  (Astuce : vous pouvez coller plusieurs lignes CLI d\'un coup depuis le Cahier de Recette !)',
         '  tdd [full]                          Exécuter unittest côté serveur (admin requis)',
         '  mode <8|18>                         Basculer panneau gauche (Soutenance 8 / Recette 18)',
         '  api <http://127.0.0.1:8000 | local> Changer l\'URL du backend API et tester /healthz',
@@ -2558,6 +2567,58 @@
         (r.json.tail || []).slice(-8).forEach(ln => cmdPrint(`    ${ln}`, 'cmd-muted'));
       } catch (e) {
         cmdPrint(`✗ Erreur TDD : ${e.message}`, 'cmd-fail');
+      }
+      return;
+    }
+
+    if (cmd === 'cli' && (args[0] || '').toLowerCase() === 'list') {
+      if (!state.backendOnline) {
+        cmdPrint('✗ Backend hors-ligne. Lancez local_server.py pour consulter le catalogue CLI.', 'cmd-fail');
+        return;
+      }
+      const r = await apiCall('GET', '/api/v1/recette/cli-catalog');
+      cmdPrint('Commandes CLI autorisées (liste blanche Zero-Trust · JWT platform_admin · shell=False) :', 'cmd-pass');
+      (r.json.commands || []).forEach(c => {
+        cmdPrint(`  [${c.recette}] ${c.cmd}`, 'cmd-json');
+        cmdPrint(`             └─ ${c.desc}`, 'cmd-muted');
+      });
+      return;
+    }
+
+    const cliPrefixes = ['helm', 'kubectl', 'docker', 'k3d', 'tofu', 'bash', 'make', 'sync-cloudflare-r2.sh'];
+    if (cliPrefixes.includes(cmd) || line.toUpperCase().startsWith('DRY_RUN=TRUE')) {
+      if (!state.backendOnline) {
+        cmdPrint('✗ Backend hors-ligne. Lancez local_server.py puis ouvrez /3d-cloud pour exécuter les commandes CLI.', 'cmd-fail');
+        return;
+      }
+      cmdPrint(`⏳ Exécution CLI Zero-Trust (liste blanche · platform_admin) : ${line}`, 'cmd-muted');
+      try {
+        const admin = await loginAs('zaitouniabdel@gmail.com');
+        const r = await apiCall('POST', '/api/v1/recette/exec', admin.token, {
+          command: line,
+          confirm: line.toLowerCase().includes('--confirm')
+        });
+        if (r.status === 403) {
+          emitLivePulse('tenants', 'kyverno', '#fb7185');
+          cmdPrint(`✗ REFUSÉ (HTTP 403 Zero-Trust) : ${r.json.detail || 'Commande hors liste blanche'}`, 'cmd-fail');
+          return;
+        }
+        const d = r.json || {};
+        const col = d.passed ? '#34d399' : (d.cluster_online === false ? '#fbbf24' : '#fb7185');
+        emitLivePulse(d.from_node || 'hosting', d.to_node || 'k3d', col);
+        liveJsonEl.textContent = JSON.stringify(d, null, 2);
+        latencyBadgeEl.textContent = `${d.duration_ms || r.ms} ms`;
+        if (d.requires_confirm) {
+          cmdPrint(d.stdout || '', 'cmd-warn');
+          return;
+        }
+        const badge = d.passed ? `✓ CLI OK (rc=${d.returncode} · ${d.duration_ms} ms)` : `⚠ CLI rc=${d.returncode} (${d.duration_ms} ms)`;
+        cmdPrint(`${badge} [${d.recette}]`, d.passed ? 'cmd-pass' : (d.cluster_online === false ? 'cmd-warn' : 'cmd-fail'));
+        if (d.stdout) cmdPrint(d.stdout, 'cmd-json');
+        if (d.stderr) cmdPrint(d.stderr, d.passed ? 'cmd-muted' : 'cmd-warn');
+        if (d.hint) cmdPrint(`ℹ ${d.hint}`, 'cmd-warn');
+      } catch (e) {
+        cmdPrint(`✗ Erreur CLI : ${e.message}`, 'cmd-fail');
       }
       return;
     }
@@ -3055,19 +3116,38 @@
     navigator.clipboard?.writeText(cmdOutputEl.innerText || '');
     cmdPrint('📋 Sortie CMD copiée dans le presse-papiers.', 'cmd-pass');
   };
+  async function executeCmdBlock(rawText) {
+    const lines = String(rawText || '')
+      .split(/\r?\n/)
+      .map(l => l.trim())
+      .filter(l => l && !l.startsWith('#'));
+    for (const ln of lines) {
+      await executeCmdLine(ln);
+    }
+  }
+
   document.getElementById('cmd-send').onclick = () => {
     const v = cmdInputEl.value;
     cmdInputEl.value = '';
-    executeCmdLine(v);
+    executeCmdBlock(v);
   };
   document.querySelectorAll('.cmd-chip[data-cmd]').forEach(ch => {
-    ch.onclick = () => executeCmdLine(ch.dataset.cmd);
+    ch.onclick = () => executeCmdBlock(ch.dataset.cmd);
+  });
+  cmdInputEl.addEventListener('paste', e => {
+    const pasted = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+    if (pasted.includes('\n')) {
+      e.preventDefault();
+      cmdInputEl.value = '';
+      cmdPrint(`📋 Bloc multi-lignes collé (${pasted.split(/\r?\n/).filter(x => x.trim()).length} commandes)…`, 'cmd-muted');
+      executeCmdBlock(pasted);
+    }
   });
   cmdInputEl.addEventListener('keydown', e => {
     if (e.key === 'Enter') {
       const v = cmdInputEl.value;
       cmdInputEl.value = '';
-      executeCmdLine(v);
+      executeCmdBlock(v);
     } else if (e.key === 'ArrowUp') {
       if (cmdHistIdx > 0) { cmdHistIdx--; cmdInputEl.value = cmdHistory[cmdHistIdx] || ''; e.preventDefault(); }
     } else if (e.key === 'ArrowDown') {
@@ -3077,7 +3157,19 @@
     } else if (e.key === 'Tab') {
       e.preventDefault();
       const cur = cmdInputEl.value.trim();
-      const candidates = ['help', 'status', 'list', 'run all', 'run 18', 'run 8', 'run D1', 'run D2', 'run D3', 'run D4', 'run D5', 'run D6', 'run D7', 'tdd', 'sync pv', 'open pv', 'export json', 'clear', 'reset', ...RECETTE_SCENARIOS.map(s => `run ${s.id}`), ...RECETTE_SCENARIOS.map(s => `show ${s.id}`)];
+      const candidates = [
+        'help', 'status', 'list', 'cli list', 'helm list -A',
+        'kubectl get secrets -n platform-core && kubectl get secrets -n platform-data',
+        'docker stats --no-stream --format "table {{.Name}}\\t{{.MemUsage}}"',
+        'bash infra/helm/install-platform.sh',
+        'bash infra/helm/install-platform.sh --confirm',
+        'tofu fmt -check -recursive infra/opentofu',
+        'k3d cluster list', 'kubectl get clusterpolicy',
+        'run all', 'run 18', 'run 8', 'run D1', 'run D2', 'run D3', 'run D4', 'run D5', 'run D6', 'run D7',
+        'tdd', 'sync pv', 'open pv', 'export json', 'clear', 'reset',
+        ...RECETTE_SCENARIOS.map(s => `run ${s.id}`),
+        ...RECETTE_SCENARIOS.map(s => `show ${s.id}`)
+      ];
       const match = candidates.find(c => c.toLowerCase().startsWith(cur.toLowerCase()));
       if (match) cmdInputEl.value = match;
     } else if (e.key === 'Escape') {

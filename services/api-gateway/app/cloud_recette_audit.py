@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -672,4 +674,396 @@ def run_tdd_unittest(root: Path, *, full: bool = False) -> dict[str, Any]:
         "duration_ms": elapsed_ms,
         "summary": f"Ran {tests_run} tests — {'OK' if passed else 'FAILED'} ({elapsed_ms} ms)",
         "tail": lines[-18:],
+    }
+
+
+def _find_bash_binary() -> str | None:
+    """Prefere Git Bash sous Windows (compatible chemins Windows + helm.exe/kubectl.exe), sinon bash PATH."""
+    for candidate in (
+        r"C:\Program Files\Git\bin\bash.exe",
+        r"C:\Program Files\Git\usr\bin\bash.exe",
+    ):
+        if Path(candidate).exists():
+            return candidate
+    return shutil.which("bash")
+
+
+def _normalize_cli(raw: str) -> str:
+    return re.sub(r"\s+", " ", (raw or "").strip())
+
+
+def list_allowlisted_cli() -> list[dict[str, str]]:
+    """Catalogue public des commandes CLI autorisees en mode CMD Studio 3D."""
+    return [
+        {"id": "helm_list", "recette": "REC-CL-02", "cmd": "helm list -A", "desc": "Lister les 6 releases Helm OSS"},
+        {
+            "id": "kubectl_secrets_both",
+            "recette": "REC-CL-02",
+            "cmd": "kubectl get secrets -n platform-core && kubectl get secrets -n platform-data",
+            "desc": "Lister les 5 Secrets K8s dynamiques (platform-core & platform-data)",
+        },
+        {
+            "id": "docker_stats",
+            "recette": "REC-CL-02",
+            "cmd": 'docker stats --no-stream --format "table {{.Name}}\\t{{.MemUsage}}"',
+            "desc": "Mesurer la RAM réelle des conteneurs Docker/k3d",
+        },
+        {
+            "id": "helm_install_platform",
+            "recette": "REC-CL-02",
+            "cmd": "bash infra/helm/install-platform.sh [--confirm]",
+            "desc": "Déployer les 6 charts Helm OSS (aperçu par défaut, --confirm pour exécuter)",
+        },
+        {"id": "k3d_cluster_list", "recette": "REC-CL-01", "cmd": "k3d cluster list", "desc": "État du cluster k3d clia-minisaas"},
+        {"id": "kubectl_nodes", "recette": "REC-CL-01", "cmd": "kubectl get nodes -o wide --show-labels", "desc": "Nœuds k3d (1 server + 2 agents)"},
+        {
+            "id": "kubectl_traefik",
+            "recette": "REC-CL-01",
+            "cmd": "kubectl -n kube-system get pods -l app.kubernetes.io/name=traefik",
+            "desc": "Pod Ingress Controller Traefik",
+        },
+        {"id": "tofu_fmt_validate", "recette": "REC-CL-04", "cmd": "tofu fmt -check -recursive infra/opentofu", "desc": "Vérifier formatage & validation HCL OpenTofu"},
+        {"id": "kubectl_ns_opentofu", "recette": "REC-CL-04", "cmd": "kubectl get ns -l finops.cloud/managed-by=opentofu", "desc": "Namespaces gérés par OpenTofu"},
+        {"id": "kubectl_clusterpolicy", "recette": "REC-CL-05", "cmd": "kubectl get clusterpolicy", "desc": "3 ClusterPolicies Kyverno en mode Enforce"},
+        {
+            "id": "kubectl_rogue_pod",
+            "recette": "REC-CL-05",
+            "cmd": "kubectl run rogue-pod -n tenant-societe-ee --image=nginx:latest --restart=Never",
+            "desc": "Tester le rejet d'admission Kyverno sur rogue-pod",
+        },
+        {
+            "id": "r2_sync_dry_run",
+            "recette": "REC-CL-11",
+            "cmd": 'DRY_RUN=true TENANTS="societe-ee telecom-a restaurant-b" bash infra/data/minio/sync-cloudflare-r2.sh',
+            "desc": "Simulation DR Zero-Egress Cloudflare R2 (10 Go Free Tier)",
+        },
+        {"id": "docker_ps", "recette": "REC-CL-03", "cmd": "docker ps", "desc": "Lister les conteneurs Docker actifs"},
+    ]
+
+
+def _resolve_allowlisted_spec(command_str: str) -> dict[str, Any]:
+    """Resout une commande saisie en specification d'execution stricte (zero shell libre)."""
+    norm = _normalize_cli(command_str)
+    low = norm.lower()
+
+    if low in ("helm list -a", "helm list --all-namespaces", "helm list"):
+        return {
+            "id": "helm_list",
+            "recette": "REC-CL-02",
+            "from_node": "k3d",
+            "to_node": "postgres",
+            "steps": [["helm", "list", "-A"]],
+            "timeout": 20,
+        }
+
+    if low in (
+        "kubectl get secrets -n platform-core && kubectl get secrets -n platform-data",
+        "kubectl get secrets -n platform-core; kubectl get secrets -n platform-data",
+        "kubectl secrets",
+    ):
+        return {
+            "id": "kubectl_secrets_both",
+            "recette": "REC-CL-02",
+            "from_node": "k3d",
+            "to_node": "minio_pdf",
+            "steps": [
+                ["kubectl", "get", "secrets", "-n", "platform-core"],
+                ["kubectl", "get", "secrets", "-n", "platform-data"],
+            ],
+            "timeout": 20,
+        }
+
+    if low == "kubectl get secrets -n platform-core":
+        return {
+            "id": "kubectl_secrets_core",
+            "recette": "REC-CL-02",
+            "from_node": "k3d",
+            "to_node": "postgres",
+            "steps": [["kubectl", "get", "secrets", "-n", "platform-core"]],
+            "timeout": 20,
+        }
+
+    if low == "kubectl get secrets -n platform-data":
+        return {
+            "id": "kubectl_secrets_data",
+            "recette": "REC-CL-02",
+            "from_node": "k3d",
+            "to_node": "minio_pdf",
+            "steps": [["kubectl", "get", "secrets", "-n", "platform-data"]],
+            "timeout": 20,
+        }
+
+    if low in (
+        'docker stats --no-stream --format "table {{.name}}\\t{{.memusage}}"',
+        "docker stats --no-stream --format 'table {{.name}}\\t{{.memusage}}'",
+        "docker stats --no-stream",
+        "docker stats",
+    ):
+        return {
+            "id": "docker_stats",
+            "recette": "REC-CL-02",
+            "from_node": "k3d",
+            "to_node": "finops_obs",
+            "steps": [["docker", "stats", "--no-stream", "--format", "table {{.Name}}\t{{.MemUsage}}"]],
+            "timeout": 20,
+        }
+
+    if low in (
+        "bash infra/helm/install-platform.sh",
+        "bash infra/helm/install-platform.sh --confirm",
+        "make helm-up",
+        "make helm-up --confirm",
+    ):
+        return {
+            "id": "helm_install_platform",
+            "recette": "REC-CL-02",
+            "from_node": "hosting",
+            "to_node": "k3d",
+            "needs_confirm": "--confirm" not in low,
+            "steps": [["__BASH__", "infra/helm/install-platform.sh"]],
+            "timeout": 300,
+        }
+
+    if low in ("k3d cluster list", "k3d list"):
+        return {
+            "id": "k3d_cluster_list",
+            "recette": "REC-CL-01",
+            "from_node": "hosting",
+            "to_node": "k3d",
+            "steps": [["k3d", "cluster", "list"]],
+            "timeout": 15,
+        }
+
+    if low in ("kubectl get nodes", "kubectl get nodes -o wide", "kubectl get nodes -o wide --show-labels"):
+        return {
+            "id": "kubectl_nodes",
+            "recette": "REC-CL-01",
+            "from_node": "hosting",
+            "to_node": "k3d",
+            "steps": [["kubectl", "get", "nodes", "-o", "wide", "--show-labels"]],
+            "timeout": 20,
+        }
+
+    if low == "kubectl -n kube-system get pods -l app.kubernetes.io/name=traefik":
+        return {
+            "id": "kubectl_traefik",
+            "recette": "REC-CL-01",
+            "from_node": "gateway",
+            "to_node": "k3d",
+            "steps": [["kubectl", "-n", "kube-system", "get", "pods", "-l", "app.kubernetes.io/name=traefik"]],
+            "timeout": 20,
+        }
+
+    if low in (
+        "tofu fmt -check -recursive infra/opentofu",
+        "tofu -chdir=infra/opentofu validate",
+        "tofu validate",
+    ):
+        return {
+            "id": "tofu_fmt_validate",
+            "recette": "REC-CL-04",
+            "from_node": "hosting",
+            "to_node": "opentofu",
+            "steps": [
+                ["tofu", "fmt", "-check", "-recursive", "infra/opentofu"],
+                ["tofu", "-chdir=infra/opentofu", "validate"],
+            ],
+            "timeout": 30,
+        }
+
+    if low in ("kubectl get ns -l finops.cloud/managed-by=opentofu", "kubectl get namespaces -l finops.cloud/managed-by=opentofu"):
+        return {
+            "id": "kubectl_ns_opentofu",
+            "recette": "REC-CL-04",
+            "from_node": "opentofu",
+            "to_node": "k3d",
+            "steps": [["kubectl", "get", "ns", "-l", "finops.cloud/managed-by=opentofu"]],
+            "timeout": 20,
+        }
+
+    if low == "kubectl get clusterpolicy":
+        return {
+            "id": "kubectl_clusterpolicy",
+            "recette": "REC-CL-05",
+            "from_node": "opentofu",
+            "to_node": "kyverno",
+            "steps": [["kubectl", "get", "clusterpolicy"]],
+            "timeout": 20,
+        }
+
+    if low == "kubectl run rogue-pod -n tenant-societe-ee --image=nginx:latest --restart=never":
+        return {
+            "id": "kubectl_rogue_pod",
+            "recette": "REC-CL-05",
+            "from_node": "tenants",
+            "to_node": "kyverno",
+            "expect_denial": True,
+            "steps": [["kubectl", "run", "rogue-pod", "-n", "tenant-societe-ee", "--image=nginx:latest", "--restart=Never"]],
+            "timeout": 20,
+        }
+
+    if low in (
+        'dry_run=true tenants="societe-ee telecom-a restaurant-b" bash infra/data/minio/sync-cloudflare-r2.sh',
+        "bash infra/data/minio/sync-cloudflare-r2.sh",
+        "sync-cloudflare-r2.sh",
+    ):
+        return {
+            "id": "r2_sync_dry_run",
+            "recette": "REC-CL-11",
+            "from_node": "minio_pdf",
+            "to_node": "hosting",
+            "extra_env": {"DRY_RUN": "true", "TENANTS": "societe-ee telecom-a restaurant-b"},
+            "steps": [["__BASH__", "infra/data/minio/sync-cloudflare-r2.sh"]],
+            "timeout": 20,
+        }
+
+    if low == "docker ps":
+        return {
+            "id": "docker_ps",
+            "recette": "REC-CL-03",
+            "from_node": "hosting",
+            "to_node": "gateway",
+            "steps": [["docker", "ps", "--format", "table {{.Names}}\t{{.Image}}\t{{.Status}}"]],
+            "timeout": 15,
+        }
+
+    raise PermissionError(
+        f"Commande non autorisee par la liste blanche Zero-Trust : '{norm}'. "
+        "Utilisez 'cli list' pour voir les commandes k3d/Helm/kubectl/Docker/OpenTofu autorisees."
+    )
+
+
+def execute_allowlisted_cli(root: Path, command_str: str, *, confirm: bool = False) -> dict[str, Any]:
+    """Execute une commande CLI de la liste blanche (shell=False) avec diagnostic clair si daemon/cluster arrete."""
+    spec = _resolve_allowlisted_spec(command_str)
+    t0 = time.perf_counter()
+
+    if spec.get("needs_confirm") and not confirm:
+        audit = audit_caas_k3d_helm_docker(root)["rec_cl_02"]
+        return {
+            "id": spec["id"],
+            "recette": spec["recette"],
+            "command": _normalize_cli(command_str),
+            "from_node": spec["from_node"],
+            "to_node": spec["to_node"],
+            "mode": "dry_run_guard",
+            "requires_confirm": True,
+            "passed": True,
+            "returncode": 0,
+            "duration_ms": round((time.perf_counter() - t0) * 1000.0, 1),
+            "stdout": (
+                "[GARDE-FOU] bash infra/helm/install-platform.sh deploie reellement 6 charts Helm OSS (~3 a 6 min) sur k3d.\n"
+                "  -> Audit contrat REC-CL-02 deja VERIFIE : 6/6 charts, 5 Secrets openssl, 3 Dashboards Grafana.\n"
+                "  -> Pour lancer le vrai deploiement Helm sur votre cluster k3d actif, tapez :\n"
+                "     bash infra/helm/install-platform.sh --confirm"
+            ),
+            "stderr": "",
+            "audit_preview": audit["evidence"],
+        }
+
+    outputs: list[str] = []
+    errors: list[str] = []
+    last_rc = 0
+    tool_missing: str | None = None
+
+    env = os.environ.copy()
+    for k, v in (spec.get("extra_env") or {}).items():
+        env[k] = v
+
+    for raw_argv in spec["steps"]:
+        argv = list(raw_argv)
+        if argv[0] == "__BASH__":
+            bash_bin = _find_bash_binary()
+            if not bash_bin:
+                tool_missing = "bash"
+                last_rc = 127
+                errors.append("Binaire 'bash' introuvable sur cet hote.")
+                break
+            argv[0] = bash_bin
+        else:
+            resolved = shutil.which(argv[0])
+            if not resolved:
+                tool_missing = argv[0]
+                last_rc = 127
+                errors.append(f"Binaire '{argv[0]}' introuvable dans le PATH de cet hote.")
+                break
+            argv[0] = resolved
+
+        try:
+            proc = subprocess.run(
+                argv,
+                cwd=str(root),
+                env=env,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=int(spec.get("timeout", 20)),
+                shell=False,
+            )
+            last_rc = proc.returncode
+            if proc.stdout.strip():
+                outputs.append(f"$ {' '.join(raw_argv)}\n{proc.stdout.strip()}")
+            else:
+                outputs.append(f"$ {' '.join(raw_argv)}\n(sortie vide)")
+            if proc.stderr.strip():
+                errors.append(proc.stderr.strip())
+            if proc.returncode != 0 and not spec.get("expect_denial"):
+                break
+        except subprocess.TimeoutExpired:
+            last_rc = 124
+            errors.append(f"Timeout ({spec.get('timeout', 20)}s) depasse pour {' '.join(raw_argv)}.")
+            break
+        except OSError as exc:
+            last_rc = 126
+            errors.append(str(exc))
+            break
+
+    elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 1)
+    combined_err = "\n".join(errors).strip()
+    combined_out = "\n\n".join(outputs).strip()
+
+    daemon_offline_markers = (
+        "cannot connect to the docker daemon",
+        "error during connect",
+        "the system cannot find the file specified",
+        "connection refused",
+        "kubernetes cluster unreachable",
+        "unable to connect to the server",
+        "no configuration has been provided",
+        "pipe/docker",
+    )
+    cluster_offline = bool(tool_missing) or any(m in combined_err.lower() for m in daemon_offline_markers)
+
+    expect_denial = bool(spec.get("expect_denial"))
+    if expect_denial:
+        kyverno_denied = last_rc != 0 and ("kyverno" in combined_err.lower() or "denied" in combined_err.lower())
+        passed = kyverno_denied
+    else:
+        passed = last_rc == 0
+
+    hint = ""
+    if cluster_offline:
+        hint = (
+            f"Docker Desktop ou le cluster k3d n'est pas demarre sur cet hote. "
+            f"Demarrez Docker + k3d pour l'execution live, ou tapez 'run {spec['recette']}' pour l'audit contrat deterministe."
+        )
+    elif expect_denial and passed:
+        hint = "Kyverno Enforce a bien rejete le rogue-pod en direct (Zero-Trust confirme)."
+
+    return {
+        "id": spec["id"],
+        "recette": spec["recette"],
+        "command": _normalize_cli(command_str),
+        "from_node": spec["from_node"],
+        "to_node": spec["to_node"],
+        "mode": "live_cli",
+        "tool_available": tool_missing is None,
+        "cluster_online": not cluster_offline,
+        "passed": passed,
+        "returncode": last_rc,
+        "duration_ms": elapsed_ms,
+        "stdout": combined_out,
+        "stderr": combined_err,
+        "hint": hint,
     }

@@ -33,6 +33,8 @@ from app.cloud_recette_audit import (  # noqa: E402
     audit_iac_kyverno_netpol,
     audit_postgres_force_rls,
     audit_storage_minio_r2,
+    execute_allowlisted_cli,
+    list_allowlisted_cli,
     run_tdd_unittest,
 )
 from app.pdf_engine import (  # noqa: E402
@@ -414,6 +416,10 @@ def create_server(
                 self._send_json(200, audit_hosting_and_devsecops(ROOT))
                 return
 
+            if path == "/api/v1/recette/cli-catalog":
+                self._send_json(200, {"commands": list_allowlisted_cli()})
+                return
+
             # Interdiction absolue de tout acces direct au repertoire de stockage prive
             if path == "/storage" or path.startswith("/storage/"):
                 self._send_json(
@@ -790,6 +796,16 @@ def create_server(
                     if "platform_admin" not in ctx.roles:
                         raise PermissionError("Role platform_admin requis pour executer la suite TDD serveur.")
                     res = run_tdd_unittest(ROOT, full=bool(body.get("full", False)))
+                    self._send_json(200, res)
+                    return
+
+                if path == "/api/v1/recette/exec":
+                    if "platform_admin" not in ctx.roles:
+                        raise PermissionError("Role platform_admin requis pour executer une commande CLI autorisee.")
+                    cmd_str = str(body.get("command", "")).strip()
+                    if not cmd_str:
+                        raise ValueError("Champ 'command' obligatoire.")
+                    res = execute_allowlisted_cli(ROOT, cmd_str, confirm=bool(body.get("confirm", False)))
                     self._send_json(200, res)
                     return
 
